@@ -2,8 +2,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
-
-
 public class Data {
 	
 	private Object data [][];
@@ -11,65 +9,91 @@ public class Data {
 	private Attribute explanatorySet[];
 	private ContinuousAttribute classAttribute;
 	
-	Data(String fileName)throws FileNotFoundException{
+	Data(String fileName) throws FileNotFoundException{
 		
-		  File inFile = new File (fileName);
+		File inFile = new File(fileName);
+		Scanner sc = new Scanner(inFile);
+		String line = sc.nextLine();
 
-		  Scanner sc = new Scanner (inFile);
-	      String line = sc.nextLine();
-	      if(!line.contains("@schema"))
-	    	  throw new RuntimeException("Errore nello schema");
-	      String s[]=line.split(" ");
+		if(!line.contains("@schema")) {
+			throw new RuntimeException("Errore nello schema");
+		}
+		String s[]=line.split(" ");
+		
+		//popolare explanatory Set 
+		//@schema 4
+		
+		explanatorySet = new Attribute[new Integer(s[1])];
+		short iAttribute = 0;
+		line = sc.nextLine();
+		while(!line.contains("@data")){
+			s=line.split(" ");
+			if(s[0].equals("@desc")) { 
+				// aggiungo l'attributo allo spazio descrittivo
+				//@desc motor discrete A,B,C,D,E  
+				String discreteValues[]=s[2].split(",");
+				explanatorySet[iAttribute] = new DiscreteAttribute(s[1],iAttribute, discreteValues);
+			}
+			else if(s[0].equals("@target")) {
 
-		  //popolare explanatory Set 
-	      //@schema 4
+				classAttribute=new ContinuousAttribute(s[1], iAttribute);
+			}
+					
+			iAttribute++;
+			line = sc.nextLine();
 			
-		  explanatorySet = new Attribute[new Integer(s[1])];
-		  short iAttribute=0;
-	      line = sc.nextLine();
-	      while(!line.contains("@data")){
-	    	  s=line.split(" ");
-	    	  if(s[0].equals("@desc"))
-	    	  { // aggiungo l'attributo allo spazio descrittivo
-		    		//@desc motor discrete A,B,C,D,E  
-		    		  String discreteValues[]=s[2].split(",");
-		    		  explanatorySet[iAttribute] = new DiscreteAttribute(s[1],iAttribute, discreteValues);
-		      }
-	    	  else if(s[0].equals("@target"))
-	    			  classAttribute=new ContinuousAttribute(s[1], iAttribute);
-	    			  
-	    	  iAttribute++;
-	    	  line = sc.nextLine();
-	    	  
-	      }
-		      
-		  //avvalorare numero di esempi
-	      //@data 167
-	      numberOfExamples=new Integer(line.split(" ")[1]);
-	      
-	      //popolare data
-	      data=new Object[numberOfExamples][explanatorySet.length+1];
-	      short iRow=0;
-	      while (sc.hasNextLine())
-	      {
-	    	  line = sc.nextLine();
-	    	  // assumo che attributi siano tutti discreti
-	    	  s=line.split(","); //E,E,5,4, 0.28125095
-	    	  for(short jColumn=0;jColumn<s.length-1;jColumn++)
-	    		  data[iRow][jColumn]=s[jColumn];
-	    	  data[iRow][s.length-1]=new Double(s[s.length-1]);
-	    	  iRow++;
-	    	  
-	      }
-		    sc.close();
-
+		}
+			
+		//avvalorare numero di esempi
+		//@data 167
+		numberOfExamples=new Integer(line.split(" ")[1]);
 		
-		
-		
-		
-
+		//popolare data
+		data=new Object[numberOfExamples][explanatorySet.length+1];
+		short iRow=0;
+		while (sc.hasNextLine()) {
+			line = sc.nextLine();
+			// assumo che attributi siano tutti discreti
+			s=line.split(","); //E,E,5,4, 0.28125095
+			for(short jColumn=0;jColumn<s.length-1;jColumn++)
+				data[iRow][jColumn]=s[jColumn];
+			data[iRow][s.length-1]=new Double(s[s.length-1]);
+			iRow++;
+			
+		}
+		sc.close();
 	}
 	
+	// Restituisce il valore del membro numberOfExamples
+	public int getNumberOfExamples() {
+		return numberOfExamples;
+	}
+
+	// Restituisce la lunghezza dell'array explanatorySet[]
+	public int getNumberOfExplanatoryAttributes() {
+		return explanatorySet.length;
+	}
+
+	// Restituisce il valore dell'attributo di classe per l'esempio exampleIndex
+	public double getClassValue(int exampleIndex) {
+		return (double)data[exampleIndex][explanatorySet.length];
+	}
+
+	// Restituisce il valore dell' attributo indicizzato da attributeIndex per l'esempio exampleIndex
+	public Object getExplanatoryValue(int exampleIndex, int attributeIndex) {
+		return data[exampleIndex][attributeIndex];
+	}
+
+	// Restituisce l'attributo indicizzato da index in explanatorySet[]
+	public Attribute getExplanatoryAttribute(int index) {
+		return explanatorySet[index];
+	}
+
+	// Restituisce l'oggetto corrispondente all'attributo di classe
+	public ContinuousAttribute getClassAttribute() {
+		return classAttribute;
+	}
+
 	public String toString(){
 		String value="";
 		for(int i=0;i<numberOfExamples;i++){
@@ -78,15 +102,11 @@ public class Data {
 			
 			value+=data[i][explanatorySet.length]+"\n";
 		}
-		return value;
-		
-		
+		return value;	
 	}
 
-
 	void sort(Attribute attribute, int beginExampleIndex, int endExampleIndex){
-	
-			quicksort(attribute, beginExampleIndex, endExampleIndex);
+		quicksort(attribute, beginExampleIndex, endExampleIndex);
 	}
 	
 	// scambio esempio i con esempi oj
@@ -100,13 +120,8 @@ public class Data {
 		
 	}
 	
-
-	
-	
-	/*
-	 * Partiziona il vettore rispetto all'elemento x e restiutisce il punto di separazione
-	 */
-	private  int partition(DiscreteAttribute attribute, int inf, int sup){
+	// Partiziona il vettore rispetto all'elemento x e restiutisce il punto di separazione
+	private int partition(DiscreteAttribute attribute, int inf, int sup){
 		int i,j;
 	
 		i=inf; 
@@ -115,8 +130,7 @@ public class Data {
 		String x=(String)getExplanatoryValue(med, attribute.getIndex());
 		swap(inf,med);
 	
-		while (true) 
-		{
+		while (true) {
 			
 			while(i<=sup && ((String)getExplanatoryValue(i, attribute.getIndex())).compareTo(x)<=0){ 
 				i++; 
@@ -145,7 +159,7 @@ public class Data {
 	 */
 	private void quicksort(Attribute attribute, int inf, int sup){
 		
-		if(sup>=inf){
+		if(sup>=inf) {
 			
 			int pos;
 			
@@ -154,35 +168,24 @@ public class Data {
 			if ((pos-inf) < (sup-pos+1)) {
 				quicksort(attribute, inf, pos-1); 
 				quicksort(attribute, pos+1,sup);
-			}
-			else
-			{
+			} else {
 				quicksort(attribute, pos+1, sup); 
 				quicksort(attribute, inf, pos-1);
 			}
-			
 			
 		}
 		
 	}
 	
 	public static void main(String args[])throws FileNotFoundException{
+
 		Data trainingSet=new Data("servo.dat");
 		System.out.println(trainingSet);
-		
-		
-		
-		for(int jColumn=0;jColumn<trainingSet.getNumberOfExplanatoryAttributes();jColumn++)
-		{
-			System.out.println("ORDER BY "+trainingSet.getExplanatoryAttribute(jColumn));
+
+		for(int jColumn=0;jColumn<trainingSet.getNumberOfExplanatoryAttributes();jColumn++) {
+			System.out.println("ORDER BY "+trainingSet.getExplanatoryAttribute(jColumn).getName());
 			trainingSet.quicksort(trainingSet.getExplanatoryAttribute(jColumn),0 , trainingSet.getNumberOfExamples()-1);
 			System.out.println(trainingSet);
 		}
-		
-
-	
-	
-	
 	}
-
 }
