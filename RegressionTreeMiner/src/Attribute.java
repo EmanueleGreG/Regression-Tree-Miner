@@ -6,23 +6,20 @@ public class Attribute {
     // Identificativo numerico dell'attributo
     private int index;
 
-    //Costruttore di classe. Inizializza i valori dei membri name, index
+    // Costruttore di classe. Inizializza i valori dei membri name, index
     public Attribute(String name, int index) {
         this.name = name;
         this.index = index;
     }
 
-
-    //Restituisce il valore nel membro name
-    public String getName(){
+    // Restituisce il valore nel membro name
+    public String getName() {
         return name;
     }
 
-    //Restituisce il valore nel membro index
-    public int getIndex(){
+    // Restituisce il valore nel membro index
+    public int getIndex() {
         return index;
     }
-
-
 
 }
