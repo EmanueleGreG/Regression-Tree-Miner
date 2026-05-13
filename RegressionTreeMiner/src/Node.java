@@ -22,11 +22,11 @@ public abstract class Node {
 
         double mean = sum / (endExampleIndex - beginExampleIndex + 1);
 
-        double sse;
+        double sse = 0;
 
         for (int i=beginExampleIndex;i<=endExampleIndex;i++) {
             double diff = trainingSet.getClassValue(i) - mean;
-            sse = diff*diff;
+            sse += diff*diff;
         }
 
         this.variance = sse;
@@ -48,11 +48,7 @@ public abstract class Node {
         return variance;
     }
 
-    /*   -- DA FARE DOPO -- 
-        abstract int getNumberOfChildren() {
-
-        }
-    */
+    abstract int getNumberOfChildren();
 
     public String toString() {
         String result;

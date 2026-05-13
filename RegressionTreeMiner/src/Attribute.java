@@ -1,4 +1,4 @@
-public class Attribute {
+public abstract class Attribute {
 
     // Nome simbolico dell'attributo
     private String name;
@@ -7,7 +7,7 @@ public class Attribute {
     private int index;
 
     //Costruttore di classe. Inizializza i valori dei membri name, index
-    public Attribute(String name, int index) {
+    protected Attribute(String name, int index) {
         this.name = name;
         this.index = index;
     }
