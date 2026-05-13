@@ -5,10 +5,10 @@ abstract class SplitNode extends Node {
 		// Valore di tipo Object (di un attributo indipendente) che definisce uno split
 		private Object splitValue;
 
-		// ???????????????????''
+		// Indice iniziale del sotto-intervallo del trainingset
 		private int beginIndex;
 
-		// ????????????????????
+		// Indice finale del sotto-intervallo del trainingset
 		private int endIndex;
 
 		// numero di split (nodi figli) originanti dal nodo corrente
@@ -35,12 +35,12 @@ abstract class SplitNode extends Node {
 			this.comparator = comparator;
 		}
 
-		// ???????????????
+		// Restituisce l'ndice iniziale del sotto-intervallo del trainingset
 		public int getBeginindex() {
 			return beginIndex;
 		}
 
-		// ???????????????
+		// Restituisce l'ndice finale del sotto-intervallo del trainingset
 		public int getEndIndex() {
 			return endIndex;
 		}
@@ -140,7 +140,7 @@ abstract class SplitNode extends Node {
 	// concatena le informazioni di ciascuno test (attributo, esempi Split) in una
 	// String finale.
 	public String toString() {
-		String v = "SPLIT : attribute=" + attribute + " " + super.toString() + " Split Variance: " + getVariance()
+		String v = "DISCRETE SPLIT : attribute=" + attribute + " " + super.toString() + " Split Variance: " + getVariance()
 				+ "\n";
 
 		for (int i = 0; i < mapSplit.length; i++) {
