@@ -86,7 +86,7 @@ public class Data {
 
 	// Restituisce il valore dell'attributo di classe per l'esempio exampleIndex
 	public double getClassValue(int exampleIndex) {
-		return (double) data[exampleIndex][explanatorySet.length];
+		return (Double)data[exampleIndex][explanatorySet.length];
 	}
 
 	// Restituisce il valore dell' attributo indicizzato da attributeIndex per
