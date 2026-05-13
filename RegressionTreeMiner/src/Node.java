@@ -51,10 +51,8 @@ public abstract class Node {
     abstract int getNumberOfChildren();
 
     public String toString() {
-        String result;
-
-        result = Integer.toString(beginExampleIndex) + Integer.toString(endExampleIndex) + Double.toString(variance);
-
+        
+        String result = "Nodo: [Examples:" + beginExampleIndex + "-" + endExampleIndex + "] variance:" + variance;
         return result;
     }
 }
