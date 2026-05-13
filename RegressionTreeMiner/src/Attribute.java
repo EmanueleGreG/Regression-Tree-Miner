@@ -12,17 +12,14 @@ public abstract class Attribute {
         this.index = index;
     }
 
-
-    //Restituisce il valore nel membro name
-    public String getName(){
+    // Restituisce il valore nel membro name
+    public String getName() {
         return name;
     }
 
-    //Restituisce il valore nel membro index
-    public int getIndex(){
+    // Restituisce il valore nel membro index
+    public int getIndex() {
         return index;
     }
-
-
 
 }

@@ -8,7 +8,7 @@ public abstract class Node {
                             */
     double variance; // valore dello SSE calcolato, rispetto all'attributo di classe, nel sotto-insieme di training del nodo
 
-    Node(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
+    protected Node(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
 
         this.idNode = idNodeCount++;
         this.beginExampleIndex = beginExampleIndex;
@@ -32,19 +32,19 @@ public abstract class Node {
         this.variance = sse;
     }
 
-    int getIdNode() {
+    public int getIdNode() {
         return idNode;
     }
 
-    int getBeginExampleIndex() {
+    public int getBeginExampleIndex() {
         return beginExampleIndex;
     }
 
-    int getEndExampleIndex() {
+    public int getEndExampleIndex() {
         return endExampleIndex;
     }
 
-    double getVariance() {
+    public double getVariance() {
         return variance;
     }
 
