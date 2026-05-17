@@ -6,10 +6,10 @@ abstract class SplitNode extends Node {
 		protected Object splitValue;
 
 		// Indice iniziale del sotto-intervallo del trainingset
-		private int beginIndex;
+		protected int beginIndex;
 
 		// Indice finale del sotto-intervallo del trainingset
-		private int endIndex;
+		protected int endIndex;
 
 		// numero di split (nodi figli) originanti dal nodo corrente
 		private int numberChild;

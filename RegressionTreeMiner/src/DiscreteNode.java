@@ -13,7 +13,7 @@ public class DiscreteNode extends SplitNode {
     public void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
         int dim = 1;
 
-        //Conto il numero di valori distinti nella partizione [beginExampleIndex, endExampleIndex] 
+        // Conto il numero di valori distinti nella partizione [beginExampleIndex, endExampleIndex] 
         for (int i = beginExampleIndex; i < endExampleIndex; i++) {
             Object value = trainingSet.getExplanatoryValue(i, attribute.getIndex());
             Object nextValue = trainingSet.getExplanatoryValue(i + 1, attribute.getIndex());
