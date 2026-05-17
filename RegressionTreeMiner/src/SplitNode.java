@@ -1,9 +1,9 @@
 abstract class SplitNode extends Node {
-	// Classe che colelzione informazioni descrittive dello split
+	// Classe che collezione informazioni descrittive dello split
 	class SplitInfo {
 
 		// Valore di tipo Object (di un attributo indipendente) che definisce uno split
-		private Object splitValue;
+		protected Object splitValue;
 
 		// Indice iniziale del sotto-intervallo del trainingset
 		private int beginIndex;
@@ -35,12 +35,12 @@ abstract class SplitNode extends Node {
 			this.comparator = comparator;
 		}
 
-		// Restituisce l'ndice iniziale del sotto-intervallo del trainingset
+		// Restituisce l'indice iniziale del sotto-intervallo del trainingset
 		public int getBeginindex() {
 			return beginIndex;
 		}
 
-		// Restituisce l'ndice finale del sotto-intervallo del trainingset
+		// Restituisce l'indice finale del sotto-intervallo del trainingset
 		public int getEndIndex() {
 			return endIndex;
 		}
@@ -66,11 +66,11 @@ abstract class SplitNode extends Node {
 
 	// oggetto Attribute che modella l'attributo indipendente sul quale lo split è
 	// generato
-	private Attribute attribute;
+	protected Attribute attribute;
 
 	// array per memorizzare gli split candidati in una struttura dati di dimensione
 	// pari ai possibili
-	private SplitInfo mapSplit[];
+	protected SplitInfo mapSplit[];
 
 	// attributo che contiene il valore di varianza a seguuito del partizionamento
 	// indotto dallo split corrente
