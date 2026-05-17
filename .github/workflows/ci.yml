@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout codice
+        uses: actions/checkout@v4
+
+      - name: Setup Java 26
+        uses: actions/setup-java@v4
+        with:
+          java-version: '26'
+          distribution: 'temurin'
+
+      - name: Compila il progetto
+        run: |
+          mkdir -p out
+          find RegressionTreeMiner/src -name "*.java" | xargs javac -d out
+
+      - name: Build completata
+        run: echo "✅ Compilazione completata con successo"
