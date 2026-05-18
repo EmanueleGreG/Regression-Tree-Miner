@@ -1,9 +1,13 @@
+import javax.swing.plaf.TreeUI;
+
 class RegressionTree {
 		
 	Node root; // Radice del sottoalbero corrente
 	RegressionTree childTree[]; // Array di sotto-alberi originanti nel nodo root:vi è un elemento nell’array per ogni figlio del nodo
 
-	
+	public RegressionTree() {
+
+	}
 
 	public RegressionTree(Data trainingSet){
 		
@@ -14,7 +18,7 @@ class RegressionTree {
 	   controllando che il numero di esempi del training set compresi tra begin ed end sia minore uguale di
 	   numberOfExamplesPerLeaf. */
 	boolean isLeaf(Data trainingSet, int begin, int end, int numberOfExamplesPerLeaf) {
-
+		return (end - begin + 1) <= numberOfExamplesPerLeaf;
 	}
 
 	/* Per ciascun attributo indipendente istanzia il DiscreteNode associato e seleziona il
@@ -22,9 +26,7 @@ class RegressionTree {
 	   (tra begin ed end) rispetto all’attributo indipendente del nodo di split selezionato. Restituisce il nodo
 	   selezionato. */
 	SplitNode determineBesSplitNode(Data trainingSet, int begin, int end) {
-		DiscreteNode discreteNode = new DiscreteNode(trainingSet, begin, end, null);
-
-
+		
 	}
 
 	/* genera un sotto-albero con il sotto-insieme di input istanziando un nodo
