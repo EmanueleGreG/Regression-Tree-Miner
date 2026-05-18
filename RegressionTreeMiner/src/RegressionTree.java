@@ -1,5 +1,3 @@
-import javax.swing.plaf.TreeUI;
-
 class RegressionTree {
 		
 	Node root; // Radice del sottoalbero corrente
@@ -25,8 +23,27 @@ class RegressionTree {
  	   nodo di split con minore varianza tra i DiscreteNode istanziati. Ordina la porzione di trainingSet corrente
 	   (tra begin ed end) rispetto all’attributo indipendente del nodo di split selezionato. Restituisce il nodo
 	   selezionato. */
-	SplitNode determineBesSplitNode(Data trainingSet, int begin, int end) {
-		
+	SplitNode determineBestSplitNode(Data trainingSet, int begin, int end) {
+		double min = Double.MAX_VALUE;
+		int index = 0;
+		SplitNode splitNode = null;
+		SplitNode bestNode = null;
+
+		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
+			splitNode = new DiscreteNode(trainingSet, begin, end, (DiscreteAttribute)trainingSet.getExplanatoryAttribute(i));
+			
+			if (splitNode.getVariance() < min) {
+				min = splitNode.getVariance();
+				index = i;
+				bestNode = splitNode;
+			}
+		}
+
+		/*  Ordina la porzione corrente [begin, end] rispetto all'attributo indipendente 
+		    selezionato, la cui varianza e' minore */
+		trainingSet.sort(trainingSet.getExplanatoryAttribute(index), begin, end);
+
+		return bestNode;
 	}
 
 	/* genera un sotto-albero con il sotto-insieme di input istanziando un nodo
