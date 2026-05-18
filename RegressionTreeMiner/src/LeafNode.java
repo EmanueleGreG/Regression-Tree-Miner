@@ -3,6 +3,9 @@ public class LeafNode extends Node {
     /// valore dell'attributo di classe espresso nella foglia corrente
     private Double predictedClassValue;
 
+    /* istanzia un oggetto invocando il costruttore della superclasse e avvalora
+       l'attributo predictedClassValue (come media dei valori dell’attributo di classe che ricadono nella partizione---
+       ossia la porzione di trainingSet compresa tra beginExampelIndex e endExampelIndex ) */
     public LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex){
         super(trainingSet, beginExampleIndex, endExampleIndex);
 

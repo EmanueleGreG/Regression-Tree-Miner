@@ -3,6 +3,8 @@ class RegressionTree {
 	Node root; // Radice del sottoalbero corrente
 	RegressionTree childTree[]; // Array di sotto-alberi originanti nel nodo root:vi è un elemento nell’array per ogni figlio del nodo
 
+	
+
 	public RegressionTree(Data trainingSet){
 		
 		learnTree(trainingSet,0,trainingSet.getNumberOfExamples()-1,trainingSet.getNumberOfExamples()*10/100);
@@ -34,7 +36,7 @@ class RegressionTree {
 	   condizione in cui il nodo di split non origina figli, il nodo diventa fogliare. */
 	void learnTree(Data trainingSet,int begin, int end,int numberOfExamplesPerLeaf) {
 		if (isLeaf(trainingSet, begin, end, numberOfExamplesPerLeaf)){
-			//determina la classe che compare pi� frequentemente nella partizione corrente
+			//determina la classe che compare piu' frequentemente nella partizione corrente
 			root=new LeafNode(trainingSet,begin,end);
 		} else //split node
 		{
