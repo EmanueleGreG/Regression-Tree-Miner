@@ -1,12 +1,12 @@
 import java.io.FileNotFoundException;
 
-class MainTest {
+public class MainTest {
 
 	/**
 	 * @param args
 	 */
 	public static void main(String[] args) throws FileNotFoundException{
-		Data trainingSet= new Data("prova.dat");
+		Data trainingSet= new Data("servo.dat");
 		
 		RegressionTree tree=new RegressionTree(trainingSet);
 		

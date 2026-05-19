@@ -1,12 +1,12 @@
 public abstract class Node {
-    static int idNodeCount = 0; // contatore dei nodi generati nell'albero
-    int idNode; // identificativo numerico del nodo
-    int beginExampleIndex; // indice nell'array del training set del primo esempio coperto dal nodo corrente
-    int endExampleIndex; /* indice nell'array del training set dell'ultimo
+    private static int idNodeCount = 0; // contatore dei nodi generati nell'albero
+    private int idNode; // identificativo numerico del nodo
+    private int beginExampleIndex; // indice nell'array del training set del primo esempio coperto dal nodo corrente
+    private int endExampleIndex; /* indice nell'array del training set dell'ultimo
                             esempio coperto dal nodo corrente. beginExampleIndex e endExampleIndex individuano
                             un sotto-insieme di training.
                             */
-    double variance; // valore dello SSE calcolato, rispetto all'attributo di classe, nel sotto-insieme di training del nodo
+    private double variance; // valore dello SSE calcolato, rispetto all'attributo di classe, nel sotto-insieme di training del nodo
 
     protected Node(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
 
@@ -48,7 +48,7 @@ public abstract class Node {
         return variance;
     }
 
-    abstract int getNumberOfChildren();
+    public abstract int getNumberOfChildren();
 
     public String toString() {
         

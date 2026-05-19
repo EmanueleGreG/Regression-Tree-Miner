@@ -14,22 +14,17 @@ public class DiscreteNode extends SplitNode {
         int dim = 1;
 
         // Conto il numero di valori distinti nella partizione [beginExampleIndex, endExampleIndex] 
-        for (int i = beginExampleIndex; i <= endExampleIndex; i++) {
+        for (int i = beginExampleIndex; i < endExampleIndex; i++) {
             if (i == endExampleIndex) {
                 break;
             }
-            Attribute value = (Attribute)trainingSet.getExplanatoryValue(i, attribute.getIndex());
-            Attribute nextValue = (Attribute)trainingSet.getExplanatoryValue(i + 1, attribute.getIndex());
+            Object value = trainingSet.getExplanatoryValue(i, attribute.getIndex());
+            Object nextValue = trainingSet.getExplanatoryValue(i + 1, attribute.getIndex());
 
-            System.out.println("value: " + value);
-            System.out.println("nextValue: " + nextValue);
-
-            if (value != nextValue) {
+            if (!value.equals(nextValue)) {
                 dim++;
             }
         }
-        
-        System.out.println("setSplitInfo dimensione: " + dim);
 
         /* Istanzio un numero di oggetti di tipo SplitInfo pari a quanti valori distinti ho trovato 
            nella partizione [beginExampleIndex, endExampleIndex] 
@@ -44,7 +39,7 @@ public class DiscreteNode extends SplitNode {
                 this.mapSplit[j] = new SplitInfo(value, beginExampleIndex, i, j);
             } else {
                 Object nextValue = trainingSet.getExplanatoryValue(i + 1, attribute.getIndex());
-                if (value != nextValue) {
+                if (!value.equals(nextValue)) {
                     this.mapSplit[j] = new SplitInfo(value, beginExampleIndex, i, j);
                     j++;
                     beginExampleIndex = i + 1;
@@ -71,6 +66,6 @@ public class DiscreteNode extends SplitNode {
 
     // Comportamento: invoca il metodo della superclasse specializzandolo per discreti
     public String toString() {
-        return super.toString();
+        return "DISCRETE " + super.toString();
     }
 }
