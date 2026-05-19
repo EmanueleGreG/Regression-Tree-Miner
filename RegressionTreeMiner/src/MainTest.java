@@ -6,7 +6,7 @@ class MainTest {
 	 * @param args
 	 */
 	public static void main(String[] args) throws FileNotFoundException{
-		Data trainingSet= new Data("servo.dat");
+		Data trainingSet= new Data("prova.dat");
 		
 		RegressionTree tree=new RegressionTree(trainingSet);
 		

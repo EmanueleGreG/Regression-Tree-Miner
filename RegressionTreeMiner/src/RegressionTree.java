@@ -101,7 +101,9 @@ class RegressionTree {
 	   ricostruire le condizioni in AND) di ogni ramo-regola, se è di foglia (leaf) termina
 	   l'attraversamento visualizzando la regola.  */
 	void printRules() {
-
+		System.out.println("********* RULES **********\n");
+		printRules("");
+		System.out.println("*************************\n");
 	}
 
 	/* Supporta il metodo public void printRules(). Concatena alle informazioni in
@@ -109,7 +111,15 @@ class RegressionTree {
 	   nodo corrente è di split il metodo viene invocato ricorsivamente con current e le informazioni del nodo
 	   corrente, se è di fogliare (leaf) visualizza tutte le informazioni concatenate. */
 	void printRules(String current) {
-		
+		if (root instanceof LeafNode) {
+			System.out.println(current + " ==> Class=" + ((LeafNode)root).getPredictedClassValue());
+		} else {
+			// splitNode
+			for (int i = 0; i < childTree.length; i++) {
+				((SplitNode)root).getSplitInfo(i).toString();
+
+			}
+		}
 	}
 }
 		
