@@ -1,4 +1,4 @@
-abstract class SplitNode extends Node {
+public abstract class SplitNode extends Node {
 	// Classe che collezione informazioni descrittive dello split
 	class SplitInfo {
 
@@ -102,7 +102,7 @@ abstract class SplitNode extends Node {
 		// compute variance
 		splitVariance = 0;
 		for (int i = 0; i < mapSplit.length; i++) {
-			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginindex(), mapSplit[i].getEndIndex())
+			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginIndex(), mapSplit[i].getEndIndex())
 					.getVariance();
 			splitVariance += (localVariance);
 		}

@@ -66,7 +66,7 @@ public class RegressionTree {
 				for (int i=0;i<root.getNumberOfChildren();i++){
 					childTree[i] = new RegressionTree();
 					SplitNode.SplitInfo info = ((SplitNode)root).getSplitInfo(i);
-					childTree[i].learnTree(trainingSet, info.getBeginindex(), info.getEndIndex(), numberOfExamplesPerLeaf);
+					childTree[i].learnTree(trainingSet, info.getBeginIndex(), info.getEndIndex(), numberOfExamplesPerLeaf);
 				}
 			}
 			else {
