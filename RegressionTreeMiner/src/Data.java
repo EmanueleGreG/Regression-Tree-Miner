@@ -2,24 +2,49 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
 
+/**
+ * Classe che modella il training set, ovvero l'insieme degli esempi su cui
+ * verrà appreso l'albero di regressione. La classe si occupa di leggere il
+ * training set da file (formato testuale con sezioni {@code @schema},
+ * {@code @desc}, {@code @target}, {@code @data}), di memorizzarlo in una
+ * matrice nXm di tipo {@code Object} e di fornire i metodi di accesso e
+ * ordinamento richiesti dalle altre classi del progetto.
+ */
 public class Data {
 
-	// Matrice nXm di tipo Object che contiene il training set. Il training
-	// organizzato come (numero di esempi) X (numero di attributi)
+	/**
+	 * Matrice nXm di tipo {@code Object} che contiene il training set,
+	 * organizzato come (numero di esempi) X (numero di attributi).
+	 */
 	private Object data[][];
 
-	// Cardinalità del training set
+	/** Cardinalità del training set (numero di esempi). */
 	private int numberOfExamples;
 
-	// Array di oggetti di tipo Attribute per rappresentare indipendenti. In questa
-	// fase del progetto gli attributi indipendenti sono discreti
+	/**
+	 * Array di oggetti di tipo {@link Attribute} per rappresentare gli
+	 * attributi indipendenti. In questa fase del progetto gli attributi
+	 * indipendenti sono discreti.
+	 */
 	private Attribute explanatorySet[];
 
-	// Oggetto per modellare l'attributo di classe attribute). L'attributo di classe
-	// è un attributo numerico.
+	/**
+	 * Oggetto per modellare l'attributo di classe (target). L'attributo di
+	 * classe è un attributo numerico.
+	 */
 	private ContinuousAttribute classAttribute;
 
-	// Costruttore di classe
+	/**
+	 * Costruttore di classe. Legge il training set da file e popola gli
+	 * attributi della classe: {@code explanatorySet[]}, {@code classAttribute},
+	 * {@code numberOfExamples} e la matrice {@code data[][]}. Il file deve
+	 * rispettare il formato con header {@code @schema}, righe {@code @desc}
+	 * per gli attributi indipendenti, una riga {@code @target} per l'attributo
+	 * di classe e una riga {@code @data} che precede gli esempi.
+	 *
+	 * @param fileName percorso del file contenente il training set
+	 * @throws FileNotFoundException se il file specificato non esiste
+	 */
 	public Data(String fileName) throws FileNotFoundException {
 
 		File inFile = new File(fileName);
@@ -74,41 +99,72 @@ public class Data {
 		sc.close();
 	}
 
-	// Restituisce il valore del membro numberOfExamples
+	/**
+	 * Restituisce il numero di esempi presenti nel training set.
+	 *
+	 * @return valore del membro {@code numberOfExamples}
+	 */
 	public int getNumberOfExamples() {
 		return numberOfExamples;
 	}
 
-	// Restituisce la lunghezza dell'array explanatorySet[]
+	/**
+	 * Restituisce il numero di attributi indipendenti del training set.
+	 *
+	 * @return lunghezza dell'array {@code explanatorySet[]}
+	 */
 	public int getNumberOfExplanatoryAttributes() {
 		return explanatorySet.length;
 	}
 
-	// Restituisce il valore dell'attributo di classe per l'esempio exampleIndex
+	/**
+	 * Restituisce il valore dell'attributo di classe per l'esempio indicato.
+	 *
+	 * @param exampleIndex indice dell'esempio nel training set
+	 * @return valore numerico dell'attributo di classe per l'esempio
+	 */
 	public double getClassValue(int exampleIndex) {
 		return (Double)data[exampleIndex][explanatorySet.length];
 	}
 
-	// Restituisce il valore dell' attributo indicizzato da attributeIndex per
-	// l'esempio exampleIndex
+	/**
+	 * Restituisce il valore dell'attributo indicizzato da {@code attributeIndex}
+	 * per l'esempio indicato da {@code exampleIndex}.
+	 *
+	 * @param exampleIndex    indice dell'esempio nel training set
+	 * @param attributeIndex  indice dell'attributo nello schema
+	 * @return valore dell'attributo per l'esempio specificato
+	 */
 	public Object getExplanatoryValue(int exampleIndex, int attributeIndex) {
 		return data[exampleIndex][attributeIndex];
 	}
 
-	// Restituisce l'attributo indicizzato da index in explanatorySet[]
+	/**
+	 * Restituisce l'oggetto {@link Attribute} indicizzato da {@code index}
+	 * nell'array {@code explanatorySet[]}.
+	 *
+	 * @param index posizione dell'attributo nello schema
+	 * @return oggetto attributo indipendente corrispondente
+	 */
 	public Attribute getExplanatoryAttribute(int index) {
 		return explanatorySet[index];
 	}
 
-	// Restituisce l'oggetto corrispondente all'attributo di classe
+	/**
+	 * Restituisce l'oggetto corrispondente all'attributo di classe.
+	 *
+	 * @return riferimento al membro {@code classAttribute}
+	 */
 	public ContinuousAttribute getClassAttribute() {
 		return classAttribute;
 	}
 
-	/*
-	 * Legge i valori di tutti gli attributi per ogni esempio da data [][] e li
-	 * concatena in oggetto String che restituisce come risultato finale in forma di
-	 * sequenze di testi.
+	/**
+	 * Legge i valori di tutti gli attributi per ogni esempio dalla matrice
+	 * {@code data[][]} e li concatena in un oggetto {@code String} che viene
+	 * restituito come risultato finale in forma di sequenza di righe testuali.
+	 *
+	 * @return rappresentazione testuale del training set
 	 */
 	public String toString() {
 		String value = "";
@@ -121,11 +177,26 @@ public class Data {
 		return value;
 	}
 
+	/**
+	 * Ordina la porzione di training set compresa tra {@code beginExampleIndex}
+	 * e {@code endExampleIndex} rispetto all'attributo indicato. L'ordinamento
+	 * è realizzato tramite algoritmo quicksort.
+	 *
+	 * @param attribute         attributo rispetto al quale ordinare
+	 * @param beginExampleIndex indice del primo esempio della porzione da ordinare
+	 * @param endExampleIndex   indice dell'ultimo esempio della porzione da ordinare
+	 */
 	public void sort(Attribute attribute, int beginExampleIndex, int endExampleIndex) {
 		quicksort(attribute, beginExampleIndex, endExampleIndex);
 	}
 
-	// scambio esempio i con esempi o j
+	/**
+	 * Scambia l'esempio in posizione {@code i} con l'esempio in posizione
+	 * {@code j} all'interno della matrice {@code data[][]}.
+	 *
+	 * @param i indice del primo esempio
+	 * @param j indice del secondo esempio
+	 */
 	private void swap(int i, int j) {
 		Object temp;
 		for (int k = 0; k < getNumberOfExplanatoryAttributes() + 1; k++) {
@@ -136,8 +207,16 @@ public class Data {
 
 	}
 
-	// Partiziona il vettore rispetto all'elemento x e restiutisce il punto di
-	// separazione
+	/**
+	 * Partiziona il vettore degli esempi rispetto a un elemento pivot e
+	 * restituisce il punto di separazione. Metodo di supporto per il
+	 * quicksort.
+	 *
+	 * @param attribute attributo rispetto al quale partizionare
+	 * @param inf       estremo inferiore della porzione da partizionare
+	 * @param sup       estremo superiore della porzione da partizionare
+	 * @return indice del punto di separazione
+	 */
 	private int partition(DiscreteAttribute attribute, int inf, int sup) {
 		int i, j;
 
@@ -169,11 +248,13 @@ public class Data {
 
 	}
 
-	/*
-	 * Algoritmo quicksort per l'ordinamento di un array di interi A
-	 * usando come relazione d'ordine totale "<="
-	 * 
-	 * @param A
+	/**
+	 * Algoritmo quicksort per l'ordinamento del training set rispetto a un
+	 * attributo, usando come relazione d'ordine totale {@code <=}.
+	 *
+	 * @param attribute attributo rispetto al quale ordinare
+	 * @param inf       estremo inferiore della porzione da ordinare
+	 * @param sup       estremo superiore della porzione da ordinare
 	 */
 	private void quicksort(Attribute attribute, int inf, int sup) {
 
@@ -195,6 +276,15 @@ public class Data {
 
 	}
 
+	/**
+	 * Metodo {@code main} di test ausiliario. Carica il training set dal
+	 * file {@code servo.dat}, ne stampa il contenuto e successivamente
+	 * stampa il training set ordinato rispetto a ciascun attributo
+	 * indipendente.
+	 *
+	 * @param args argomenti da riga di comando (non utilizzati)
+	 * @throws FileNotFoundException se il file di training set non viene trovato
+	 */
 	public static void main(String args[]) throws FileNotFoundException {
 
 		Data trainingSet = new Data("servo.dat");

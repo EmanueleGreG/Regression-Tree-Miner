@@ -1,15 +1,39 @@
+/**
+ * Classe concreta che modella un nodo di split relativo a un attributo
+ * indipendente discreto, estendendo la superclasse {@link SplitNode}.
+ * Per un attributo discreto, dal nodo di split si dipartono tanti rami
+ * quanti sono i valori distinti che l'attributo assume nel sotto-insieme
+ * di training coperto dal nodo.
+ */
 public class DiscreteNode extends SplitNode {
 
-    // Istanzia un oggetto invocando il costruttore della superclasse con il parametro attribute
+    /**
+     * Costruttore di classe. Istanzia un oggetto invocando il costruttore
+     * della superclasse {@link SplitNode} con il parametro {@code attribute}.
+     *
+     * @param trainingSet       training set complessivo
+     * @param beginExampleIndex indice iniziale del sotto-insieme di training
+     * @param endExampleIndex   indice finale del sotto-insieme di training
+     * @param attribute         attributo discreto sul quale si definisce lo split
+     */
     public DiscreteNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, DiscreteAttribute attribute) {
         super(trainingSet, beginExampleIndex, endExampleIndex, attribute);
     }
 
-    /* Comportamento (Implementazione da class abstract): istanzia oggetti SpliInfo (definita come inner
-    class in Splitnode) con ciascuno dei valori discreti dell’attributo relativamente al sotto-insieme di training
-    corrente (ossia la porzione di trainingSet compresa tra beginExampelIndex e endExampelIndex), quindi
-    popola l'array c mapSplit[] con tali oggetti. 
-    */
+    /**
+     * Implementazione concreta del metodo astratto della superclasse.
+     * Istanzia oggetti {@code SplitInfo} (inner class di {@link SplitNode})
+     * con ciascuno dei valori discreti che l'attributo assume nel
+     * sotto-insieme di training corrente (ossia la porzione di
+     * {@code trainingSet} compresa tra {@code beginExampleIndex} e
+     * {@code endExampleIndex}), quindi popola l'array {@code mapSplit[]}
+     * con tali oggetti.
+     *
+     * @param trainingSet       training set complessivo
+     * @param beginExampleIndex indice iniziale del sotto-insieme di training
+     * @param endExampleIndex   indice finale del sotto-insieme di training
+     * @param attribute         attributo discreto sul quale si definisce lo split
+     */
     public void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
         int dim = 1;
 
@@ -48,10 +72,17 @@ public class DiscreteNode extends SplitNode {
         }
     }
 
-    /* Comportamento (Implementazione da class abstract): effettua il confronto del valore in input
-    rispetto al valore contenuto nell’attributo splitValue di ciascuno degli oggetti SplitInfo collezionati in
-    mapSplit[] e restituisce l'identificativo dello split (indice della posizione nell’array mapSplit) con cui
-    il test è positivo  */
+    /**
+     * Implementazione concreta del metodo astratto della superclasse.
+     * Effettua il confronto del valore in input rispetto al valore
+     * contenuto nell'attributo {@code splitValue} di ciascuno degli
+     * oggetti {@code SplitInfo} collezionati in {@code mapSplit[]} e
+     * restituisce l'identificativo dello split (indice della posizione
+     * nell'array {@code mapSplit}) con cui il test è positivo.
+     *
+     * @param value valore discreto dell'attributo che si vuole testare
+     * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo soddisfa il test
+     */
     public int testCondition(Object value) {
         int id = -1;
         for (int i = 0; i < mapSplit.length; i++) {
@@ -64,7 +95,13 @@ public class DiscreteNode extends SplitNode {
         return id;
     }
 
-    // Comportamento: invoca il metodo della superclasse specializzandolo per discreti
+    /**
+     * Invoca il metodo {@code toString()} della superclasse,
+     * specializzandolo per nodi di split a valori discreti tramite
+     * l'aggiunta del prefisso {@code "DISCRETE "}.
+     *
+     * @return rappresentazione testuale del nodo di split discreto
+     */
     public String toString() {
         return "DISCRETE " + super.toString();
     }

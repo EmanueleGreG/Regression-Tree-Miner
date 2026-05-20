@@ -1,24 +1,52 @@
+/**
+ * Classe astratta che modella l'astrazione dell'entità nodo di split
+ * (continuo o discreto) dell'albero di decisione, estendendo la
+ * superclasse {@link Node}. Un nodo di split rappresenta un test su un
+ * attributo indipendente e da esso si dipartono uno o più rami, uno per
+ * ogni possibile esito del test. La classe espone, tramite la inner class
+ * {@link SplitInfo}, le informazioni descrittive di ciascun ramo.
+ * Le sottoclassi concrete (es. {@link DiscreteNode}) implementano i
+ * metodi astratti per generare gli split candidati e valutare la
+ * condizione di test.
+ */
 public abstract class SplitNode extends Node {
-	// Classe che collezione informazioni descrittive dello split
+
+	/**
+	 * Classe interna che aggrega tutte le informazioni descrittive di un
+	 * singolo split (ramo) originato dal nodo di split corrente.
+	 */
 	class SplitInfo {
 
-		// Valore di tipo Object (di un attributo indipendente) che definisce uno split
+		/**
+		 * Valore di tipo {@code Object} (di un attributo indipendente) che
+		 * definisce uno split.
+		 */
 		private Object splitValue;
 
-		// Indice iniziale del sotto-intervallo del trainingset
+		/** Indice iniziale del sotto-intervallo del training set. */
 		private int beginIndex;
 
-		// Indice finale del sotto-intervallo del trainingset
+		/** Indice finale del sotto-intervallo del training set. */
 		private int endIndex;
 
-		// numero di split (nodi figli) originanti dal nodo corrente
+		/** Numero di split (nodi figli) originanti dal nodo corrente. */
 		private int numberChild;
 
-		// operatore matematico che definisce il test nel nodo corrente (“=” per valori
-		// discreti)
+		/**
+		 * Operatore matematico che definisce il test nel nodo corrente
+		 * ({@code "="} per valori discreti).
+		 */
 		private String comparator = "=";
 
-		// Costruttore che avvalora gli attributi di classe per split a valori discreti
+		/**
+		 * Costruttore che avvalora gli attributi di classe per split a
+		 * valori discreti.
+		 *
+		 * @param splitValue   valore dell'attributo che definisce lo split
+		 * @param beginIndex   indice iniziale del sotto-intervallo
+		 * @param endIndex     indice finale del sotto-intervallo
+		 * @param numberChild  numero progressivo del figlio
+		 */
 		public SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild) {
 			this.splitValue = splitValue;
 			this.beginIndex = beginIndex;
@@ -26,8 +54,18 @@ public abstract class SplitNode extends Node {
 			this.numberChild = numberChild;
 		}
 
-		// Costruttore che avvalora gli attributi di classe per split a valori continui
-		SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
+		/**
+		 * Costruttore che avvalora gli attributi di classe per generici
+		 * split (da usare per valori continui), specificando esplicitamente
+		 * l'operatore di comparazione.
+		 *
+		 * @param splitValue   valore dell'attributo che definisce lo split
+		 * @param beginIndex   indice iniziale del sotto-intervallo
+		 * @param endIndex     indice finale del sotto-intervallo
+		 * @param numberChild  numero progressivo del figlio
+		 * @param comparator   operatore matematico che definisce il test
+		 */
+		public SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
 			this.splitValue = splitValue;
 			this.beginIndex = beginIndex;
 			this.endIndex = endIndex;
@@ -35,64 +73,113 @@ public abstract class SplitNode extends Node {
 			this.comparator = comparator;
 		}
 
-		// Restituisce l'indice iniziale del sotto-intervallo del trainingset
-		public int getBeginIndex() {
+		/**
+		 * Restituisce l'indice iniziale del sotto-intervallo del training
+		 * set associato a questo split.
+		 *
+		 * @return valore del membro {@code beginIndex}
+		 */
+		public int getBeginindex() {
 			return beginIndex;
 		}
 
-		// Restituisce l'indice finale del sotto-intervallo del trainingset
+		/**
+		 * Restituisce l'indice finale del sotto-intervallo del training
+		 * set associato a questo split.
+		 *
+		 * @return valore del membro {@code endIndex}
+		 */
 		public int getEndIndex() {
 			return endIndex;
 		}
 
-		// restituisce il valore dello split
+		/**
+		 * Restituisce il valore dell'attributo che definisce lo split.
+		 *
+		 * @return valore del membro {@code splitValue}
+		 */
 		public Object getSplitValue() {
 			return splitValue;
 		}
 
-		// concatena in un oggetto String beginExampleIndex,endExampleIndex, child,
-		// splitValue, comparator e stringa finale.
+		/**
+		 * Concatena in un oggetto {@code String} i valori di
+		 * {@code beginIndex}, {@code endIndex}, {@code numberChild},
+		 * {@code splitValue} e {@code comparator} e restituisce la stringa
+		 * finale.
+		 *
+		 * @return rappresentazione testuale dello split
+		 */
 		public String toString() {
 			return "child " + numberChild + " split value" + comparator + splitValue + "[Examples:" + beginIndex + "-"
 					+ endIndex + "]";
 		}
 
-		// estituisce il valore dell'operatore matematico che definisce il test
+		/**
+		 * Restituisce l'operatore matematico che definisce il test.
+		 *
+		 * @return valore del membro {@code comparator}
+		 */
 		public String getComparator() {
 			return comparator;
 		}
 
 	}
 
-	// oggetto Attribute che modella l'attributo indipendente sul quale lo split è
-	// generato
-	private Attribute attribute;
+	/**
+	 * Oggetto {@link Attribute} che modella l'attributo indipendente sul
+	 * quale lo split è generato.
+	 */
+	protected Attribute attribute;
 
-	// array per memorizzare gli split candidati in una struttura dati di dimensione
-	// pari ai possibili
+	/**
+	 * Array per memorizzare gli split candidati, di dimensione pari al
+	 * numero dei possibili valori di test.
+	 */
 	protected SplitInfo mapSplit[];
 
-	// attributo che contiene il valore di varianza a seguuito del partizionamento
-	// indotto dallo split corrente
+	/**
+	 * Valore di varianza ottenuto a seguito del partizionamento indotto
+	 * dallo split corrente.
+	 */
 	private double splitVariance;
 
-	// metodo abstract per generare le informazioni necessarie per split candidati
-	// (in mapSplit[])
+	/**
+	 * Metodo astratto per generare le informazioni necessarie per ciascuno
+	 * degli split candidati e popolare l'array {@code mapSplit[]}.
+	 *
+	 * @param trainingSet       training set complessivo
+	 * @param beginExampelIndex indice iniziale del sotto-insieme di training
+	 * @param endExampleIndex   indice finale del sotto-insieme di training
+	 * @param attribute         attributo indipendente sul quale si definisce lo split
+	 */
 	protected abstract void setSplitInfo(Data trainingSet, int beginExampelIndex, int endExampleIndex,
 			Attribute attribute);
 
+	/**
+	 * Metodo astratto che modella la condizione di test del nodo di split.
+	 * Ad ogni valore di test corrisponde un ramo dello split.
+	 *
+	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli split
+	 * @return identificativo del ramo (indice in {@code mapSplit[]}) selezionato dal test
+	 */
 	protected abstract int testCondition(Object value);
 
-	// Invoca il costruttore della superclasse, ordina i valori
-	// dell'attributo
-	// di input per gli esempi beginExampleIndex-endExampleIndex
-	// e sfrutta questo
-	// ordinamento per determinare i possibili split e popolare l'array mapSplit[],
-	// computa lo SSE
-	// (splitVariance) per l'attributo usato nello split sulla base del
-	// partizionamento indotto dallo split (lo
-	// stesso è la somma degli SSE calcolati su ciascuno SplitInfo colelzioanto in
-	// mapSplit)
+	/**
+	 * Costruttore di classe. Invoca il costruttore della superclasse,
+	 * ordina i valori dell'attributo di input per gli esempi compresi tra
+	 * {@code beginExampleIndex} e {@code endExampleIndex} e sfrutta questo
+	 * ordinamento per determinare i possibili split e popolare l'array
+	 * {@code mapSplit[]}. Computa inoltre lo SSE ({@code splitVariance})
+	 * per l'attributo usato nello split sulla base del partizionamento
+	 * indotto, calcolato come somma degli SSE ottenuti su ciascuno
+	 * {@link SplitInfo} collezionato in {@code mapSplit}.
+	 *
+	 * @param trainingSet       training set complessivo
+	 * @param beginExampleIndex indice iniziale del sotto-insieme di training
+	 * @param endExampleIndex   indice finale del sotto-insieme di training
+	 * @param attribute         attributo indipendente sul quale si definisce lo split
+	 */
 	public SplitNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
 		super(trainingSet, beginExampleIndex, endExampleIndex);
 		this.attribute = attribute;
@@ -102,34 +189,58 @@ public abstract class SplitNode extends Node {
 		// compute variance
 		splitVariance = 0;
 		for (int i = 0; i < mapSplit.length; i++) {
-			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginIndex(), mapSplit[i].getEndIndex())
+			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginindex(), mapSplit[i].getEndIndex())
 					.getVariance();
 			splitVariance += (localVariance);
 		}
 	}
 
-	// restituisce l'oggetto per l'attributo usato per lo split
+	/**
+	 * Restituisce l'oggetto {@link Attribute} usato per lo split.
+	 *
+	 * @return riferimento al membro {@code attribute}
+	 */
 	public Attribute getAttribute() {
 		return attribute;
 	}
 
-	// restituisce l'information gain per lo split corrente
+	/**
+	 * Restituisce il valore di varianza (SSE) associato allo split
+	 * corrente.
+	 *
+	 * @return valore del membro {@code splitVariance}
+	 */
 	public double getVariance() {
 		return splitVariance;
 	}
 
-	// restituisce il numero dei rami originanti nel nodo corrente
+	/**
+	 * Restituisce il numero di rami originanti nel nodo corrente.
+	 *
+	 * @return cardinalità dell'array {@code mapSplit[]}
+	 */
 	public int getNumberOfChildren() {
 		return mapSplit.length;
 	}
 
-	// restituisce le informazioni per il ramo in mapSplit[] indicizzato da child
+	/**
+	 * Restituisce le informazioni per il ramo {@code child} di
+	 * {@code mapSplit[]}.
+	 *
+	 * @param child indice del ramo nel vettore {@code mapSplit[]}
+	 * @return oggetto {@link SplitInfo} corrispondente al ramo richiesto
+	 */
 	public SplitInfo getSplitInfo(int child) {
 		return mapSplit[child];
 	}
 
-	// concatena le informazioni di ciascuno test (attributo, una String finale.
-	// Necessario per la predizione di nuovi esempi
+	/**
+	 * Concatena le informazioni di ciascun test (attributo, operatore e
+	 * valore) in un'unica {@code String}, necessaria per la predizione
+	 * di nuovi esempi.
+	 *
+	 * @return stringa contenente la formulazione completa dei test
+	 */
 	public String formulateQuery() {
 		String query = "";
 		for (int i = 0; i < mapSplit.length; i++)
@@ -137,8 +248,12 @@ public abstract class SplitNode extends Node {
 		return query;
 	}
 
-	// concatena le informazioni di ciascuno test (attributo, esempi Split) in una
-	// String finale.
+	/**
+	 * Concatena le informazioni di ciascun test (attributo, esempi coperti,
+	 * varianza di split) in un'unica {@code String}.
+	 *
+	 * @return rappresentazione testuale del nodo di split e dei suoi rami
+	 */
 	public String toString() {
 		String v = "SPLIT : attribute=" + attribute.getName() + " " + super.toString() + " Split Variance: " + getVariance()
 				+ "\n";

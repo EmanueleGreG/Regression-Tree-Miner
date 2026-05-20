@@ -1,28 +1,74 @@
+/**
+ * Classe che modella l'intero albero di decisione come insieme di
+ * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
+ * sotto-albero caratterizzato da un nodo radice ({@code root}) e da un
+ * array di sotto-alberi figli ({@code childTree[]}). La classe espone
+ * i metodi per l'apprendimento ricorsivo dell'albero a partire dal
+ * training set e per la stampa dell'albero appreso e delle regole di
+ * decisione associate.
+ */
 public class RegressionTree {
 		
-	private Node root; // Radice del sottoalbero corrente
-	private RegressionTree childTree[]; // Array di sotto-alberi originanti nel nodo root:vi è un elemento nell’array per ogni figlio del nodo
+	/** Radice del sotto-albero corrente. */
+	private Node root;
 
+	/**
+	 * Array di sotto-alberi originanti nel nodo {@code root}: vi è un
+	 * elemento nell'array per ogni figlio del nodo.
+	 */
+	private RegressionTree childTree[];
+
+	/**
+	 * Costruttore privato senza argomenti. Istanzia un sotto-albero
+	 * dell'intero albero. Utilizzato internamente in fase di costruzione
+	 * ricorsiva dei sotto-alberi figli.
+	 */
 	private RegressionTree() {
 
 	}
 
+	/**
+	 * Costruttore di classe. Istanzia un albero di regressione e avvia
+	 * l'induzione dell'albero a partire dagli esempi del training set in
+	 * input. Il numero minimo di esempi per foglia è fissato al 10%
+	 * della dimensione del training set.
+	 *
+	 * @param trainingSet training set complessivo su cui apprendere l'albero
+	 */
 	public RegressionTree(Data trainingSet){
 		
 		learnTree(trainingSet,0,trainingSet.getNumberOfExamples()-1,trainingSet.getNumberOfExamples()*10/100);
 	}
 
-	/* verifica se il sotto-insieme corrente può essere coperto da un nodo foglia
-	   controllando che il numero di esempi del training set compresi tra begin ed end sia minore uguale di
-	   numberOfExamplesPerLeaf. */
+	/**
+	 * Verifica se il sotto-insieme corrente può essere coperto da un nodo
+	 * foglia, controllando che il numero di esempi del training set
+	 * compresi tra {@code begin} ed {@code end} sia minore o uguale di
+	 * {@code numberOfExamplesPerLeaf}.
+	 *
+	 * @param trainingSet              training set complessivo
+	 * @param begin                    indice iniziale del sotto-insieme di training
+	 * @param end                      indice finale del sotto-insieme di training
+	 * @param numberOfExamplesPerLeaf  numero minimo di esempi per foglia
+	 * @return {@code true} se il sotto-insieme può essere coperto da una foglia, {@code false} altrimenti
+	 */
 	private boolean isLeaf(Data trainingSet, int begin, int end, int numberOfExamplesPerLeaf) {
 		return (end - begin + 1) <= numberOfExamplesPerLeaf;
 	}
 
-	/* Per ciascun attributo indipendente istanzia il DiscreteNode associato e seleziona il
- 	   nodo di split con minore varianza tra i DiscreteNode istanziati. Ordina la porzione di trainingSet corrente
-	   (tra begin ed end) rispetto all’attributo indipendente del nodo di split selezionato. Restituisce il nodo
-	   selezionato. */
+	/**
+	 * Per ciascun attributo indipendente istanzia il {@link DiscreteNode}
+	 * associato e seleziona il nodo di split con minore varianza tra i
+	 * {@code DiscreteNode} istanziati. Ordina la porzione di
+	 * {@code trainingSet} corrente (tra {@code begin} ed {@code end})
+	 * rispetto all'attributo indipendente del nodo di split selezionato e
+	 * restituisce il nodo scelto.
+	 *
+	 * @param trainingSet training set complessivo
+	 * @param begin       indice iniziale del sotto-insieme di training
+	 * @param end         indice finale del sotto-insieme di training
+	 * @return nodo di split migliore per il sotto-insieme di training
+	 */
 	private SplitNode determineBestSplitNode(Data trainingSet, int begin, int end) {
 		double min = Double.MAX_VALUE;
 		int index = 0;
@@ -46,13 +92,24 @@ public class RegressionTree {
 		return bestNode;
 	}
 
-	/* genera un sotto-albero con il sotto-insieme di input istanziando un nodo
-	   fogliare (isLeaf()) o un nodo di split. In tal caso determina il miglior nodo rispetto al sotto-insieme di
-	   input (determineBestSplitNode()), ed a tale nodo esso associa un sotto-albero avente radice il nodo
-	   medesimo (root) e avente un numero di rami pari il numero dei figli determinati dallo split (childTree[]).
-	   Ricorsivamente ogni oggetto DecisionTree in childTree[] sarà re-invocato il metodo
-	   learnTree() per l'apprendimento su un insieme ridotto del sotto-insieme attuale (begin... end). Nella
-	   condizione in cui il nodo di split non origina figli, il nodo diventa fogliare. */
+	/**
+	 * Genera un sotto-albero a partire dal sotto-insieme di input,
+	 * istanziando un nodo fogliare (se {@code isLeaf()} risulta vero)
+	 * oppure un nodo di split. In quest'ultimo caso determina il miglior
+	 * nodo di split rispetto al sotto-insieme di input
+	 * ({@code determineBestSplitNode()}) e gli associa un sotto-albero
+	 * avente radice il nodo medesimo ({@code root}) e un numero di rami
+	 * pari al numero di figli determinati dallo split ({@code childTree[]}).
+	 * Ricorsivamente, per ogni oggetto {@code RegressionTree} in
+	 * {@code childTree[]} viene re-invocato {@code learnTree()} su una
+	 * porzione ridotta del sotto-insieme attuale. Nel caso in cui il nodo
+	 * di split non origini figli, il nodo viene trasformato in foglia.
+	 *
+	 * @param trainingSet              training set complessivo
+	 * @param begin                    indice iniziale del sotto-insieme di training
+	 * @param end                      indice finale del sotto-insieme di training
+	 * @param numberOfExamplesPerLeaf  numero massimo di esempi che una foglia deve contenere
+	 */
 	private void learnTree(Data trainingSet,int begin, int end,int numberOfExamplesPerLeaf) {
 		if (isLeaf(trainingSet, begin, end, numberOfExamplesPerLeaf)){
 			//determina la classe che compare piu' frequentemente nella partizione corrente
@@ -66,7 +123,7 @@ public class RegressionTree {
 				for (int i=0;i<root.getNumberOfChildren();i++){
 					childTree[i] = new RegressionTree();
 					SplitNode.SplitInfo info = ((SplitNode)root).getSplitInfo(i);
-					childTree[i].learnTree(trainingSet, info.getBeginIndex(), info.getEndIndex(), numberOfExamplesPerLeaf);
+					childTree[i].learnTree(trainingSet, info.getBeginindex(), info.getEndIndex(), numberOfExamplesPerLeaf);
 				}
 			}
 			else {
@@ -75,12 +132,27 @@ public class RegressionTree {
 		}
 	}
 		
+	/**
+	 * Stampa su standard output le informazioni dell'intero albero,
+	 * incluse le intestazioni di apertura e chiusura della sezione
+	 * {@code TREE}.
+	 */
 	public void printTree(){
 		System.out.println("********* TREE **********\n");
 		System.out.println(toString());
 		System.out.println("*************************\n");
 	}
 	
+	/**
+	 * Concatena in una {@code String} tutte le informazioni di
+	 * {@code root} e di {@code childTree[]} correnti, invocando i relativi
+	 * metodi {@code toString()}. Nel caso in cui {@code root} sia un nodo
+	 * di split, vengono concatenate anche le informazioni dei rami. Viene
+	 * usata l'operazione {@code instanceof} per riconoscere se {@code root}
+	 * è un {@link SplitNode} o un {@link LeafNode}.
+	 *
+	 * @return rappresentazione testuale dell'intero (sotto-)albero
+	 */
 	public String toString(){
 		String tree = root.toString()+"\n";
 		
@@ -95,22 +167,33 @@ public class RegressionTree {
 		return tree;
 	}
 
-	/* Scandisce ciascun ramo dell'albero completo dalla radice alla foglia concatenando
-	   le informazioni dei nodi di split fino al nodo foglia. In particolare per ogni sotto-albero (oggetto
-	   DecisionTree) in childTree[] concatena le informazioni del nodo root: se è di split discende
-	   ricorsivamente l'albero per ottenere le informazioni del nodo sottostante (necessario per
-	   ricostruire le condizioni in AND) di ogni ramo-regola, se è di foglia (leaf) termina
-	   l'attraversamento visualizzando la regola.  */
+	/**
+	 * Scandisce ciascun ramo dell'albero completo dalla radice alla foglia
+	 * concatenando le informazioni dei nodi di split fino al nodo foglia.
+	 * In particolare, per ogni sotto-albero (oggetto {@code RegressionTree})
+	 * in {@code childTree[]} concatena le informazioni del nodo {@code root}:
+	 * se è di split discende ricorsivamente l'albero per ottenere le
+	 * informazioni del nodo sottostante (necessario per ricostruire le
+	 * condizioni in AND di ogni ramo-regola), se è di foglia termina
+	 * l'attraversamento visualizzando la regola.
+	 */
 	public void printRules() {
 		System.out.println("********* RULES **********\n");
 		printRules("");
 		System.out.println("*************************\n");
 	}
 
-	/* Supporta il metodo public void printRules(). Concatena alle informazioni in
-	   current del precedente nodo quelle del nodo root del corrente sotto-albero (oggetto DecisionTree): se il
-	   nodo corrente è di split il metodo viene invocato ricorsivamente con current e le informazioni del nodo
-	   corrente, se è di fogliare (leaf) visualizza tutte le informazioni concatenate. */
+	/**
+	 * Metodo di supporto a {@link #printRules()}. Concatena alle
+	 * informazioni in {@code current} (relative ai nodi di split del
+	 * livello superiore) quelle del nodo {@code root} del sotto-albero
+	 * corrente: se il nodo corrente è di split il metodo viene invocato
+	 * ricorsivamente, propagando le condizioni accumulate; se è di foglia,
+	 * visualizza tutte le informazioni concatenate fino alla regola
+	 * completa.
+	 *
+	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di split antecedenti
+	 */
 	public void printRules(String current) {
     if (root instanceof LeafNode) {
         System.out.println(current
