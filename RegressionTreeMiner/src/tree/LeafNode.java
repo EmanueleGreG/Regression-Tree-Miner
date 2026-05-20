@@ -1,3 +1,5 @@
+package tree;
+import data.*;
 /**
  * Classe concreta che modella l'entità nodo fogliare dell'albero di
  * decisione, estendendo la superclasse {@link Node}. Un nodo fogliare

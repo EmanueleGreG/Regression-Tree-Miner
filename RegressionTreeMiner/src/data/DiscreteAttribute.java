@@ -1,3 +1,4 @@
+package data;
 /**
  * Classe concreta che modella un attributo a valori discreti estendendo la
  * superclasse {@link Attribute}. Un attributo discreto è caratterizzato,

@@ -1,3 +1,5 @@
+package tree;
+import data.*;
 /**
  * Classe astratta che modella l'astrazione dell'entità nodo (fogliare o
  * intermedio) dell'albero di decisione. Un nodo è caratterizzato da un

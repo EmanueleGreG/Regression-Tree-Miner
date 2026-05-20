@@ -1,3 +1,5 @@
+package tree;
+import data.*;
 /**
  * Classe concreta che modella un nodo di split relativo a un attributo
  * indipendente discreto, estendendo la superclasse {@link SplitNode}.

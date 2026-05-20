@@ -1,3 +1,5 @@
+package tree;
+import data.*;
 /**
  * Classe astratta che modella l'astrazione dell'entità nodo di split
  * (continuo o discreto) dell'albero di decisione, estendendo la
