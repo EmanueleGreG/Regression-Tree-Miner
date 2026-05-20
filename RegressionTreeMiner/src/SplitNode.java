@@ -1,9 +1,9 @@
-abstract class SplitNode extends Node {
+public abstract class SplitNode extends Node {
 	// Classe che collezione informazioni descrittive dello split
 	class SplitInfo {
 
 		// Valore di tipo Object (di un attributo indipendente) che definisce uno split
-		protected Object splitValue;
+		private Object splitValue;
 
 		// Indice iniziale del sotto-intervallo del trainingset
 		private int beginIndex;
@@ -27,7 +27,7 @@ abstract class SplitNode extends Node {
 		}
 
 		// Costruttore che avvalora gli attributi di classe per split a valori continui
-		public SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
+		SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
 			this.splitValue = splitValue;
 			this.beginIndex = beginIndex;
 			this.endIndex = endIndex;
@@ -36,7 +36,7 @@ abstract class SplitNode extends Node {
 		}
 
 		// Restituisce l'indice iniziale del sotto-intervallo del trainingset
-		public int getBeginindex() {
+		public int getBeginIndex() {
 			return beginIndex;
 		}
 
@@ -66,7 +66,7 @@ abstract class SplitNode extends Node {
 
 	// oggetto Attribute che modella l'attributo indipendente sul quale lo split è
 	// generato
-	protected Attribute attribute;
+	private Attribute attribute;
 
 	// array per memorizzare gli split candidati in una struttura dati di dimensione
 	// pari ai possibili
@@ -102,7 +102,7 @@ abstract class SplitNode extends Node {
 		// compute variance
 		splitVariance = 0;
 		for (int i = 0; i < mapSplit.length; i++) {
-			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginindex(), mapSplit[i].getEndIndex())
+			double localVariance = new LeafNode(trainingSet, mapSplit[i].getBeginIndex(), mapSplit[i].getEndIndex())
 					.getVariance();
 			splitVariance += (localVariance);
 		}
@@ -140,7 +140,7 @@ abstract class SplitNode extends Node {
 	// concatena le informazioni di ciascuno test (attributo, esempi Split) in una
 	// String finale.
 	public String toString() {
-		String v = "DISCRETE SPLIT : attribute=" + attribute + " " + super.toString() + " Split Variance: " + getVariance()
+		String v = "SPLIT : attribute=" + attribute.getName() + " " + super.toString() + " Split Variance: " + getVariance()
 				+ "\n";
 
 		for (int i = 0; i < mapSplit.length; i++) {

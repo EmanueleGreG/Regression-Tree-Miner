@@ -20,7 +20,7 @@ public class Data {
 	private ContinuousAttribute classAttribute;
 
 	// Costruttore di classe
-	Data(String fileName) throws FileNotFoundException {
+	public Data(String fileName) throws FileNotFoundException {
 
 		File inFile = new File(fileName);
 		Scanner sc = new Scanner(inFile);
@@ -121,7 +121,7 @@ public class Data {
 		return value;
 	}
 
-	void sort(Attribute attribute, int beginExampleIndex, int endExampleIndex) {
+	public void sort(Attribute attribute, int beginExampleIndex, int endExampleIndex) {
 		quicksort(attribute, beginExampleIndex, endExampleIndex);
 	}
 

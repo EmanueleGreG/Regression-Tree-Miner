@@ -1,6 +1,6 @@
 import java.io.FileNotFoundException;
 
-class MainTest {
+public class MainTest {
 
 	/**
 	 * @param args
