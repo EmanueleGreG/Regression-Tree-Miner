@@ -1,3 +1,5 @@
+package tree;
+import data.*;
 /**
  * Classe che modella l'intero albero di decisione come insieme di
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un

@@ -1,3 +1,4 @@
+package data;
 /**
  * Classe astratta che modella l'astrazione di un generico attributo del
  * training set. Un attributo è caratterizzato da un nome simbolico e da un

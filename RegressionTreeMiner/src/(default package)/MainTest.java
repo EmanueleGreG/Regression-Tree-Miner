@@ -1,5 +1,6 @@
 import java.io.FileNotFoundException;
-
+import tree.*;
+import data.*;
 /**
  * Classe di test del progetto. Istanzia un oggetto {@link Data} a partire
  * dal file {@code servo.dat}, esegue l'apprendimento di un
