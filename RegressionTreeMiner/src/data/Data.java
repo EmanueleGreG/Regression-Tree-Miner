@@ -45,7 +45,8 @@ public class Data {
 	 * di classe e una riga {@code @data} che precede gli esempi.
 	 *
 	 * @param fileName percorso del file contenente il training set
-	 * @throws FileNotFoundException se il file specificato non esiste
+	 * @throws TrainingDataException se l'acquisizione del training set fallisce
+	 * (file inesistente, schema mancante, set vuoto o privo di target)
 	 */
 	public Data(String fileName) throws TrainingDataException {
 
@@ -56,6 +57,7 @@ public class Data {
 
 			String line = sc.nextLine();
 
+			//Controlla che @schema ci sia
 			if (!line.contains("@schema")) {
 				throw new TrainingDataException("Lo schema non é presente nel Training set");
 			}
@@ -85,6 +87,7 @@ public class Data {
 
 			}
 
+			//controlla che target ci sia
 			if (notTarget){
 				throw new TrainingDataException("training set privo di variabile target numerica");
 			}
@@ -93,8 +96,10 @@ public class Data {
 			// @data 167
 			numberOfExamples = new Integer(line.split(" ")[1]);
 
+			//controlla che gli esempi di @data non siano 0
 			if (numberOfExamples == 0) {
 				throw new TrainingDataException("Training set vuoto");
+			//controlla se ci siano degli esempi effettivi nel training set
 			} else if (!sc.hasNextLine()) {
 				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
 			}
@@ -116,7 +121,9 @@ public class Data {
 		} catch (FileNotFoundException e) {
 			throw new TrainingDataException(e.toString());
 		} finally {
-			sc.close();
+			if(sc != null){
+				sc.close();
+			}
 		}
 	}
 
@@ -307,7 +314,7 @@ public class Data {
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
-	public static void main(String args[]) throws FileNotFoundException {
+	public static void main(String args[]) throws TrainingDataException {
 
 		Data trainingSet = new Data("servo.dat");
 		System.out.println(trainingSet);
