@@ -85,13 +85,19 @@ public class Data {
 
 			}
 
-			if (notTarget) {
+			if (notTarget){
 				throw new TrainingDataException("training set privo di variabile target numerica");
 			}
 
 			// avvalorare numero di esempi
 			// @data 167
 			numberOfExamples = new Integer(line.split(" ")[1]);
+
+			if (numberOfExamples == 0) {
+				throw new TrainingDataException("Training set vuoto");
+			} else if (!sc.hasNextLine()) {
+				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
+			}
 
 			// popolare data
 			data = new Object[numberOfExamples][explanatorySet.length + 1];
