@@ -46,10 +46,16 @@ public class Data {
 	 * @param fileName percorso del file contenente il training set
 	 * @throws FileNotFoundException se il file specificato non esiste
 	 */
-	public Data(String fileName) throws FileNotFoundException {
+	public Data(String fileName) throws TrainingDataException {
 
 		File inFile = new File(fileName);
-		Scanner sc = new Scanner(inFile);
+		Scanner sc = null;
+		try{
+			sc = new Scanner(inFile);
+		} catch(FileNotFoundException e){
+			throw new TrainingDataException(e.toString());
+		}
+		
 		String line = sc.nextLine();
 
 		if (!line.contains("@schema")) {
