@@ -52,14 +52,11 @@ public class Data {
 		Scanner sc = null;
 		try{
 			sc = new Scanner(inFile);
-		} catch(FileNotFoundException e){
-			throw new TrainingDataException(e.toString());
-		}
-		
-		String line = sc.nextLine();
+
+			String line = sc.nextLine();
 
 		if (!line.contains("@schema")) {
-			throw new RuntimeException("Errore nello schema");
+			throw new TrainingDataException("Lo schema non é presente nel dataset");
 		}
 		String s[] = line.split(" ");
 
@@ -103,7 +100,12 @@ public class Data {
 			iRow++;
 
 		}
-		sc.close();
+		
+		} catch(FileNotFoundException e){
+			throw new TrainingDataException(e.toString());
+		} finally{
+			sc.close();
+		}
 	}
 
 	/**
