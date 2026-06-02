@@ -1,4 +1,5 @@
 package data;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
@@ -44,60 +45,86 @@ public class Data {
 	 * di classe e una riga {@code @data} che precede gli esempi.
 	 *
 	 * @param fileName percorso del file contenente il training set
-	 * @throws FileNotFoundException se il file specificato non esiste
+	 * @throws TrainingDataException se l'acquisizione del training set fallisce
+	 * (file inesistente, schema mancante, set vuoto o privo di target)
 	 */
-	public Data(String fileName) throws FileNotFoundException {
+	public Data(String fileName) throws TrainingDataException {
 
 		File inFile = new File(fileName);
-		Scanner sc = new Scanner(inFile);
-		String line = sc.nextLine();
+		Scanner sc = null;
+		try {
+			sc = new Scanner(inFile);
 
-		if (!line.contains("@schema")) {
-			throw new RuntimeException("Errore nello schema");
-		}
-		String s[] = line.split(" ");
+			String line = sc.nextLine();
 
-		// popolare explanatory Set
-		// @schema 4
+			//Controlla che @schema ci sia
+			if (!line.contains("@schema")) {
+				throw new TrainingDataException("Lo schema non é presente nel Training set");
+			}
+			String s[] = line.split(" ");
 
-		explanatorySet = new Attribute[new Integer(s[1])];
-		short iAttribute = 0;
-		line = sc.nextLine();
-		while (!line.contains("@data")) {
-			s = line.split(" ");
-			if (s[0].equals("@desc")) {
-				// aggiungo l'attributo allo spazio descrittivo
-				// @desc motor discrete A,B,C,D,E
-				String discreteValues[] = s[2].split(",");
-				explanatorySet[iAttribute] = new DiscreteAttribute(s[1], iAttribute, discreteValues);
-			} else if (s[0].equals("@target")) {
+			// popolare explanatory Set
+			// @schema 4
 
-				classAttribute = new ContinuousAttribute(s[1], iAttribute);
+			explanatorySet = new Attribute[new Integer(s[1])];
+			short iAttribute = 0;
+			line = sc.nextLine();
+			boolean notTarget = true;
+			while (!line.contains("@data")) {
+				s = line.split(" ");
+				if (s[0].equals("@desc")) {
+					// aggiungo l'attributo allo spazio descrittivo
+					// @desc motor discrete A,B,C,D,E
+					String discreteValues[] = s[2].split(",");
+					explanatorySet[iAttribute] = new DiscreteAttribute(s[1], iAttribute, discreteValues);
+				} else if (s[0].equals("@target")) {
+					notTarget = false;
+					classAttribute = new ContinuousAttribute(s[1], iAttribute);
+				}
+
+				iAttribute++;
+				line = sc.nextLine();
+
 			}
 
-			iAttribute++;
-			line = sc.nextLine();
+			//controlla che target ci sia
+			if (notTarget){
+				throw new TrainingDataException("training set privo di variabile target numerica");
+			}
 
+			// avvalorare numero di esempi
+			// @data 167
+			numberOfExamples = new Integer(line.split(" ")[1]);
+
+			//controlla che gli esempi di @data non siano 0
+			if (numberOfExamples == 0) {
+				throw new TrainingDataException("Training set vuoto");
+			//controlla se ci siano degli esempi effettivi nel training set
+			} else if (!sc.hasNextLine()) {
+				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
+			}
+
+			// popolare data
+			data = new Object[numberOfExamples][explanatorySet.length + 1];
+			short iRow = 0;
+			while (sc.hasNextLine()) {
+				line = sc.nextLine();
+				// assumo che attributi siano tutti discreti
+				s = line.split(","); // E,E,5,4, 0.28125095
+				for (short jColumn = 0; jColumn < s.length - 1; jColumn++)
+					data[iRow][jColumn] = s[jColumn];
+				data[iRow][s.length - 1] = new Double(s[s.length - 1]);
+				iRow++;
+
+			}
+
+		} catch (FileNotFoundException e) {
+			throw new TrainingDataException(e.toString());
+		} finally {
+			if(sc != null){
+				sc.close();
+			}
 		}
-
-		// avvalorare numero di esempi
-		// @data 167
-		numberOfExamples = new Integer(line.split(" ")[1]);
-
-		// popolare data
-		data = new Object[numberOfExamples][explanatorySet.length + 1];
-		short iRow = 0;
-		while (sc.hasNextLine()) {
-			line = sc.nextLine();
-			// assumo che attributi siano tutti discreti
-			s = line.split(","); // E,E,5,4, 0.28125095
-			for (short jColumn = 0; jColumn < s.length - 1; jColumn++)
-				data[iRow][jColumn] = s[jColumn];
-			data[iRow][s.length - 1] = new Double(s[s.length - 1]);
-			iRow++;
-
-		}
-		sc.close();
 	}
 
 	/**
@@ -125,15 +152,15 @@ public class Data {
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
 	public double getClassValue(int exampleIndex) {
-		return (Double)data[exampleIndex][explanatorySet.length];
+		return (Double) data[exampleIndex][explanatorySet.length];
 	}
 
 	/**
 	 * Restituisce il valore dell'attributo indicizzato da {@code attributeIndex}
 	 * per l'esempio indicato da {@code exampleIndex}.
 	 *
-	 * @param exampleIndex    indice dell'esempio nel training set
-	 * @param attributeIndex  indice dell'attributo nello schema
+	 * @param exampleIndex   indice dell'esempio nel training set
+	 * @param attributeIndex indice dell'attributo nello schema
 	 * @return valore dell'attributo per l'esempio specificato
 	 */
 	public Object getExplanatoryValue(int exampleIndex, int attributeIndex) {
@@ -185,7 +212,8 @@ public class Data {
 	 *
 	 * @param attribute         attributo rispetto al quale ordinare
 	 * @param beginExampleIndex indice del primo esempio della porzione da ordinare
-	 * @param endExampleIndex   indice dell'ultimo esempio della porzione da ordinare
+	 * @param endExampleIndex   indice dell'ultimo esempio della porzione da
+	 *                          ordinare
 	 */
 	public void sort(Attribute attribute, int beginExampleIndex, int endExampleIndex) {
 		quicksort(attribute, beginExampleIndex, endExampleIndex);
@@ -286,7 +314,7 @@ public class Data {
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
-	public static void main(String args[]) throws FileNotFoundException {
+	public static void main(String args[]) throws TrainingDataException {
 
 		Data trainingSet = new Data("servo.dat");
 		System.out.println(trainingSet);

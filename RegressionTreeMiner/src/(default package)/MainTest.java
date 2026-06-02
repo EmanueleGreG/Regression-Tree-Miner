@@ -17,8 +17,8 @@ public class MainTest {
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
-	public static void main(String[] args) throws FileNotFoundException{
-		Data trainingSet= new Data("servo.dat");
+	public static void main(String[] args) throws TrainingDataException{
+		Data trainingSet= new Data("prova.dat");
 		
 		RegressionTree tree=new RegressionTree(trainingSet);
 		
