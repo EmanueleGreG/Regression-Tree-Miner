@@ -1,6 +1,7 @@
 package tree;
 
 import data.*;
+import utility.Keyboard;
 
 /**
  * Classe che modella l'intero albero di decisione come insieme di
@@ -218,6 +219,24 @@ public class RegressionTree {
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
 				childTree[i].printRules(newCurrent);
 			}
+		}
+	}
+
+
+	public Double predictClass() throws UnknownValueException {
+		if (root instanceof LeafNode) {
+			return ((LeafNode) root).getPredictedClassValue();
+		} else {
+			int risp;
+			System.out.println(((SplitNode) root).formulateQuery());
+			risp = Keyboard.readInt();
+			if (risp == -1 || risp >= root.getNumberOfChildren()) {
+				throw new UnknownValueException(
+						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
+			} else {
+				return childTree[risp].predictClass();
+			}
+
 		}
 	}
 
