@@ -1,5 +1,7 @@
 package tree;
+
 import data.*;
+
 /**
  * Classe che modella l'intero albero di decisione come insieme di
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
@@ -10,7 +12,7 @@ import data.*;
  * decisione associate.
  */
 public class RegressionTree {
-		
+
 	/** Radice del sotto-albero corrente. */
 	private Node root;
 
@@ -37,9 +39,9 @@ public class RegressionTree {
 	 *
 	 * @param trainingSet training set complessivo su cui apprendere l'albero
 	 */
-	public RegressionTree(Data trainingSet){
-		
-		learnTree(trainingSet,0,trainingSet.getNumberOfExamples()-1,trainingSet.getNumberOfExamples()*10/100);
+	public RegressionTree(Data trainingSet) {
+
+		learnTree(trainingSet, 0, trainingSet.getNumberOfExamples() - 1, trainingSet.getNumberOfExamples() * 10 / 100);
 	}
 
 	/**
@@ -48,11 +50,12 @@ public class RegressionTree {
 	 * compresi tra {@code begin} ed {@code end} sia minore o uguale di
 	 * {@code numberOfExamplesPerLeaf}.
 	 *
-	 * @param trainingSet              training set complessivo
-	 * @param begin                    indice iniziale del sotto-insieme di training
-	 * @param end                      indice finale del sotto-insieme di training
-	 * @param numberOfExamplesPerLeaf  numero minimo di esempi per foglia
-	 * @return {@code true} se il sotto-insieme può essere coperto da una foglia, {@code false} altrimenti
+	 * @param trainingSet             training set complessivo
+	 * @param begin                   indice iniziale del sotto-insieme di training
+	 * @param end                     indice finale del sotto-insieme di training
+	 * @param numberOfExamplesPerLeaf numero minimo di esempi per foglia
+	 * @return {@code true} se il sotto-insieme può essere coperto da una foglia,
+	 *         {@code false} altrimenti
 	 */
 	private boolean isLeaf(Data trainingSet, int begin, int end, int numberOfExamplesPerLeaf) {
 		return (end - begin + 1) <= numberOfExamplesPerLeaf;
@@ -78,8 +81,9 @@ public class RegressionTree {
 		SplitNode bestNode = null;
 
 		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
-			splitNode = new DiscreteNode(trainingSet, begin, end, (DiscreteAttribute)trainingSet.getExplanatoryAttribute(i));
-			
+			splitNode = new DiscreteNode(trainingSet, begin, end,
+					(DiscreteAttribute) trainingSet.getExplanatoryAttribute(i));
+
 			if (splitNode.getVariance() < min) {
 				min = splitNode.getVariance();
 				index = i;
@@ -87,8 +91,10 @@ public class RegressionTree {
 			}
 		}
 
-		/*  Ordina la porzione corrente [begin, end] rispetto all'attributo indipendente 
-		    selezionato, la cui varianza e' minore */
+		/*
+		 * Ordina la porzione corrente [begin, end] rispetto all'attributo indipendente
+		 * selezionato, la cui varianza e' minore
+		 */
 		trainingSet.sort(trainingSet.getExplanatoryAttribute(index), begin, end);
 
 		return bestNode;
@@ -107,44 +113,45 @@ public class RegressionTree {
 	 * porzione ridotta del sotto-insieme attuale. Nel caso in cui il nodo
 	 * di split non origini figli, il nodo viene trasformato in foglia.
 	 *
-	 * @param trainingSet              training set complessivo
-	 * @param begin                    indice iniziale del sotto-insieme di training
-	 * @param end                      indice finale del sotto-insieme di training
-	 * @param numberOfExamplesPerLeaf  numero massimo di esempi che una foglia deve contenere
+	 * @param trainingSet             training set complessivo
+	 * @param begin                   indice iniziale del sotto-insieme di training
+	 * @param end                     indice finale del sotto-insieme di training
+	 * @param numberOfExamplesPerLeaf numero massimo di esempi che una foglia deve
+	 *                                contenere
 	 */
-	private void learnTree(Data trainingSet,int begin, int end,int numberOfExamplesPerLeaf) {
-		if (isLeaf(trainingSet, begin, end, numberOfExamplesPerLeaf)){
-			//determina la classe che compare piu' frequentemente nella partizione corrente
-			root=new LeafNode(trainingSet,begin,end);
-		} else //split node
+	private void learnTree(Data trainingSet, int begin, int end, int numberOfExamplesPerLeaf) {
+		if (isLeaf(trainingSet, begin, end, numberOfExamplesPerLeaf)) {
+			// determina la classe che compare piu' frequentemente nella partizione corrente
+			root = new LeafNode(trainingSet, begin, end);
+		} else // split node
 		{
 			root = determineBestSplitNode(trainingSet, begin, end);
-		
-			if(root.getNumberOfChildren()>1) {
+
+			if (root.getNumberOfChildren() > 1) {
 				childTree = new RegressionTree[root.getNumberOfChildren()];
-				for (int i=0;i<root.getNumberOfChildren();i++){
+				for (int i = 0; i < root.getNumberOfChildren(); i++) {
 					childTree[i] = new RegressionTree();
-					SplitNode.SplitInfo info = ((SplitNode)root).getSplitInfo(i);
-					childTree[i].learnTree(trainingSet, info.getBeginindex(), info.getEndIndex(), numberOfExamplesPerLeaf);
+					SplitNode.SplitInfo info = ((SplitNode) root).getSplitInfo(i);
+					childTree[i].learnTree(trainingSet, info.getBeginindex(), info.getEndIndex(),
+							numberOfExamplesPerLeaf);
 				}
-			}
-			else {
-				root=new LeafNode(trainingSet,begin,end);
+			} else {
+				root = new LeafNode(trainingSet, begin, end);
 			}
 		}
 	}
-		
+
 	/**
 	 * Stampa su standard output le informazioni dell'intero albero,
 	 * incluse le intestazioni di apertura e chiusura della sezione
 	 * {@code TREE}.
 	 */
-	public void printTree(){
+	public void printTree() {
 		System.out.println("********* TREE **********\n");
 		System.out.println(toString());
 		System.out.println("*************************\n");
 	}
-	
+
 	/**
 	 * Concatena in una {@code String} tutte le informazioni di
 	 * {@code root} e di {@code childTree[]} correnti, invocando i relativi
@@ -155,16 +162,15 @@ public class RegressionTree {
 	 *
 	 * @return rappresentazione testuale dell'intero (sotto-)albero
 	 */
-	public String toString(){
-		String tree = root.toString()+"\n";
-		
-		if( root instanceof LeafNode){
-		
-		}
-		else //split node
+	public String toString() {
+		String tree = root.toString() + "\n";
+
+		if (root instanceof LeafNode) {
+
+		} else // split node
 		{
-			for(int i=0;i<childTree.length;i++)
-				tree +=childTree[i];
+			for (int i = 0; i < childTree.length; i++)
+				tree += childTree[i];
 		}
 		return tree;
 	}
@@ -194,24 +200,25 @@ public class RegressionTree {
 	 * visualizza tutte le informazioni concatenate fino alla regola
 	 * completa.
 	 *
-	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di split antecedenti
+	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
+	 *                split antecedenti
 	 */
 	public void printRules(String current) {
-    if (root instanceof LeafNode) {
-        System.out.println(current
-			 + " ==> Class="
-			 + ((LeafNode) root).getPredictedClassValue());
-    } else {
-        SplitNode splitRoot = (SplitNode) root;
-        for (int i = 0; i < childTree.length; i++) {
-            SplitNode.SplitInfo info = splitRoot.getSplitInfo(i);
-            String condition = splitRoot.getAttribute().getName()
-                             + info.getComparator()
-                             + info.getSplitValue();
-            String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
-            childTree[i].printRules(newCurrent);
-        }
-    }
+		if (root instanceof LeafNode) {
+			System.out.println(current
+					+ " ==> Class="
+					+ ((LeafNode) root).getPredictedClassValue());
+		} else {
+			SplitNode splitRoot = (SplitNode) root;
+			for (int i = 0; i < childTree.length; i++) {
+				SplitNode.SplitInfo info = splitRoot.getSplitInfo(i);
+				String condition = splitRoot.getAttribute().getName()
+						+ info.getComparator()
+						+ info.getSplitValue();
+				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
+				childTree[i].printRules(newCurrent);
+			}
+		}
+	}
+
 }
-}
-		
