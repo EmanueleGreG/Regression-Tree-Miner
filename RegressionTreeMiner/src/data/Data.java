@@ -120,7 +120,7 @@ public class Data {
 			}
 
 		} catch (FileNotFoundException e) {
-			throw new TrainingDataException("Impossibile trovare il file specificato");
+			throw new TrainingDataException(e.toString());
 		} finally {
 			if(sc != null){
 				sc.close();
