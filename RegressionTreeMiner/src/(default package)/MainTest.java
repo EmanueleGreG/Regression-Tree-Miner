@@ -1,6 +1,11 @@
-import java.io.FileNotFoundException;
 import tree.*;
+import utility.Keyboard;
+
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
 import data.*;
+
 /**
  * Classe di test del progetto. Istanzia un oggetto {@link Data} a partire
  * dal file {@code servo.dat}, esegue l'apprendimento di un
@@ -17,15 +22,27 @@ public class MainTest {
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
-	public static void main(String[] args) throws TrainingDataException{
-		Data trainingSet= new Data("prova.dat");
-		
-		RegressionTree tree=new RegressionTree(trainingSet);
-		
+	public static void main(String[] args) throws TrainingDataException {
+		Data trainingSet = new Data("prova.dat");
+
+		RegressionTree tree = new RegressionTree(trainingSet);
+
 		tree.printRules();
-		
+
 		tree.printTree();
-		
+
+		char answer = 'y';
+		do {
+			System.out.println("Starting prediction phase!");
+			try {
+				tree.predictClass();
+			} catch (UnknownValueException e) {
+				System.out.println(e.toString());
+			}
+			System.out.println("Would you repeat ? (y/n)\n");
+			answer = Keyboard.readChar();
+		} while (answer == 'y');
+
 	}
 
 }
