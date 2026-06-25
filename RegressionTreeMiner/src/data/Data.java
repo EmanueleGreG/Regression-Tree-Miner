@@ -51,6 +51,7 @@ public class Data {
 	public Data(String fileName) throws TrainingDataException {
 
 		File inFile = new File(fileName);
+
 		Scanner sc = null;
 		try {
 			sc = new Scanner(inFile);
@@ -119,7 +120,7 @@ public class Data {
 			}
 
 		} catch (FileNotFoundException e) {
-			throw new TrainingDataException(e.toString());
+			throw new TrainingDataException("Impossibile trovare il file specificato");
 		} finally {
 			if(sc != null){
 				sc.close();

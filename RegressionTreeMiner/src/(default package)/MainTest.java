@@ -23,24 +23,31 @@ public class MainTest {
 	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
 	public static void main(String[] args) throws TrainingDataException {
-		Data trainingSet = new Data("prova.dat");
 
+		String fileName = "prova.dmp";
+		System.out.println("Training set:\n" + fileName + "\nStarting data acquisition phase!");
+		Data trainingSet = new Data(fileName);
+
+		System.out.println("Starting learning phase!");
 		RegressionTree tree = new RegressionTree(trainingSet);
 
 		tree.printRules();
 
 		tree.printTree();
 
+		Double value;
 		char answer = 'y';
 		do {
 			System.out.println("Starting prediction phase!");
 			try {
-				tree.predictClass();
+				value = tree.predictClass();
+				System.out.println(value);
 			} catch (UnknownValueException e) {
 				System.out.println(e.toString());
 			}
 			System.out.println("Would you repeat ? (y/n)\n");
 			answer = Keyboard.readChar();
+
 		} while (answer == 'y');
 
 	}
