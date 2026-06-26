@@ -51,6 +51,7 @@ public class Data {
 	public Data(String fileName) throws TrainingDataException {
 
 		File inFile = new File(fileName);
+
 		Scanner sc = null;
 		try {
 			sc = new Scanner(inFile);

@@ -246,7 +246,7 @@ public abstract class SplitNode extends Node {
 	public String formulateQuery() {
 		String query = "";
 		for (int i = 0; i < mapSplit.length; i++)
-			query += (i + ":" + attribute + mapSplit[i].getComparator() + mapSplit[i].getSplitValue()) + "\n";
+			query += (i + ":" + attribute.getName() + mapSplit[i].getComparator() + mapSplit[i].getSplitValue()) + "\n";
 		return query;
 	}
 
