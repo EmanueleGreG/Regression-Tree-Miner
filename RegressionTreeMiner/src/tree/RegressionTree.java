@@ -222,6 +222,22 @@ public class RegressionTree {
 		}
 	}
 
+	/**
+	 * Acquisisce da tastiera un nuovo esempio e ne predice il valore di
+	 * classe attraversando ricorsivamente l'albero. Se il nodo {@code root}
+	 * corrente è una foglia, l'attraversamento termina e viene restituito
+	 * il valore di classe predetto. Altrimenti vengono visualizzate le
+	 * informazioni di ciascun ramo dello split corrente
+	 * ({@link SplitNode#formulateQuery()}), si acquisisce da tastiera
+	 * l'indice del ramo desiderato e si prosegue ricorsivamente sul figlio
+	 * di {@code root} in {@code childTree[]} individuato dal valore letto.
+	 *
+	 * @return valore di classe predetto per l'esempio acquisito
+	 * @throws UnknownValueException se il valore acquisito da tastiera non
+	 *                               consente di selezionare un ramo valido del nodo
+	 *                               di split
+	 *                               (valore mancante o fuori range)
+	 */
 
 	public Double predictClass() throws UnknownValueException {
 		if (root instanceof LeafNode) {

@@ -313,7 +313,7 @@ public class Data {
 	 * indipendente.
 	 *
 	 * @param args argomenti da riga di comando (non utilizzati)
-	 * @throws FileNotFoundException se il file di training set non viene trovato
+	 * @throws TrainingDataException se il file di training set non viene trovato
 	 */
 	public static void main(String args[]) throws TrainingDataException {
 

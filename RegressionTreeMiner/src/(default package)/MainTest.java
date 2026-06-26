@@ -6,28 +6,39 @@ import java.io.FileNotFoundException;
 import data.*;
 
 /**
- * Classe di test del progetto. Istanzia un oggetto {@link Data} a partire
- * dal file {@code servo.dat}, esegue l'apprendimento di un
- * {@link RegressionTree} sul training set caricato e ne stampa le regole
- * e le informazioni complessive dell'albero.
+ * Classe di test del progetto. Acquisisce il training set da file,
+ * esegue l'apprendimento di un {@link RegressionTree}, ne stampa le
+ * regole di decisione e la struttura dell'albero e infine entra nella
+ * fase di predizione, durante la quale l'utente può classificare nuovi
+ * esempi inseriti da tastiera. L'intero processo è ripetibile su
+ * richiesta dell'utente. Gestisce inoltre le eccezioni
+ * {@link TrainingDataException} (errata acquisizione del training set) e
+ * {@link UnknownValueException} (valore non valido in fase di predizione).
  */
+
 public class MainTest {
 
 	/**
 	 * Metodo {@code main} dell'applicazione. Carica il training set da
 	 * file, istanzia l'albero di regressione, ne stampa le regole di
-	 * decisione e la struttura dell'albero.
+	 * decisione e la struttura dell'albero, quindi predice il valore di
+	 * classe per esempi specificati dall'utente; l'operazione può essere
+	 * ripetuta. In caso di errore nell'acquisizione del training set
+	 * ({@link TrainingDataException}) il ciclo viene interrotto, mentre un
+	 * valore non valido in fase di predizione
+	 * ({@link UnknownValueException}) viene segnalato e l'esecuzione
+	 * prosegue.
 	 *
 	 * @param args argomenti da riga di comando (non utilizzati)
-	 * @throws FileNotFoundException se il file di training set non viene trovato
 	 */
+
 	public static void main(String[] args) {
 
 		Double value;
 		char answer = 'y';
 		do {
 			try {
-				String fileName = "prova.dat";
+				String fileName = "servo.dat";
 				System.out.println("Training set:\n" + fileName + "\nStarting data acquisition phase!");
 
 				Data trainingSet = new Data(fileName);
