@@ -1,51 +1,56 @@
 package data;
+
+import java.util.Set;
+import java.util.Iterator;
+import java.util.TreeSet;
+
 /**
  * Classe concreta che modella un attributo a valori discreti estendendo la
  * superclasse {@link Attribute}. Un attributo discreto è caratterizzato,
  * oltre che da nome e indice ereditati dalla superclasse, da un insieme
  * finito di valori che può assumere, memorizzati in un array di stringhe.
  */
-public class DiscreteAttribute extends Attribute {
 
-    /**
-     * Array di oggetti {@code String}, uno per ciascun valore discreto che
+public class DiscreteAttribute extends Attribute implements Iterable<String>{
+
+     /**
+     * Set di oggetti {@code String}, uno per ciascun valore discreto che
      * l'attributo può assumere.
      */
-    private String values[];
-
+	private Set<String> values=new TreeSet<>(); // order by asc
+	
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Attribute} e avvalora l'array {@code values[]} con i valori
+     * {@link Attribute} e avvalora il set {@code values} con i valori
      * discreti passati in input.
      *
      * @param name   nome simbolico dell'attributo
      * @param index  identificativo numerico dell'attributo
      * @param values array contenente i valori discreti ammissibili
      */
-    public DiscreteAttribute(String name, int index, String values[]) {
-        super(name, index);
-        this.values = values;
-
-    }
+	public DiscreteAttribute(String name, int index, Set<String> values) {
+		super(name,index);
+		this.values=values;
+	}
+	
+    /**
+    * Restituisce il numero di valori distinti che l'attributo può assumere.
+    *
+    * @return cardinalità del Set {@code values}
+    */
+	public int getNumberOfDistinctValues(){
+		return values.size();
+	}
 
     /**
-     * Restituisce il numero di valori distinti che l'attributo può assumere.
-     *
-     * @return cardinalità dell'array {@code values[]}
+     * Itera il Set {@code values} restituendo i valori discreti memorizzati
+     * in esso
      */
-    public int getNumberOfDistinctValues() {
-        return values.length;
-    }
-
-    /**
-     * Restituisce il valore discreto memorizzato nella posizione
-     * {@code index} dell'array {@code values[]}.
-     *
-     * @param index posizione del valore da restituire
-     * @return valore discreto in {@code values[index]}
-     */
-    public String getValue(int index) {
-        return values[index];
-    }
-
+	@Override
+	public Iterator<String> iterator() {
+		// TODO Auto-generated method stub
+		return values.iterator();
+	}
+	
+	
 }
