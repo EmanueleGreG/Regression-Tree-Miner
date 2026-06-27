@@ -2,7 +2,10 @@ package data;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.Arrays;
 import java.util.Scanner;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Classe che modella il training set, ovvero l'insieme degli esempi su cui
@@ -76,7 +79,8 @@ public class Data {
 				if (s[0].equals("@desc")) {
 					// aggiungo l'attributo allo spazio descrittivo
 					// @desc motor discrete A,B,C,D,E
-					String discreteValues[] = s[2].split(",");
+
+					Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(","))); 
 					explanatorySet[iAttribute] = new DiscreteAttribute(s[1], iAttribute, discreteValues);
 				} else if (s[0].equals("@target")) {
 					notTarget = false;
