@@ -17,11 +17,11 @@ public class DiscreteAttribute extends Attribute implements Iterable<String>{
      * Set di oggetti {@code String}, uno per ciascun valore discreto che
      * l'attributo può assumere.
      */
-	private Set<String> values=new TreeSet<>(); // order by asc
+	private Set<String> values = new TreeSet<>(); // order by asc
 	
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Attribute} e avvalora il set {@code values} con i valori
+     * {@link Attribute} e avvalora il Set {@code values} con i valori
      * discreti passati in input.
      *
      * @param name   nome simbolico dell'attributo
@@ -30,7 +30,7 @@ public class DiscreteAttribute extends Attribute implements Iterable<String>{
      */
 	public DiscreteAttribute(String name, int index, Set<String> values) {
 		super(name,index);
-		this.values=values;
+		this.values = values;
 	}
 	
     /**
