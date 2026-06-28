@@ -38,7 +38,7 @@ public class MainTest {
 		char answer = 'y';
 		do {
 			try {
-				String fileName = "servo.dat";
+				String fileName = "prova.dat";
 				System.out.println("Training set:\n" + fileName + "\nStarting data acquisition phase!");
 
 				Data trainingSet = new Data(fileName);
