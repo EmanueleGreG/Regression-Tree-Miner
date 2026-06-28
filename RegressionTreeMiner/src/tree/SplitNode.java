@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * metodi astratti per generare gli split candidati e valutare la
  * condizione di test.
  */
-public abstract class SplitNode extends Node {
+public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 
 	/**
 	 * Classe interna che aggrega tutte le informazioni descrittive di un
@@ -169,7 +169,8 @@ public abstract class SplitNode extends Node {
 	 *
 	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli
 	 *              split
-	 * @return identificativo del ramo (indice in {@code mapSplit.get()}) selezionato
+	 * @return identificativo del ramo (indice in {@code mapSplit.get()})
+	 *         selezionato
 	 *         dal test
 	 */
 	protected abstract int testCondition(Object value);
@@ -258,6 +259,26 @@ public abstract class SplitNode extends Node {
 			query += (i + ":" + attribute.getName() + mapSplit.get(i).getComparator() + mapSplit.get(i).getSplitValue())
 					+ "\n";
 		return query;
+	}
+
+	/**
+	 * Confronta questo nodo con un altro rispetto all'information gain,
+	 * ossia in base al valore di {@code splitVariance} (varianza minore = gain
+	 * maggiore).
+	 *
+	 * @param o nodo di split da confrontare
+	 * @return 0 se le varianze sono uguali, -1 se quella corrente è minore, 1 se
+	 *         maggiore
+	 */
+	@Override
+	public int compareTo(SplitNode o) {
+		if (splitVariance == o.splitVariance) {
+			return 0;
+		} else if (splitVariance < o.splitVariance) {
+			return -1;
+		} else {
+			return 1;
+		}
 	}
 
 	/**
