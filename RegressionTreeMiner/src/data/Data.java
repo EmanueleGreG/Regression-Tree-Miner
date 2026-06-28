@@ -6,6 +6,8 @@ import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.List;
+import java.util.LinkedList;
 
 /**
  * Classe che modella il training set, ovvero l'insieme degli esempi su cui
@@ -27,11 +29,11 @@ public class Data {
 	private int numberOfExamples;
 
 	/**
-	 * Array di oggetti di tipo {@link Attribute} per rappresentare gli
+	 * Lista di oggetti di tipo {@link Attribute} per rappresentare gli
 	 * attributi indipendenti. In questa fase del progetto gli attributi
 	 * indipendenti sono discreti.
 	 */
-	private Attribute explanatorySet[];
+	private List<Attribute> explanatorySet = new LinkedList<Attribute>();
 
 	/**
 	 * Oggetto per modellare l'attributo di classe (target). L'attributo di
@@ -70,7 +72,6 @@ public class Data {
 			// popolare explanatory Set
 			// @schema 4
 
-			explanatorySet = new Attribute[new Integer(s[1])];
 			short iAttribute = 0;
 			line = sc.nextLine();
 			boolean notTarget = true;
@@ -79,9 +80,9 @@ public class Data {
 				if (s[0].equals("@desc")) {
 					// aggiungo l'attributo allo spazio descrittivo
 					// @desc motor discrete A,B,C,D,E
-
+					
 					Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(","))); 
-					explanatorySet[iAttribute] = new DiscreteAttribute(s[1], iAttribute, discreteValues);
+					explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
 				} else if (s[0].equals("@target")) {
 					notTarget = false;
 					classAttribute = new ContinuousAttribute(s[1], iAttribute);
@@ -92,7 +93,7 @@ public class Data {
 
 			}
 
-			//controlla che target ci sia
+			//controlla che target esista
 			if (notTarget){
 				throw new TrainingDataException("training set privo di variabile target numerica");
 			}
@@ -110,7 +111,7 @@ public class Data {
 			}
 
 			// popolare data
-			data = new Object[numberOfExamples][explanatorySet.length + 1];
+			data = new Object[numberOfExamples][explanatorySet.size() + 1];
 			short iRow = 0;
 			while (sc.hasNextLine()) {
 				line = sc.nextLine();
@@ -147,7 +148,7 @@ public class Data {
 	 * @return lunghezza dell'array {@code explanatorySet[]}
 	 */
 	public int getNumberOfExplanatoryAttributes() {
-		return explanatorySet.length;
+		return explanatorySet.size();
 	}
 
 	/**
@@ -157,7 +158,7 @@ public class Data {
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
 	public double getClassValue(int exampleIndex) {
-		return (Double) data[exampleIndex][explanatorySet.length];
+		return (Double) data[exampleIndex][explanatorySet.size()];
 	}
 
 	/**
@@ -180,7 +181,7 @@ public class Data {
 	 * @return oggetto attributo indipendente corrispondente
 	 */
 	public Attribute getExplanatoryAttribute(int index) {
-		return explanatorySet[index];
+		return explanatorySet.get(index);
 	}
 
 	/**
@@ -202,10 +203,10 @@ public class Data {
 	public String toString() {
 		String value = "";
 		for (int i = 0; i < numberOfExamples; i++) {
-			for (int j = 0; j < explanatorySet.length; j++)
+			for (int j = 0; j < explanatorySet.size(); j++)
 				value += data[i][j] + ",";
 
-			value += data[i][explanatorySet.length] + "\n";
+			value += data[i][explanatorySet.size()] + "\n";
 		}
 		return value;
 	}
