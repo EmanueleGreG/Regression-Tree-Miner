@@ -145,7 +145,7 @@ public class Data {
 	/**
 	 * Restituisce il numero di attributi indipendenti del training set.
 	 *
-	 * @return lunghezza dell'array {@code explanatorySet[]}
+	 * @return lunghezza del Set {@code explanatorySet}
 	 */
 	public int getNumberOfExplanatoryAttributes() {
 		return explanatorySet.size();
@@ -175,7 +175,7 @@ public class Data {
 
 	/**
 	 * Restituisce l'oggetto {@link Attribute} indicizzato da {@code index}
-	 * nell'array {@code explanatorySet[]}.
+	 * nel Set {@code explanatorySet}.
 	 *
 	 * @param index posizione dell'attributo nello schema
 	 * @return oggetto attributo indipendente corrispondente
