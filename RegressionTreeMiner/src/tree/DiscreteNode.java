@@ -28,7 +28,7 @@ public class DiscreteNode extends SplitNode {
      * con ciascuno dei valori discreti che l'attributo assume nel
      * sotto-insieme di training corrente (ossia la porzione di
      * {@code trainingSet} compresa tra {@code beginExampleIndex} e
-     * {@code endExampleIndex}), quindi popola l'array {@code mapSplit[]}
+     * {@code endExampleIndex}), quindi popola il Set {@code mapSplit}
      * con tali oggetti.
      *
      * @param trainingSet       training set complessivo
@@ -59,9 +59,9 @@ public class DiscreteNode extends SplitNode {
      * Implementazione concreta del metodo astratto della superclasse.
      * Effettua il confronto del valore in input rispetto al valore
      * contenuto nell'attributo {@code splitValue} di ciascuno degli
-     * oggetti {@code SplitInfo} collezionati in {@code mapSplit[]} e
+     * oggetti {@code SplitInfo} collezionati in {@code mapSplit} e
      * restituisce l'identificativo dello split (indice della posizione
-     * nell'array {@code mapSplit}) con cui il test è positivo.
+     * nel Set {@code mapSplit}) con cui il test è positivo.
      *
      * @param value valore discreto dell'attributo che si vuole testare
      * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo soddisfa il test

@@ -1,5 +1,7 @@
 package tree;
 
+import java.util.TreeSet;
+
 import data.*;
 import utility.Keyboard;
 
@@ -76,21 +78,20 @@ public class RegressionTree {
 	 * @return nodo di split migliore per il sotto-insieme di training
 	 */
 	private SplitNode determineBestSplitNode(Data trainingSet, int begin, int end) {
-		double min = Double.MAX_VALUE;
-		int index = 0;
+		TreeSet<SplitNode> ts = new TreeSet<SplitNode>();
 		SplitNode splitNode = null;
 		SplitNode bestNode = null;
+		int index = 0;
 
 		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
 			splitNode = new DiscreteNode(trainingSet, begin, end,
 					(DiscreteAttribute) trainingSet.getExplanatoryAttribute(i));
 
-			if (splitNode.getVariance() < min) {
-				min = splitNode.getVariance();
-				index = i;
-				bestNode = splitNode;
-			}
+			ts.add(splitNode);
 		}
+		
+		bestNode = ts.getFirst();
+		index = bestNode.getAttribute().getIndex();
 
 		/*
 		 * Ordina la porzione corrente [begin, end] rispetto all'attributo indipendente

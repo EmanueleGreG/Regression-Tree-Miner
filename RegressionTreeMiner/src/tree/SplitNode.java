@@ -139,8 +139,8 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	protected Attribute attribute;
 
 	/**
-	 * Array per memorizzare gli split candidati, di dimensione pari al
-	 * numero dei possibili valori di test.
+	 * ArrayList di dimensione pari al numero dei possibili valori di test,
+	 * necessario a memorizzare gli split candidati
 	 */
 	protected List<SplitInfo> mapSplit = new ArrayList<SplitInfo>();
 
@@ -152,7 +152,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 
 	/**
 	 * Metodo astratto per generare le informazioni necessarie per ciascuno
-	 * degli split candidati e popolare l'array {@code mapSplit[]}.
+	 * degli split candidati e popolare il Set {@code mapSplit[]}.
 	 *
 	 * @param trainingSet       training set complessivo
 	 * @param beginExampelIndex indice iniziale del sotto-insieme di training
@@ -179,7 +179,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * Costruttore di classe. Invoca il costruttore della superclasse,
 	 * ordina i valori dell'attributo di input per gli esempi compresi tra
 	 * {@code beginExampleIndex} e {@code endExampleIndex} e sfrutta questo
-	 * ordinamento per determinare i possibili split e popolare l'array
+	 * ordinamento per determinare i possibili split e popolare il Set
 	 * {@code mapSplit.get()}. Computa inoltre lo SSE ({@code splitVariance})
 	 * per l'attributo usato nello split sulla base del partizionamento
 	 * indotto, calcolato come somma degli SSE ottenuti su ciascuno
@@ -229,7 +229,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	/**
 	 * Restituisce il numero di rami originanti nel nodo corrente.
 	 *
-	 * @return cardinalità dell'array {@code mapSplit.size()}
+	 * @return cardinalità del Set {@code mapSplit.size()}
 	 */
 	public int getNumberOfChildren() {
 		return mapSplit.size();
@@ -239,7 +239,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * Restituisce le informazioni per il ramo {@code child} di
 	 * {@code mapSplit.get()}.
 	 *
-	 * @param child indice del ramo nel vettore {@code mapSplit[]}
+	 * @param child indice del ramo nel Set {@code mapSplit}
 	 * @return oggetto {@link SplitInfo} corrispondente al ramo richiesto
 	 */
 	public SplitInfo getSplitInfo(int child) {

@@ -43,7 +43,7 @@ public class Data {
 
 	/**
 	 * Costruttore di classe. Legge il training set da file e popola gli
-	 * attributi della classe: {@code explanatorySet[]}, {@code classAttribute},
+	 * attributi della classe: {@code explanatorySet}, {@code classAttribute},
 	 * {@code numberOfExamples} e la matrice {@code data[][]}. Il file deve
 	 * rispettare il formato con header {@code @schema}, righe {@code @desc}
 	 * per gli attributi indipendenti, una riga {@code @target} per l'attributo
@@ -145,7 +145,7 @@ public class Data {
 	/**
 	 * Restituisce il numero di attributi indipendenti del training set.
 	 *
-	 * @return lunghezza dell'array {@code explanatorySet[]}
+	 * @return lunghezza del Set {@code explanatorySet}
 	 */
 	public int getNumberOfExplanatoryAttributes() {
 		return explanatorySet.size();
@@ -175,7 +175,7 @@ public class Data {
 
 	/**
 	 * Restituisce l'oggetto {@link Attribute} indicizzato da {@code index}
-	 * nell'array {@code explanatorySet[]}.
+	 * nel Set {@code explanatorySet}.
 	 *
 	 * @param index posizione dell'attributo nello schema
 	 * @return oggetto attributo indipendente corrispondente
@@ -243,7 +243,7 @@ public class Data {
 	}
 
 	/**
-	 * Partiziona il vettore degli esempi rispetto a un elemento pivot e
+	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
 	 * restituisce il punto di separazione. Metodo di supporto per il
 	 * quicksort.
 	 *
