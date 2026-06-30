@@ -19,6 +19,7 @@ public class ContinuousNode extends SplitNode {
 	 * @param endExampleIndex   indice finale del sotto-insieme di training
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
+     * ? DOVREMMO AGGIUNGERE ALTRE COSE IN QUESTO METODO ?
 	 */
     protected ContinuousNode(Data trainingSet, int beginExampelIndex, int endExampleIndex, ContinuousAttribute attribute) {
         super(trainingSet, beginExampelIndex, endExampleIndex, attribute);
@@ -34,6 +35,7 @@ public class ContinuousNode extends SplitNode {
 	 * @param endExampleIndex   indice finale del sotto-insieme di training
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
+     *  TODO: CAPIRE COSA FA QUESTO METODO
 	 */
 	protected void setSplitInfo(Data trainingSet,int beginExampleIndex, int endExampleIndex, Attribute attribute){
 		//Update mapSplit defined in SplitNode -- contiene gli indici del partizionamento
@@ -78,6 +80,16 @@ public class ContinuousNode extends SplitNode {
 		
 	}
 
+
+    /**
+	 * Implementazione del metodo astratto che modella la condizione di test del nodo di split.
+	 * Ad ogni valore di test corrisponde un ramo dello split.
+	 *
+	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli
+	 *              split
+	 * @return identificativo del ramo (indice in {@code mapSplit.get()})
+	 *         selezionato dal test
+	 */
     protected int testCondition(Object value) {
         int id = -1;
         for (int i = 0; i < mapSplit.size(); i++) {
@@ -90,6 +102,13 @@ public class ContinuousNode extends SplitNode {
         return id;
     }
 
+
+    /**
+	 * Concatena le informazioni di ciascun test (attributo, esempi coperti,
+	 * varianza di split) in un'unica {@code String}.
+	 *
+	 * @return rappresentazione testuale del nodo di split e dei suoi rami
+	 */
     public String toString() {
 		return " CONTINUOUS " + super.toString();
 	}
