@@ -170,8 +170,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli
 	 *              split
 	 * @return identificativo del ramo (indice in {@code mapSplit.get()})
-	 *         selezionato
-	 *         dal test
+	 *         selezionato dal test
 	 */
 	protected abstract int testCondition(Object value);
 
