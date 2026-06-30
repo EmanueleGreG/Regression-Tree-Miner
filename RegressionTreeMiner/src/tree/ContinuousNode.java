@@ -12,12 +12,29 @@ import data.Data;
 public class ContinuousNode extends SplitNode {
 
     /**
-    *    Invoca il costruttore della superclasse
-    */
+	 * Costruttore di classe. Invoca il costruttore della superclasse.
+	 *
+	 * @param trainingSet       training set complessivo
+	 * @param beginExampleIndex indice iniziale del sotto-insieme di training
+	 * @param endExampleIndex   indice finale del sotto-insieme di training
+	 * @param attribute         attributo indipendente sul quale si definisce lo
+	 *                          split
+	 */
     protected ContinuousNode(Data trainingSet, int beginExampelIndex, int endExampleIndex, ContinuousAttribute attribute) {
         super(trainingSet, beginExampelIndex, endExampleIndex, attribute);
     }
 
+
+    /**
+	 * Implementazione del metodo astratto necessario a generare le informazioni 
+     * necessarie per ciascuno degli split candidati e popolare il Set {@code mapSplit}.
+	 *
+	 * @param trainingSet       training set complessivo
+	 * @param beginExampelIndex indice iniziale del sotto-insieme di training
+	 * @param endExampleIndex   indice finale del sotto-insieme di training
+	 * @param attribute         attributo indipendente sul quale si definisce lo
+	 *                          split
+	 */
 	protected void setSplitInfo(Data trainingSet,int beginExampleIndex, int endExampleIndex, Attribute attribute){
 		//Update mapSplit defined in SplitNode -- contiene gli indici del partizionamento
 		Double currentSplitValue = (Double)trainingSet.getExplanatoryValue(beginExampleIndex,attribute.getIndex());
