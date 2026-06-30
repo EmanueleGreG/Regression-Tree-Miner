@@ -72,5 +72,9 @@ public class ContinuousNode extends SplitNode {
         }
         return id;
     }
+
+    public String toString() {
+		return " CONTINUOUS " + super.toString();
+	}
 	 
 }
