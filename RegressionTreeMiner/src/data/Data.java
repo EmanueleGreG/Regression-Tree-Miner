@@ -30,8 +30,8 @@ public class Data {
 
 	/**
 	 * Lista di oggetti di tipo {@link Attribute} per rappresentare gli
-	 * attributi indipendenti. In questa fase del progetto gli attributi
-	 * indipendenti sono discreti.
+	 * attributi indipendenti. Gli attributi possono essere sia discreti
+	 * ({@link DiscreteAttribute}) che continui ({@link ContinuousAttribute}).
 	 */
 	private List<Attribute> explanatorySet = new LinkedList<Attribute>();
 
@@ -51,7 +51,8 @@ public class Data {
 	 *
 	 * @param fileName percorso del file contenente il training set
 	 * @throws TrainingDataException se l'acquisizione del training set fallisce
-	 * (file inesistente, schema mancante, set vuoto o privo di target)
+	 *                               (file inesistente, schema mancante, set vuoto o
+	 *                               privo di target)
 	 */
 	public Data(String fileName) throws TrainingDataException {
 
@@ -63,7 +64,7 @@ public class Data {
 
 			String line = sc.nextLine();
 
-			//Controlla che @schema ci sia
+			// Controlla che @schema ci sia
 			if (!line.contains("@schema")) {
 				throw new TrainingDataException("Lo schema non é presente nel Training set");
 			}
@@ -78,11 +79,16 @@ public class Data {
 			while (!line.contains("@data")) {
 				s = line.split(" ");
 				if (s[0].equals("@desc")) {
-					// aggiungo l'attributo allo spazio descrittivo
-					// @desc motor discrete A,B,C,D,E
-					
-					Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(","))); 
-					explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
+					// aggiungo l'attributo allo spazio descrittivo controllando se sia discreto
+					// (con valori) o continuo (senza valori)
+
+					if (s.length > 2) {
+						Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(",")));
+						explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
+					} else {
+						explanatorySet.add(new ContinuousAttribute(s[1], iAttribute));
+					}
+
 				} else if (s[0].equals("@target")) {
 					notTarget = false;
 					classAttribute = new ContinuousAttribute(s[1], iAttribute);
@@ -93,8 +99,8 @@ public class Data {
 
 			}
 
-			//controlla che target esista
-			if (notTarget){
+			// controlla che target esista
+			if (notTarget) {
 				throw new TrainingDataException("training set privo di variabile target numerica");
 			}
 
@@ -102,10 +108,10 @@ public class Data {
 			// @data 167
 			numberOfExamples = Integer.valueOf(line.split(" ")[1]);
 
-			//controlla che gli esempi di @data non siano 0
+			// controlla che gli esempi di @data non siano 0
 			if (numberOfExamples == 0) {
 				throw new TrainingDataException("Training set vuoto");
-			//controlla se ci siano degli esempi effettivi nel training set
+				// controlla se ci siano degli esempi effettivi nel training set
 			} else if (!sc.hasNextLine()) {
 				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
 			}
@@ -115,10 +121,18 @@ public class Data {
 			short iRow = 0;
 			while (sc.hasNextLine()) {
 				line = sc.nextLine();
-				// assumo che attributi siano tutti discreti
+				// gli attributi indipendenti possono essere discreti o
+				// continui: ogni valore viene memorizzato come String se
+				// l'attributo e' discreto, come Double se e' continuo.
 				s = line.split(","); // E,E,5,4, 0.28125095
-				for (short jColumn = 0; jColumn < s.length - 1; jColumn++)
-					data[iRow][jColumn] = s[jColumn];
+				for (short jColumn = 0; jColumn < s.length - 1; jColumn++) {
+					if (explanatorySet.get(jColumn) instanceof ContinuousAttribute) {
+						data[iRow][jColumn] = Double.valueOf(s[jColumn]);
+					} else if (explanatorySet.get(jColumn) instanceof DiscreteAttribute) {
+						data[iRow][jColumn] = s[jColumn];
+					}
+				}
+				// ultimo valore é target clas, sará sempre numerico
 				data[iRow][s.length - 1] = Double.valueOf(s[s.length - 1]);
 				iRow++;
 
@@ -127,7 +141,7 @@ public class Data {
 		} catch (FileNotFoundException e) {
 			throw new TrainingDataException(e.toString());
 		} finally {
-			if(sc != null){
+			if (sc != null) {
 				sc.close();
 			}
 		}
@@ -284,6 +298,47 @@ public class Data {
 	}
 
 	/**
+	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
+	 * restituisce il punto di separazione, per un attributo continuo. Metodo
+	 * di supporto per il quicksort.
+	 *
+	 * @param attribute attributo continuo rispetto al quale partizionare
+	 * @param inf       estremo inferiore della porzione da partizionare
+	 * @param sup       estremo superiore della porzione da partizionare
+	 * @return indice del punto di separazione
+	 */
+	private int partition(ContinuousAttribute attribute, int inf, int sup) {
+		int i, j;
+
+		i = inf;
+		j = sup;
+		int med = (inf + sup) / 2;
+		Double x = (Double) getExplanatoryValue(med, attribute.getIndex());
+		swap(inf, med);
+
+		while (true) {
+
+			while (i <= sup && ((Double) getExplanatoryValue(i, attribute.getIndex())).compareTo(x) <= 0) {
+				i++;
+
+			}
+
+			while (((Double) getExplanatoryValue(j, attribute.getIndex())).compareTo(x) > 0) {
+				j--;
+
+			}
+
+			if (i < j) {
+				swap(i, j);
+			} else
+				break;
+		}
+		swap(inf, j);
+		return j;
+
+	}
+
+	/**
 	 * Algoritmo quicksort per l'ordinamento del training set rispetto a un
 	 * attributo, usando come relazione d'ordine totale {@code <=}.
 	 *
@@ -297,7 +352,10 @@ public class Data {
 
 			int pos;
 
-			pos = partition((DiscreteAttribute) attribute, inf, sup);
+			if (attribute instanceof DiscreteAttribute)
+				pos = partition((DiscreteAttribute) attribute, inf, sup);
+			else
+				pos = partition((ContinuousAttribute) attribute, inf, sup);
 
 			if ((pos - inf) < (sup - pos + 1)) {
 				quicksort(attribute, inf, pos - 1);
