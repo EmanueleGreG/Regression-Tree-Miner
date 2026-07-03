@@ -79,15 +79,30 @@ public class RegressionTree {
 	 */
 	private SplitNode determineBestSplitNode(Data trainingSet, int begin, int end) {
 		TreeSet<SplitNode> ts = new TreeSet<SplitNode>();
-		SplitNode splitNode = null;
+		SplitNode currentNode = null;
 		SplitNode bestNode = null;
 		int index = 0;
 
 		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
-			splitNode = new DiscreteNode(trainingSet, begin, end,
-					(DiscreteAttribute) trainingSet.getExplanatoryAttribute(i));
 
-			ts.add(splitNode);
+			Attribute a = trainingSet.getExplanatoryAttribute(i);
+			
+			/* 
+			 * if - else per determinare se il currentNode e' appartiene
+			 * a DiscreteNode o ContinuousNode 
+			 */
+			if (a instanceof DiscreteAttribute) {
+				DiscreteAttribute attribute = (DiscreteAttribute)trainingSet.getExplanatoryAttribute(i);
+				currentNode = new DiscreteNode(trainingSet, begin, end, attribute);
+
+			} else {
+				ContinuousAttribute attribute = (ContinuousAttribute)trainingSet.getExplanatoryAttribute(i);
+				currentNode = new ContinuousNode(trainingSet, begin, end, attribute);
+
+			}
+
+			ts.add(currentNode);
+
 		}
 		
 		bestNode = ts.getFirst();
@@ -254,7 +269,7 @@ public class RegressionTree {
 				return childTree[risp].predictClass();
 			}
 
-		}
+		} 
 	}
 
 }

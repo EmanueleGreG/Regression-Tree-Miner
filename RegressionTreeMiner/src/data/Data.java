@@ -100,7 +100,7 @@ public class Data {
 
 			// avvalorare numero di esempi
 			// @data 167
-			numberOfExamples = new Integer(line.split(" ")[1]);
+			numberOfExamples = Integer.valueOf(line.split(" ")[1]);
 
 			//controlla che gli esempi di @data non siano 0
 			if (numberOfExamples == 0) {
@@ -119,7 +119,7 @@ public class Data {
 				s = line.split(","); // E,E,5,4, 0.28125095
 				for (short jColumn = 0; jColumn < s.length - 1; jColumn++)
 					data[iRow][jColumn] = s[jColumn];
-				data[iRow][s.length - 1] = new Double(s[s.length - 1]);
+				data[iRow][s.length - 1] = Double.valueOf(s[s.length - 1]);
 				iRow++;
 
 			}
