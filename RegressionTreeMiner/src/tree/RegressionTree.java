@@ -86,7 +86,11 @@ public class RegressionTree {
 		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
 
 			Attribute a = trainingSet.getExplanatoryAttribute(i);
-
+			
+			/* 
+			 * if - else per determinare se il currentNode e' appartiene
+			 * a DiscreteNode o ContinuousNode 
+			 */
 			if (a instanceof DiscreteAttribute) {
 				DiscreteAttribute attribute = (DiscreteAttribute)trainingSet.getExplanatoryAttribute(i);
 				currentNode = new DiscreteNode(trainingSet, begin, end, attribute);
