@@ -121,12 +121,20 @@ public class Data {
 			short iRow = 0;
 			while (sc.hasNextLine()) {
 				line = sc.nextLine();
-				// assumo che attributi siano tutti discreti
+				// gli attributi indipendenti possono essere discreti o
+				// continui: ogni valore viene memorizzato come String se
+				// l'attributo e' discreto, come Double se e' continuo.
 				s = line.split(","); // E,E,5,4, 0.28125095
-				for (short jColumn = 0; jColumn < s.length - 1; jColumn++)
-					data[iRow][jColumn] = s[jColumn];
-				data[iRow][s.length - 1] = Double.valueOf(s[s.length - 1]);
-				iRow++;
+				for (short jColumn = 0; jColumn < s.length - 1; jColumn++) {
+					if (explanatorySet.get(jColumn) instanceof ContinuousAttribute) {
+						data[iRow][s.length] = Double.valueOf(s[s.length]);
+					} else if (explanatorySet.get(jColumn) instanceof ContinuousAttribute) {
+						data[iRow][jColumn] = s[jColumn];
+					}
+					// ultimo valore é target clas, sará sempre numerico
+					data[iRow][s.length - 1] = Double.valueOf(s[s.length - 1]);
+					iRow++;
+				}
 
 			}
 
