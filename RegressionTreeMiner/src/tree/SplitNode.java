@@ -2,6 +2,7 @@ package tree;
 
 import data.*;
 import java.util.List;
+import java.io.Serializable;
 import java.util.ArrayList;
 
 /**
@@ -21,7 +22,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * Classe interna che aggrega tutte le informazioni descrittive di un
 	 * singolo split (ramo) originato dal nodo di split corrente.
 	 */
-	class SplitInfo {
+	static class SplitInfo implements Serializable {
 
 		/**
 		 * Valore di tipo {@code Object} (di un attributo indipendente) che

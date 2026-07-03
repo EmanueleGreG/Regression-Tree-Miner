@@ -1,4 +1,7 @@
 package data;
+
+import java.io.Serializable;
+
 /**
  * Classe astratta che modella l'astrazione di un generico attributo del
  * training set. Un attributo è caratterizzato da un nome simbolico e da un
@@ -7,7 +10,7 @@ package data;
  * specializzano questa astrazione rispettivamente per attributi a valori
  * discreti e continui.
  */
-public abstract class Attribute {
+public abstract class Attribute implements Serializable{
 
     /** Nome simbolico dell'attributo. */
     private String name;

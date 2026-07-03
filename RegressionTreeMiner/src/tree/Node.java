@@ -1,5 +1,9 @@
 package tree;
+
+import java.io.Serializable;
+
 import data.*;
+
 /**
  * Classe astratta che modella l'astrazione dell'entità nodo (fogliare o
  * intermedio) dell'albero di decisione. Un nodo è caratterizzato da un
@@ -9,7 +13,7 @@ import data.*;
  * {@link SplitNode} e {@link LeafNode} specializzano questa astrazione
  * rispettivamente per nodi intermedi (di split) e per nodi fogliari.
  */
-public abstract class Node {
+public abstract class Node implements Serializable {
     /** Contatore dei nodi generati nell'albero. */
     private static int idNodeCount = 0;
 
@@ -40,7 +44,8 @@ public abstract class Node {
      * inclusa la varianza che viene calcolata come SSE dell'attributo da
      * predire nel sotto-insieme di training coperto dal nodo.
      *
-     * @param trainingSet       oggetto {@link Data} contenente il training set completo
+     * @param trainingSet       oggetto {@link Data} contenente il training set
+     *                          completo
      * @param beginExampleIndex indice del primo esempio coperto dal nodo
      * @param endExampleIndex   indice dell'ultimo esempio coperto dal nodo
      */
@@ -52,7 +57,7 @@ public abstract class Node {
 
         double sum = 0;
 
-        for (int i=beginExampleIndex;i<=endExampleIndex;i++) {
+        for (int i = beginExampleIndex; i <= endExampleIndex; i++) {
             sum += trainingSet.getClassValue(i);
         }
 
@@ -60,9 +65,9 @@ public abstract class Node {
 
         double sse = 0;
 
-        for (int i=beginExampleIndex;i<=endExampleIndex;i++) {
+        for (int i = beginExampleIndex; i <= endExampleIndex; i++) {
             double diff = trainingSet.getClassValue(i) - mean;
-            sse += diff*diff;
+            sse += diff * diff;
         }
 
         this.variance = sse;
@@ -125,7 +130,7 @@ public abstract class Node {
      * @return rappresentazione testuale del nodo
      */
     public String toString() {
-        
+
         String result = "Nodo: [Examples:" + beginExampleIndex + "-" + endExampleIndex + "] variance:" + variance;
         return result;
     }
