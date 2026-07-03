@@ -30,8 +30,8 @@ public class Data {
 
 	/**
 	 * Lista di oggetti di tipo {@link Attribute} per rappresentare gli
-	 * attributi indipendenti. In questa fase del progetto gli attributi
-	 * indipendenti sono discreti.
+	 * attributi indipendenti. Gli attributi possono essere dia discreti
+	 * ({@link DiscreteAttribute}) che continui ({@link ContinuousAttribute}).
 	 */
 	private List<Attribute> explanatorySet = new LinkedList<Attribute>();
 
@@ -51,7 +51,8 @@ public class Data {
 	 *
 	 * @param fileName percorso del file contenente il training set
 	 * @throws TrainingDataException se l'acquisizione del training set fallisce
-	 * (file inesistente, schema mancante, set vuoto o privo di target)
+	 *                               (file inesistente, schema mancante, set vuoto o
+	 *                               privo di target)
 	 */
 	public Data(String fileName) throws TrainingDataException {
 
@@ -63,7 +64,7 @@ public class Data {
 
 			String line = sc.nextLine();
 
-			//Controlla che @schema ci sia
+			// Controlla che @schema ci sia
 			if (!line.contains("@schema")) {
 				throw new TrainingDataException("Lo schema non é presente nel Training set");
 			}
@@ -78,11 +79,16 @@ public class Data {
 			while (!line.contains("@data")) {
 				s = line.split(" ");
 				if (s[0].equals("@desc")) {
-					// aggiungo l'attributo allo spazio descrittivo
-					// @desc motor discrete A,B,C,D,E
-					
-					Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(","))); 
-					explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
+					// aggiungo l'attributo allo spazio descrittivo controllando se sia discreto
+					// (con valori) o continuo (senza valori)
+
+					if (s.length > 2) {
+						Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(",")));
+						explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
+					} else {
+						explanatorySet.add(new ContinuousAttribute(s[1], iAttribute));
+					}
+
 				} else if (s[0].equals("@target")) {
 					notTarget = false;
 					classAttribute = new ContinuousAttribute(s[1], iAttribute);
@@ -93,8 +99,8 @@ public class Data {
 
 			}
 
-			//controlla che target esista
-			if (notTarget){
+			// controlla che target esista
+			if (notTarget) {
 				throw new TrainingDataException("training set privo di variabile target numerica");
 			}
 
@@ -102,10 +108,10 @@ public class Data {
 			// @data 167
 			numberOfExamples = Integer.valueOf(line.split(" ")[1]);
 
-			//controlla che gli esempi di @data non siano 0
+			// controlla che gli esempi di @data non siano 0
 			if (numberOfExamples == 0) {
 				throw new TrainingDataException("Training set vuoto");
-			//controlla se ci siano degli esempi effettivi nel training set
+				// controlla se ci siano degli esempi effettivi nel training set
 			} else if (!sc.hasNextLine()) {
 				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
 			}
@@ -127,7 +133,7 @@ public class Data {
 		} catch (FileNotFoundException e) {
 			throw new TrainingDataException(e.toString());
 		} finally {
-			if(sc != null){
+			if (sc != null) {
 				sc.close();
 			}
 		}
