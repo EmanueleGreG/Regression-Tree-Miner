@@ -1,6 +1,8 @@
 import tree.*;
 import utility.Keyboard;
 
+import java.io.IOException;
+
 import data.*;
 
 /**
@@ -32,37 +34,65 @@ public class MainTest {
 
 	public static void main(String[] args) {
 
-		Double value;
-		char answer = 'y';
+		int decision = 0;
 		do {
+			System.out.println("Learn Regression Tree from data [1]");
+			System.out.println("Load Regression Tree from archive [2]");
+			decision = Keyboard.readInt();
+		} while (!(decision == 1) && !(decision == 2));
+
+		String trainingFileName = "";
+		System.out.print("File name: ");
+		trainingFileName = Keyboard.readString();
+
+		RegressionTree tree = null;
+		if (decision == 1) {
+
+			System.out.println("Training set:\n" + trainingFileName + "\nStarting data acquisition phase!");
+			Data trainingSet = null;
 			try {
-				String fileName = "provaC.dat";
-				System.out.println("Training set:\n" + fileName + "\nStarting data acquisition phase!");
-
-				Data trainingSet = new Data(fileName);
-
-				System.out.println("Starting learning phase!");
-				RegressionTree tree = new RegressionTree(trainingSet);
-
-				tree.printRules();
-
-				System.out.println("Starting prediction phase!");
-				tree.printTree();
-
-				value = tree.predictClass();
-
-				System.out.println(value);
-
-			} catch (UnknownValueException e) {
-				System.out.println(e.toString());
+				trainingSet = new Data(trainingFileName + ".dat");
 			} catch (TrainingDataException e) {
 				System.out.println(e.toString());
-				break;
+				return;
 			}
-			System.out.println("Would you repeat ? (y/n)\n");
-			answer = Keyboard.readChar();
 
-		} while (answer == 'y');
+			System.out.println("Starting learning phase!");
+			tree = new RegressionTree(trainingSet);
+			try {
+				tree.salva(trainingFileName + ".dmp");
+			} catch (IOException e) {
+				System.out.println(e.toString());
+			}
+
+		} else if (decision == 2) {
+
+			System.out.println();
+
+			try {
+				tree = RegressionTree.carica(trainingFileName + ".dmp");
+			} catch (IOException | ClassNotFoundException e) {
+				System.out.println(e);
+				return;
+			}
+
+			tree.printRules();
+			char answer = 'y';
+			do {
+				System.out.println();
+				System.out.println("Starting prediction phase!");
+				try {
+					System.out.println(tree.predictClass());
+				} catch (UnknownValueException e) {
+					System.out.println(e);
+				}
+
+				System.out.println("Would you repeat ? (y/n)\n");
+				answer = Keyboard.readChar();
+
+			} while (Character.toUpperCase(answer) == 'Y');
+
+		}
 
 	}
 
