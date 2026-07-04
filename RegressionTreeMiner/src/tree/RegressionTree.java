@@ -1,5 +1,12 @@
 package tree;
 
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
 import java.util.TreeSet;
 
 import data.*;
@@ -14,7 +21,7 @@ import utility.Keyboard;
  * training set e per la stampa dell'albero appreso e delle regole di
  * decisione associate.
  */
-public class RegressionTree {
+public class RegressionTree implements Serializable {
 
 	/** Radice del sotto-albero corrente. */
 	private Node root;
@@ -86,17 +93,17 @@ public class RegressionTree {
 		for (int i = 0; i < trainingSet.getNumberOfExplanatoryAttributes(); i++) {
 
 			Attribute a = trainingSet.getExplanatoryAttribute(i);
-			
-			/* 
+
+			/*
 			 * if - else per determinare se il currentNode e' appartiene
-			 * a DiscreteNode o ContinuousNode 
+			 * a DiscreteNode o ContinuousNode
 			 */
 			if (a instanceof DiscreteAttribute) {
-				DiscreteAttribute attribute = (DiscreteAttribute)trainingSet.getExplanatoryAttribute(i);
+				DiscreteAttribute attribute = (DiscreteAttribute) trainingSet.getExplanatoryAttribute(i);
 				currentNode = new DiscreteNode(trainingSet, begin, end, attribute);
 
 			} else {
-				ContinuousAttribute attribute = (ContinuousAttribute)trainingSet.getExplanatoryAttribute(i);
+				ContinuousAttribute attribute = (ContinuousAttribute) trainingSet.getExplanatoryAttribute(i);
 				currentNode = new ContinuousNode(trainingSet, begin, end, attribute);
 
 			}
@@ -104,7 +111,7 @@ public class RegressionTree {
 			ts.add(currentNode);
 
 		}
-		
+
 		bestNode = ts.getFirst();
 		index = bestNode.getAttribute().getIndex();
 
@@ -269,7 +276,48 @@ public class RegressionTree {
 				return childTree[risp].predictClass();
 			}
 
-		} 
+		}
+	}
+
+	/**
+	 * Serializza l'intero albero di regressione su file. L'albero e tutte
+	 * le strutture ad esso aggregate (nodi, attributi, informazioni di
+	 * split) vengono scritte in forma binaria tramite un
+	 * {@link ObjectOutputStream}.
+	 *
+	 * @param nomeFile nome del file su cui salvare l'albero
+	 * @throws FileNotFoundException se il file non può essere creato o aperto in
+	 *                               scrittura
+	 * @throws IOException           se si verifica un errore durante la scrittura
+	 */
+
+	public void salva(String nomeFile) throws FileNotFoundException, IOException {
+		FileOutputStream outFile = new FileOutputStream(nomeFile);
+		ObjectOutputStream outStream = new ObjectOutputStream(outFile);
+		outStream.writeObject(this);
+		outStream.close();
+	}
+
+	/**
+	 * Carica un albero di regressione precedentemente serializzato da file.
+	 * L'albero viene deserializzato tramite un {@link ObjectInputStream} e
+	 * restituito al chiamante.
+	 *
+	 * @param nomeFile nome del file da cui caricare l'albero
+	 * @return l'albero di regressione contenuto nel file
+	 * @throws FileNotFoundException  se il file indicato non esiste
+	 * @throws IOException            se si verifica un errore durante la lettura
+	 * @throws ClassNotFoundException se la classe dell'oggetto serializzato non
+	 *                                viene trovata durante la deserializzazione
+	 */
+
+	public static RegressionTree carica(String nomeFile)
+			throws FileNotFoundException, IOException, ClassNotFoundException {
+		FileInputStream inFile = new FileInputStream(nomeFile);
+		ObjectInputStream inStream = new ObjectInputStream(inFile);
+		RegressionTree rTree = (RegressionTree) inStream.readObject();
+		inStream.close();
+		return rTree;
 	}
 
 }
