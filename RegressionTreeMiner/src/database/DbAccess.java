@@ -27,5 +27,18 @@ public class DbAccess {
             System.out.println("[!] Cannot access the driver: " + e.getMessage());
             throw new DatabaseConnectionException();
         }
+
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password" + PASSWORD + "&serverTimezone=UTC";
+
+        System.out.println("Connection String: " + connectionString);
+
+        try {
+            conn = DriverManager.getConnection(connectionString);
+        } catch(SQLException e) {
+            System.out.println("[!] SQLException: " + e.getMessage());
+			System.out.println("[!] SQLState: " + e.getSQLState());
+			System.out.println("[!] VendorError: " + e.getErrorCode());
+			throw new DatabaseConnectionException();
+        }
     }
 }
