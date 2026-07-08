@@ -30,13 +30,14 @@ public class DbAccess {
     }
 
     public void initConnection() throws DatabaseConnectionException {
-        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password" + PASSWORD + "&serverTimezone=UTC";
-
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password=" + PASSWORD + "&serverTimezone=UTC";
         System.out.println("Connection String: " + connectionString);
 
         try {
             conn = DriverManager.getConnection(connectionString);
+
         } catch(SQLException e) {
+
             System.out.println("[!] SQLException: " + e.getMessage());
 			System.out.println("[!] SQLState: " + e.getSQLState());
 			System.out.println("[!] VendorError: " + e.getErrorCode());
@@ -49,6 +50,26 @@ public class DbAccess {
     }
 
     public void closeConnection() throws SQLException {
-        conn.close();
+        try {
+            conn.close();
+        } catch(SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public static void main(String args[]) {
+        try {
+            DbAccess db = new DbAccess();
+            db.initConnection();
+            db.closeConnection();
+
+        } catch (DatabaseConnectionException e) {
+            System.out.println(e.getMessage());
+
+        } catch (SQLException e) {
+            System.out.println("[!] SQLException: " + e.getMessage());
+            System.out.println("[!] SQLState: " + e.getSQLState());
+            System.out.println("[!] VendorError: " + e.getErrorCode());
+        }
     }
 }
