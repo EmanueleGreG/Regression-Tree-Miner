@@ -8,8 +8,8 @@ import java.sql.SQLException;
  * Classe che realizza l'accesso alla base di dati
  */
 public class DbAccess {
-    private final String DRIVER_CLASS_NAME = "com.mysql.cj.jbcd.Driver";
-    private final String DBMS = "jbdc:mysql";
+    private final String DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
+    private final String DBMS = "jdbc:mysql";
     private final String SERVER = "localhost";
     private final String DATABASE = "MapDB";
     private final String PORT = "3306";
@@ -66,13 +66,7 @@ public class DbAccess {
      * @throws SQLException nel caso di errori durante la chiusura della connessione.
      */
     public void closeConnection() throws SQLException {
-        try {
-            conn.close();
-        } catch(SQLException e) {
-            System.out.println("[!] SQLException: " + e.getMessage());
-            System.out.println("[!] SQLState: " + e.getSQLState());
-            System.out.println("[!] VendorError: " + e.getErrorCode());
-        }
+        conn.close();
     }
 
     public static void main(String args[]) {
