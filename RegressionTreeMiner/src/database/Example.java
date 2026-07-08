@@ -96,7 +96,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      */
     @Override
     public Iterator<Object> iterator() {
-        return null;
+        return example.iterator();
     }
 
 }
