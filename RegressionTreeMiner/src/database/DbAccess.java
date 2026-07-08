@@ -11,5 +11,19 @@ public class DbAccess {
     private String PASSWORD = "map";
     private Connection conn;
 
-    
+    public DbAccess() throws DatabaseConnectionException {
+        try {
+            Class.forName(DRIVER_CLASS_NAME).newInstance();
+        } catch(ClassNotFoundException e) {
+      //    System.out.println("[!] Driver not found: " + e.getMessage());
+            throw new DatabaseConnectionException("[!] Driver not found: " + e.getMessage());
+        } catch(InstantiationException e) {
+      //    System.out.println("[!] Error during instantiation: " + e.getMessage());
+            throw new DatabaseConnectionException("[!] Error during instantiation: " + e.getMessage());
+        } catch(IllegalAccessException e) {
+      //    System.out.println("[!] Cannot access the driver: " + e.getMessage());
+            throw new DatabaseConnectionException("[!] Cannot access the driver: " + e.getMessage());
+        }
+
+    }
 }
