@@ -35,7 +35,6 @@ public class ContinuousNode extends SplitNode {
 	 * @param endExampleIndex   indice finale del sotto-insieme di training
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
-     *  TODO: CAPIRE COSA FA QUESTO METODO
 	 */
 	protected void setSplitInfo(Data trainingSet,int beginExampleIndex, int endExampleIndex, Attribute attribute){
 		//Update mapSplit defined in SplitNode -- contiene gli indici del partizionamento

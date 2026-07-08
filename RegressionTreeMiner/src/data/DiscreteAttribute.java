@@ -48,7 +48,6 @@ public class DiscreteAttribute extends Attribute implements Iterable<String>{
      */
 	@Override
 	public Iterator<String> iterator() {
-		// TODO Auto-generated method stub
 		return values.iterator();
 	}
 	
