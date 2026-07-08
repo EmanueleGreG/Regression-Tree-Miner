@@ -27,8 +27,7 @@ public class DbAccess {
         try {
             Class.forName(DRIVER_CLASS_NAME);
         } catch(ClassNotFoundException e) {
-            System.out.println("[!] Driver not found: " + e.getMessage());
-            throw new DatabaseConnectionException();
+            throw new DatabaseConnectionException("[!] Driver not found: ", e);
         }
     }
 
@@ -46,10 +45,8 @@ public class DbAccess {
             conn = DriverManager.getConnection(connectionString);
 
         } catch(SQLException e) {
-            System.out.println("[!] SQLException: " + e.getMessage());
-			System.out.println("[!] SQLState: " + e.getSQLState());
-			System.out.println("[!] VendorError: " + e.getErrorCode());
-			throw new DatabaseConnectionException();
+			throw new DatabaseConnectionException("[!] Database connection failed", e);
+
         }
     }
 
@@ -76,7 +73,6 @@ public class DbAccess {
             db.closeConnection();
 
         } catch (DatabaseConnectionException e) {
-            System.out.println(e.getMessage());
             e.printStackTrace();
 
         } catch (SQLException e) {
