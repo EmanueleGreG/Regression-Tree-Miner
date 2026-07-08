@@ -41,4 +41,8 @@ public class DbAccess {
 			throw new DatabaseConnectionException();
         }
     }
+
+    public void closeConnection() throws SQLException {
+        conn.close();
+    }
 }
