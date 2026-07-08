@@ -27,7 +27,9 @@ public class DbAccess {
             System.out.println("[!] Cannot access the driver: " + e.getMessage());
             throw new DatabaseConnectionException();
         }
+    }
 
+    public void initConnection() throws DatabaseConnectionException {
         String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password" + PASSWORD + "&serverTimezone=UTC";
 
         System.out.println("Connection String: " + connectionString);
@@ -40,6 +42,10 @@ public class DbAccess {
 			System.out.println("[!] VendorError: " + e.getErrorCode());
 			throw new DatabaseConnectionException();
         }
+    }
+
+    public Connection getConnection() {
+        return conn;
     }
 
     public void closeConnection() throws SQLException {
