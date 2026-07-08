@@ -35,8 +35,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
 
     @Override
     public Iterator<Object> iterator() {
-        // TODO Auto-generated method stub
-        return null;
+        return example.iterator();
     }
 
 }
