@@ -77,6 +77,7 @@ public class DbAccess {
 
         } catch (DatabaseConnectionException e) {
             System.out.println(e.getMessage());
+            e.printStackTrace();
 
         } catch (SQLException e) {
             System.out.println("[!] SQLException: " + e.getMessage());
