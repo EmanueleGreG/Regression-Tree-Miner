@@ -60,8 +60,8 @@ public class TableData {
         Set<Object> valueSet = new TreeSet<Object>();
         Statement statement;
 
-        String query = "SELECT DISTINCT" + column.getColumnName() + "FROM" + table + "ORDER BY" + column.getColumnName()
-                + "ASC";
+        String query = "SELECT DISTINCT " + column.getColumnName() + " FROM " + table + " ORDER BY " + column.getColumnName()
+                + " ASC";
 
         statement = db.getConnection().createStatement();
         ResultSet rs = statement.executeQuery(query);
