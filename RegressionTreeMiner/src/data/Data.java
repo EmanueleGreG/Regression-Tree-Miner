@@ -2,10 +2,14 @@ package data;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.TreeSet;
+
+import database.Example;
+
 import java.util.List;
 import java.util.LinkedList;
 
@@ -20,10 +24,12 @@ import java.util.LinkedList;
 public class Data {
 
 	/**
-	 * Matrice nXm di tipo {@code Object} che contiene il training set,
-	 * organizzato come (numero di esempi) X (numero di attributi).
+	 * Lista degli esempi (transazioni) che compongono il training set. Ogni
+	 * elemento è un oggetto {@link database.Example} che modella una tupla
+	 * letta dalla tabella della base di dati, e i cui campi corrispondono, nel
+	 * medesimo ordine, agli attributi dello schema.
 	 */
-	private Object data[][];
+	private List<Example> data = new ArrayList<Example>();
 
 	/** Cardinalità del training set (numero di esempi). */
 	private int numberOfExamples;
