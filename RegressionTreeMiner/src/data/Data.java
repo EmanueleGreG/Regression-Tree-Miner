@@ -2,10 +2,14 @@ package data;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.TreeSet;
+
+import database.Example;
+
 import java.util.List;
 import java.util.LinkedList;
 
@@ -20,10 +24,12 @@ import java.util.LinkedList;
 public class Data {
 
 	/**
-	 * Matrice nXm di tipo {@code Object} che contiene il training set,
-	 * organizzato come (numero di esempi) X (numero di attributi).
+	 * Lista degli esempi (transazioni) che compongono il training set. Ogni
+	 * elemento è un oggetto {@link database.Example} che modella una tupla
+	 * letta dalla tabella della base di dati, e i cui campi corrispondono, nel
+	 * medesimo ordine, agli attributi dello schema.
 	 */
-	private Object data[][];
+	private List<Example> data = new ArrayList<Example>();
 
 	/** Cardinalità del training set (numero di esempi). */
 	private int numberOfExamples;
@@ -172,7 +178,7 @@ public class Data {
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
 	public double getClassValue(int exampleIndex) {
-		return (Double) data[exampleIndex][explanatorySet.size()];
+		return (Double) data.get(exampleIndex).get(explanatorySet.size());
 	}
 
 	/**
@@ -184,7 +190,7 @@ public class Data {
 	 * @return valore dell'attributo per l'esempio specificato
 	 */
 	public Object getExplanatoryValue(int exampleIndex, int attributeIndex) {
-		return data[exampleIndex][attributeIndex];
+		return data.get(exampleIndex).get(attributeIndex);
 	}
 
 	/**
@@ -218,9 +224,9 @@ public class Data {
 		String value = "";
 		for (int i = 0; i < numberOfExamples; i++) {
 			for (int j = 0; j < explanatorySet.size(); j++)
-				value += data[i][j] + ",";
+				value += data.get(i).get(j) + ",";
 
-			value += data[i][explanatorySet.size()] + "\n";
+			value += data.get(i).get(explanatorySet.size()) + "\n";
 		}
 		return value;
 	}
@@ -247,12 +253,10 @@ public class Data {
 	 * @param j indice del secondo esempio
 	 */
 	private void swap(int i, int j) {
-		Object temp;
-		for (int k = 0; k < getNumberOfExplanatoryAttributes() + 1; k++) {
-			temp = data[i][k];
-			data[i][k] = data[j][k];
-			data[j][k] = temp;
-		}
+		Example temp;
+		temp = data.get(i);
+		data.set(i, data.get(j));
+		data.set(j, temp);
 
 	}
 
