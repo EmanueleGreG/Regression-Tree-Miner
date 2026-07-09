@@ -178,7 +178,7 @@ public class Data {
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
 	public double getClassValue(int exampleIndex) {
-		return (Double) data[exampleIndex][explanatorySet.size()];
+		return (Double) data.get(exampleIndex).get(explanatorySet.size());
 	}
 
 	/**
@@ -190,7 +190,7 @@ public class Data {
 	 * @return valore dell'attributo per l'esempio specificato
 	 */
 	public Object getExplanatoryValue(int exampleIndex, int attributeIndex) {
-		return data[exampleIndex][attributeIndex];
+		return data.get(exampleIndex).get(attributeIndex);
 	}
 
 	/**
@@ -224,9 +224,9 @@ public class Data {
 		String value = "";
 		for (int i = 0; i < numberOfExamples; i++) {
 			for (int j = 0; j < explanatorySet.size(); j++)
-				value += data[i][j] + ",";
+				value += data.get(i).get(j) + ",";
 
-			value += data[i][explanatorySet.size()] + "\n";
+			value += data.get(i).get(explanatorySet.size()) + "\n";
 		}
 		return value;
 	}
@@ -253,12 +253,10 @@ public class Data {
 	 * @param j indice del secondo esempio
 	 */
 	private void swap(int i, int j) {
-		Object temp;
-		for (int k = 0; k < getNumberOfExplanatoryAttributes() + 1; k++) {
-			temp = data[i][k];
-			data[i][k] = data[j][k];
-			data[j][k] = temp;
-		}
+		Example temp;
+		temp = data.get(i);
+		data.set(i, data.get(j));
+		data.set(j, temp);
 
 	}
 
