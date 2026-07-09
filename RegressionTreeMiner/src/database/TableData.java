@@ -6,6 +6,8 @@ import java.sql.Statement;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class TableData {
 
@@ -51,6 +53,29 @@ public class TableData {
             throw new EmptySetException();
 
         return transSet;
+
+    }
+
+    public Set<Object> getDistinctColumnValues(String table, Column column) throws SQLException {
+        Set<Object> valueSet = new TreeSet<Object>();
+        Statement statement;
+
+        String query = "SELECT DISTINCT" + column.getColumnName() + "FROM" + table + "ORDER BY" + column.getColumnName()
+                + "ASC";
+
+        statement = db.getConnection().createStatement();
+        ResultSet rs = statement.executeQuery(query);
+        while (rs.next()) {
+            if (column.isNumber()) {
+                valueSet.add(rs.getDouble(1));
+            } else {
+                valueSet.add(rs.getString(1));
+            }
+        }
+        rs.close();
+        statement.close();
+
+        return valueSet;
 
     }
 
