@@ -13,6 +13,10 @@ public class TableData {
 
     private DbAccess db;
 
+    public enum QUERY_TYPE {
+        MIN, MAX
+    }
+
     public TableData(DbAccess db) {
         this.db = db;
     }
@@ -60,7 +64,8 @@ public class TableData {
         Set<Object> valueSet = new TreeSet<Object>();
         Statement statement;
 
-        String query = "SELECT DISTINCT " + column.getColumnName() + " FROM " + table + " ORDER BY " + column.getColumnName()
+        String query = "SELECT DISTINCT " + column.getColumnName() + " FROM " + table + " ORDER BY "
+                + column.getColumnName()
                 + " ASC";
 
         statement = db.getConnection().createStatement();
