@@ -1,25 +1,21 @@
 package data;
 
-import java.io.File;
-import java.io.FileNotFoundException;
+import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Scanner;
 import java.util.Set;
 import java.util.TreeSet;
 
-import database.Example;
+import database.*;
 
 import java.util.List;
 import java.util.LinkedList;
 
 /**
  * Classe che modella il training set, ovvero l'insieme degli esempi su cui
- * verrà appreso l'albero di regressione. La classe si occupa di leggere il
- * training set da file (formato testuale con sezioni {@code @schema},
- * {@code @desc}, {@code @target}, {@code @data}), di memorizzarlo in una
- * matrice nXm di tipo {@code Object} e di fornire i metodi di accesso e
- * ordinamento richiesti dalle altre classi del progetto.
+ * verrà appreso l'albero di regressione. La classe si occupa di caricare
+ * schema ed esempi da una tabella della base di dati relazionale, di
+ * memorizzarli in una lista di oggetti {@link database.Example} e di fornire
+ * i metodi di accesso e ordinamento richiesti dalle altre classi del progetto.
  */
 public class Data {
 
@@ -48,109 +44,85 @@ public class Data {
 	private ContinuousAttribute classAttribute;
 
 	/**
-	 * Costruttore di classe. Legge il training set da file e popola gli
-	 * attributi della classe: {@code explanatorySet}, {@code classAttribute},
-	 * {@code numberOfExamples} e la matrice {@code data[][]}. Il file deve
-	 * rispettare il formato con header {@code @schema}, righe {@code @desc}
-	 * per gli attributi indipendenti, una riga {@code @target} per l'attributo
-	 * di classe e una riga {@code @data} che precede gli esempi.
+	 * Costruttore di classe. Apre la connessione alla base di dati e carica da
+	 * essa lo schema e gli esempi di addestramento, popolando i membri
+	 * {@code explanatorySet}, {@code classAttribute}, {@code data} e
+	 * {@code numberOfExamples}. Gli attributi indipendenti corrispondono alle
+	 * colonne della tabella a eccezione dell'ultima, che modella l'attributo di
+	 * classe. La connessione viene chiusa al termine, anche in caso di errore.
 	 *
-	 * @param fileName percorso del file contenente il training set
-	 * @throws TrainingDataException se l'acquisizione del training set fallisce
-	 *                               (file inesistente, schema mancante, set vuoto o
-	 *                               privo di target)
+	 * @param tableName nome della tabella contenente il training set
+	 * @throws TrainingDataException se la connessione al database fallisce, la
+	 *                               tabella non esiste, ha meno di due colonne,
+	 *                               ha zero tuple, oppure l'attributo
+	 *                               corrispondente all'ultima colonna non è
+	 *                               numerico
 	 */
-	public Data(String fileName) throws TrainingDataException {
+	public Data(String tableName) throws TrainingDataException {
 
-		File inFile = new File(fileName);
-
-		Scanner sc = null;
+		DbAccess db = null;
 		try {
-			sc = new Scanner(inFile);
+			// Creazione della connessione con il DB
+			db = new DbAccess();
+			db.initConnection();
+			TableData tData = new TableData(db);
 
-			String line = sc.nextLine();
+			// Ricavo il TableSchema
+			TableSchema tSchema = new TableSchema(db, tableName);
 
-			// Controlla che @schema ci sia
-			if (!line.contains("@schema")) {
-				throw new TrainingDataException("Lo schema non é presente nel Training set");
+			// Controllo| tabella vuota
+			if (tSchema.getNumberOfAttributes() == 0) {
+				throw new TrainingDataException("La tabella " + " non esiste.");
 			}
-			String s[] = line.split(" ");
+			// Controllo| tabella ha meno di 2 colonne
+			if (tSchema.getNumberOfAttributes() < 2) {
+				throw new TrainingDataException("La tabella ha meno di 2 colonne");
+			}
+			int lastColumn = tSchema.getNumberOfAttributes() - 1;
 
-			// popolare explanatory Set
-			// @schema 4
+			// Controllo| ultima colonna non numerica
+			if (!(tSchema.getColumn(lastColumn).isNumber())) {
+				throw new TrainingDataException("L'ultimo attrubuto non é numerico");
+			}
 
-			short iAttribute = 0;
-			line = sc.nextLine();
-			boolean notTarget = true;
-			while (!line.contains("@data")) {
-				s = line.split(" ");
-				if (s[0].equals("@desc")) {
-					// aggiungo l'attributo allo spazio descrittivo controllando se sia discreto
-					// (con valori) o continuo (senza valori)
-
-					if (s.length > 2) {
-						Set<String> discreteValues = new TreeSet<>(Arrays.asList(s[2].split(",")));
-						explanatorySet.add(new DiscreteAttribute(s[1], iAttribute, discreteValues));
-					} else {
-						explanatorySet.add(new ContinuousAttribute(s[1], iAttribute));
+			// Caricare gli attributi Discreti e Continui sul Dataset
+			for (int i = 0; i < lastColumn; i++) {
+				if (tSchema.getColumn(i).isNumber()) {
+					explanatorySet.add(new ContinuousAttribute(tSchema.getColumn(i).getColumnName(), i));
+				} else {
+					Set<String> discreteValues = new TreeSet<>();
+					for (Object o : tData.getDistinctColumnValues(tableName, tSchema.getColumn(i))) {
+						discreteValues.add((String) o);
 					}
-
-				} else if (s[0].equals("@target")) {
-					notTarget = false;
-					classAttribute = new ContinuousAttribute(s[1], iAttribute);
+					explanatorySet.add(new DiscreteAttribute(tSchema.getColumn(i).getColumnName(), i, discreteValues));
 				}
-
-				iAttribute++;
-				line = sc.nextLine();
-
 			}
+			classAttribute = new ContinuousAttribute(tSchema.getColumn(lastColumn).getColumnName(), lastColumn);
 
-			// controlla che target esista
-			if (notTarget) {
-				throw new TrainingDataException("training set privo di variabile target numerica");
-			}
+			// Caricare gli esempi sul Dataset
+			data = tData.getTransazioni(tableName);
 
-			// avvalorare numero di esempi
-			// @data 167
-			numberOfExamples = Integer.valueOf(line.split(" ")[1]);
+			// Definire il numero di esempi
+			numberOfExamples = data.size();
 
-			// controlla che gli esempi di @data non siano 0
-			if (numberOfExamples == 0) {
-				throw new TrainingDataException("Training set vuoto");
-				// controlla se ci siano degli esempi effettivi nel training set
-			} else if (!sc.hasNextLine()) {
-				throw new TrainingDataException("Training set vuoto. Attenzione! @data " + numberOfExamples);
-			}
-
-			// popolare data
-			data = new Object[numberOfExamples][explanatorySet.size() + 1];
-			short iRow = 0;
-			while (sc.hasNextLine()) {
-				line = sc.nextLine();
-				// gli attributi indipendenti possono essere discreti o
-				// continui: ogni valore viene memorizzato come String se
-				// l'attributo e' discreto, come Double se e' continuo.
-				s = line.split(","); // E,E,5,4, 0.28125095
-				for (short jColumn = 0; jColumn < s.length - 1; jColumn++) {
-					if (explanatorySet.get(jColumn) instanceof ContinuousAttribute) {
-						data[iRow][jColumn] = Double.valueOf(s[jColumn]);
-					} else if (explanatorySet.get(jColumn) instanceof DiscreteAttribute) {
-						data[iRow][jColumn] = s[jColumn];
-					}
-				}
-				// ultimo valore é target clas, sará sempre numerico
-				data[iRow][s.length - 1] = Double.valueOf(s[s.length - 1]);
-				iRow++;
-
-			}
-
-		} catch (FileNotFoundException e) {
+		} catch (DatabaseConnectionException e) {
 			throw new TrainingDataException(e.toString());
+		} catch (SQLException e) {
+			throw new TrainingDataException(e.toString());
+		} catch (EmptySetException e) {
+			throw new TrainingDataException("Training set vuoto");
 		} finally {
-			if (sc != null) {
-				sc.close();
+			if (db != null) {
+				// Connessione chiusa
+				try {
+					db.closeConnection();
+				} catch (SQLException e) {
+					System.out.println(e.toString());
+				}
+
 			}
 		}
+
 	}
 
 	/**
@@ -214,8 +186,8 @@ public class Data {
 	}
 
 	/**
-	 * Legge i valori di tutti gli attributi per ogni esempio dalla matrice
-	 * {@code data[][]} e li concatena in un oggetto {@code String} che viene
+	 * Legge i valori di tutti gli attributi per ogni esempio della lista
+	 * {@code data} e li concatena in un oggetto {@code String} che viene
 	 * restituito come risultato finale in forma di sequenza di righe testuali.
 	 *
 	 * @return rappresentazione testuale del training set
@@ -247,7 +219,10 @@ public class Data {
 
 	/**
 	 * Scambia l'esempio in posizione {@code i} con l'esempio in posizione
-	 * {@code j} all'interno della matrice {@code data[][]}.
+	 * {@code j} all'interno della lista {@code data}. Essendo ogni esempio
+	 * modellato da un oggetto {@link database.Example}, lo scambio avviene
+	 * sui riferimenti alle due tuple, senza necessità di scambiare i singoli
+	 * campi.
 	 *
 	 * @param i indice del primo esempio
 	 * @param j indice del secondo esempio
@@ -382,16 +357,4 @@ public class Data {
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 * @throws TrainingDataException se il file di training set non viene trovato
 	 */
-	public static void main(String args[]) throws TrainingDataException {
-
-		Data trainingSet = new Data("servo.dat");
-		System.out.println(trainingSet);
-
-		for (int jColumn = 0; jColumn < trainingSet.getNumberOfExplanatoryAttributes(); jColumn++) {
-			System.out.println("ORDER BY " + trainingSet.getExplanatoryAttribute(jColumn).getName());
-			trainingSet.quicksort(trainingSet.getExplanatoryAttribute(jColumn), 0,
-					trainingSet.getNumberOfExamples() - 1);
-			System.out.println(trainingSet);
-		}
-	}
 }
