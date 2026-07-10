@@ -6,34 +6,36 @@ import java.io.IOException;
 import data.*;
 
 /**
- * Classe di test del progetto. Acquisisce il training set da file,
- * esegue l'apprendimento di un {@link RegressionTree}, ne stampa le
- * regole di decisione e la struttura dell'albero e infine entra nella
- * fase di predizione, durante la quale l'utente può classificare nuovi
- * esempi inseriti da tastiera. L'intero processo è ripetibile su
- * richiesta dell'utente. Gestisce inoltre le eccezioni
- * {@link TrainingDataException} (errata acquisizione del training set) e
- * {@link UnknownValueException} (valore non valido in fase di predizione).
+ * Classe di test del progetto. Acquisisce da tastiera il nome della tabella
+ * della base di dati contenente il training set, esegue l'apprendimento di un
+ * {@link RegressionTree}, ne stampa le regole di decisione e la struttura
+ * dell'albero e infine entra nella fase di predizione, durante la quale
+ * l'utente può classificare nuovi esempi inseriti da tastiera. L'intero
+ * processo è ripetibile su richiesta dell'utente. Gestisce inoltre le
+ * eccezioni {@link TrainingDataException} (errata acquisizione del training
+ * set) e {@link UnknownValueException} (valore non valido in fase di
+ * predizione).
  */
 
 public class MainTest {
 
 	/**
-	 * Metodo {@code main} dell'applicazione. Carica il training set da
-	 * file, istanzia l'albero di regressione, ne stampa le regole di
-	 * decisione e la struttura dell'albero, quindi predice il valore di
-	 * classe per esempi specificati dall'utente; l'operazione può essere
-	 * ripetuta. In caso di errore nell'acquisizione del training set
-	 * ({@link TrainingDataException}) il ciclo viene interrotto, mentre un
-	 * valore non valido in fase di predizione
-	 * ({@link UnknownValueException}) viene segnalato e l'esecuzione
-	 * prosegue.
+	 * Metodo {@code main} dell'applicazione. Acquisisce da tastiera il nome
+	 * della tabella contenente i dati di addestramento, istanzia l'albero di
+	 * regressione, ne stampa le regole di decisione e la struttura
+	 * dell'albero, quindi predice il valore di classe per esempi specificati
+	 * dall'utente; l'operazione può essere ripetuta. In caso di errore
+	 * nell'acquisizione del training set ({@link TrainingDataException}) il
+	 * ciclo viene interrotto, mentre un valore non valido in fase di
+	 * predizione ({@link UnknownValueException}) viene segnalato e
+	 * l'esecuzione prosegue.
 	 *
 	 * @param args argomenti da riga di comando (non utilizzati)
 	 */
 
 	public static void main(String[] args) {
 
+		//Decisiione dell'utente
 		int decision = 0;
 		do {
 			System.out.println("Learn Regression Tree from data [1]");
@@ -41,26 +43,28 @@ public class MainTest {
 			decision = Keyboard.readInt();
 		} while (!(decision == 1) && !(decision == 2));
 
-		String trainingFileName = "";
+		String tableName = "";
 		System.out.print("File name: ");
-		trainingFileName = Keyboard.readString();
+		tableName = Keyboard.readString();
 
 		RegressionTree tree = null;
 		if (decision == 1) {
 
-			System.out.println("Training set:\n" + trainingFileName + "\nStarting data acquisition phase!");
+			//Fase di acquisizione dati
+			System.out.println("Training set:\n" + tableName + "\nStarting data acquisition phase!");
 			Data trainingSet = null;
 			try {
-				trainingSet = new Data(trainingFileName + ".dat");
+				trainingSet = new Data(tableName);
 			} catch (TrainingDataException e) {
 				System.out.println(e.toString());
 				return;
 			}
 
+			//Fase di addestramento
 			System.out.println("Starting learning phase!");
 			tree = new RegressionTree(trainingSet);
 			try {
-				tree.salva(trainingFileName + ".dmp");
+				tree.salva(tableName + ".dmp");
 			} catch (IOException e) {
 				System.out.println(e.toString());
 			}
@@ -69,8 +73,9 @@ public class MainTest {
 
 			System.out.println();
 
+			//Carica i dati salvati precedentemente
 			try {
-				tree = RegressionTree.carica(trainingFileName + ".dmp");
+				tree = RegressionTree.carica(tableName + ".dmp");
 			} catch (IOException | ClassNotFoundException e) {
 				System.out.println(e);
 				return;
