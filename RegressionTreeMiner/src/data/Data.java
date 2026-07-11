@@ -72,7 +72,7 @@ public class Data {
 
 			// Controllo| tabella vuota
 			if (tSchema.getNumberOfAttributes() == 0) {
-				throw new TrainingDataException("La tabella " + " non esiste.");
+				throw new TrainingDataException("La tabella " + tableName + " non esiste.");
 			}
 			// Controllo| tabella ha meno di 2 colonne
 			if (tSchema.getNumberOfAttributes() < 2) {
@@ -106,9 +106,9 @@ public class Data {
 			numberOfExamples = data.size();
 
 		} catch (DatabaseConnectionException e) {
-			throw new TrainingDataException(e.toString());
+			throw new TrainingDataException(e);
 		} catch (SQLException e) {
-			throw new TrainingDataException(e.toString());
+			throw new TrainingDataException(e);
 		} catch (EmptySetException e) {
 			throw new TrainingDataException("Training set vuoto");
 		} finally {
