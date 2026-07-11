@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.util.TreeSet;
 
 import data.*;
+import server.UnknownValueException;
 import utility.Keyboard;
 
 /**
@@ -276,6 +277,30 @@ public class RegressionTree implements Serializable {
 				return childTree[risp].predictClass();
 			}
 
+		}
+	}
+
+	/**
+	 * Variante della predizione per esecuzione client/server. Attraversa
+	 * l'albero delegando al client, tramite socket, la scelta del ramo ad
+	 * ogni nodo di split: invia "QUERY" seguito dal testo della domanda,
+	 * quindi legge dal client l'indice del ramo selezionato. Raggiunta una
+	 * foglia restituisce il valore di classe predetto.
+	 */
+	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
+			throws UnknownValueException, java.io.IOException, ClassNotFoundException {
+		if (root instanceof LeafNode) {
+			return ((LeafNode) root).getPredictedClassValue();
+		} else {
+			out.writeObject("QUERY");
+			out.writeObject(((SplitNode) root).formulateQuery());
+			int risp = (Integer) in.readObject();
+			if (risp == -1 || risp >= root.getNumberOfChildren()) {
+				throw new UnknownValueException(
+						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
+			} else {
+				return childTree[risp].predictClass(in, out);
+			}
 		}
 	}
 

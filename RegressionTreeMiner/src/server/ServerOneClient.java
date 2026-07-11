@@ -30,6 +30,7 @@ public class ServerOneClient extends Thread {
         try {
             String tableName = "";
             RegressionTree tree = null;
+            Data trainingSet = null;
             while(true) {
                 try {
                     /**
@@ -52,32 +53,35 @@ public class ServerOneClient extends Thread {
                         //Starting data acquisition phase!
                         tableName = (String)in.readObject();
                         System.out.println("tablename: " + tableName);
+
+                        try {
+                            trainingSet = new Data(tableName);
+                        } catch (TrainingDataException e) {
+                            System.out.println(e.toString());
+                            out.writeObject(e.getMessage());
+                            System.out.println("ANSWERING (error): " + e.getMessage());
+                            continue;
+                        }
+
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
 
                     } else if (obj.equals(1)) {
                         //Starting learning phase!
 
-                        Data trainingSet = null;
-                        try {
-                            trainingSet = new Data(tableName);
-                        } catch (TrainingDataException e) {
-                            System.out.println(e.toString());
-                            //return;
-                        }
-
                         System.out.println("Starting learning phase!");
                         tree = new RegressionTree(trainingSet);
 
                         try {
                             tree.salva(tableName + ".dmp");
-
                         } catch (IOException e) {
                             System.out.println(e.toString());
                         }
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
+                        out.writeObject(rulesToString(tree));
+                        System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(2)) {
                         //Starting loading phase
@@ -93,31 +97,21 @@ public class ServerOneClient extends Thread {
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
+                        out.writeObject(rulesToString(tree));
+                        System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(3)) {
                         //Starting prediction phase!
-
-                        out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
-                        
-
                         try {
-                            Double predictClass = tree.predictClass();
-                            System.out.println(predictClass);
+                            Double predictClass = tree.predictClass(in, out);
+                            out.writeObject("OK");
                             out.writeObject(predictClass);
-
+                            System.out.println("ANSWERING: OK -> " + predictClass);
                         } catch (UnknownValueException e) {
-                            System.out.println(e);
-
+                            out.writeObject(e.getMessage());
+                            System.out.println("ANSWERING (error): " + e.getMessage());
                         }
-
-                        /*  out.writeObject("QUERY");
-                            System.out.println("ANSWERING: QUERY");
-                         */
                     }
-
-                    out.writeObject("OK");
-                    System.out.println("ANSWERING: OK");
 
                 } catch(ClassNotFoundException e) {
                     System.out.println("Error: " + e);
@@ -135,5 +129,22 @@ public class ServerOneClient extends Thread {
                 System.err.println("Socket not closed" + e);
             }
         }
+    }
+
+    /**
+     * Cattura in una stringa l'output prodotto da {@code tree.printRules()},
+     * reindirizzando temporaneamente {@code System.out}. Consente di inviare
+     * le regole al client senza modificare la classe RegressionTree.
+     */
+    private String rulesToString(RegressionTree tree) {
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        java.io.PrintStream oldOut = System.out;
+        System.setOut(new java.io.PrintStream(baos));
+        try {
+            tree.printRules();
+        } finally {
+            System.setOut(oldOut);
+        }
+        return baos.toString();
     }
 }

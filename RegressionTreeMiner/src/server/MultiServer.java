@@ -16,18 +16,18 @@ public class MultiServer {
             ServerSocket serverSocket = new ServerSocket(PORT);
             System.out.println("Server avviato sulla porta: " + PORT);
 
-            while(true) {
+            while (true) {
                 Socket client = serverSocket.accept();
                 System.out.println("Client connesso: " + client.getInetAddress());
                 ServerOneClient serverOneClient = new ServerOneClient(client);
 
             }
 
-            //serverSocket.close();
-        } catch(IOException e) {
+            // serverSocket.close();
+        } catch (IOException e) {
             System.err.println("Error: " + e);
 
-        } 
+        }
     }
 
     public static void main(String[] args) {
