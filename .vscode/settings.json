@@ -1,6 +1,0 @@
-{
-    "java.project.referencedLibraries": [
-        "lib/**/*.jar",
-        "Map/map6/mysql-connector-java-8.0.17.jar"
-    ]
-}
