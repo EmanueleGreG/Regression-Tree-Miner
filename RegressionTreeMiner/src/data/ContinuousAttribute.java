@@ -1,4 +1,5 @@
 package data;
+
 /**
  * Classe concreta che modella un attributo a valori continui (numerici)
  * estendendo la superclasse {@link Attribute}. In questa fase del progetto
