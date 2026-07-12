@@ -7,6 +7,14 @@ import java.net.UnknownHostException;
 
 import utility.Keyboard;
 
+/**
+ * Classe che modella il lato client dell'applicazione client/server.
+ * Si connette al server tramite socket e ne pilota il funzionamento
+ * secondo il protocollo dell'applicazione, offrendo all'utente
+ * l'interfaccia testuale per apprendere o caricare un albero di
+ * regressione e per interrogarlo in fase di predizione.
+ */
+
 public class Client {
 
 	/**
