@@ -58,19 +58,19 @@ public class ServerOneClient extends Thread {
             String tableName = "";
             RegressionTree tree = null;
             Data trainingSet = null;
-            while(true) {
+            while (true) {
                 try {
-                    
+
                     Object obj = in.readObject();
-    
-                    if (obj == null || obj.equals("END") ) {
+
+                    if (obj == null || obj.equals("END")) {
                         break;
                     }
                     System.out.println("RECEIVED: " + obj);
 
                     if (obj.equals(0)) {
-                        //Starting data acquisition phase!
-                        tableName = (String)in.readObject();
+                        // Starting data acquisition phase!
+                        tableName = (String) in.readObject();
                         System.out.println("tablename: " + tableName);
 
                         try {
@@ -86,7 +86,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: OK");
 
                     } else if (obj.equals(1)) {
-                        //Starting learning phase!
+                        // Starting learning phase!
 
                         System.out.println("Starting learning phase!");
                         tree = new RegressionTree(trainingSet);
@@ -103,7 +103,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(2)) {
-                        //Starting loading phase
+                        // Starting loading phase
 
                         tableName = (String) in.readObject();
 
@@ -111,8 +111,8 @@ public class ServerOneClient extends Thread {
                             tree = RegressionTree.carica(tableName + ".dmp");
                         } catch (IOException | ClassNotFoundException e) {
                             System.err.println(e);
-                            //return;
-                        } 
+                            // return;
+                        }
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
@@ -120,7 +120,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(3)) {
-                        //Starting prediction phase!
+                        // Starting prediction phase!
                         try {
                             Double predictClass = tree.predictClass(in, out);
                             out.writeObject("OK");
@@ -132,25 +132,25 @@ public class ServerOneClient extends Thread {
                         }
                     }
 
-                } catch(ClassNotFoundException e) {
+                } catch (ClassNotFoundException e) {
                     System.out.println("Error: " + e);
                 }
             }
 
             System.out.println("Closing...");
 
-        } catch(IOException e) {
+        } catch (IOException e) {
             System.err.println("IO Exception" + e);
         } finally {
             try {
                 socket.close();
-            } catch(IOException e) {
+            } catch (IOException e) {
                 System.err.println("Socket not closed" + e);
             }
         }
     }
 
-   /**
+    /**
      * Cattura in una stringa l'output prodotto da {@code tree.printRules()}
      * reindirizzando temporaneamente {@code System.out}.
      *
