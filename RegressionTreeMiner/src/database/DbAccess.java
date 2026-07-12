@@ -39,10 +39,11 @@ public class DbAccess {
      */
     public void initConnection() throws DatabaseConnectionException {
         String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password=" + PASSWORD + "&serverTimezone=UTC";
-        System.out.println("Connection String: " + connectionString);
+        System.out.println("Database connection String: " + connectionString);
 
         try {
             conn = DriverManager.getConnection(connectionString);
+            System.out.println("Database connection established");
 
         } catch(SQLException e) {
 			throw new DatabaseConnectionException("[!] Database connection failed", e);

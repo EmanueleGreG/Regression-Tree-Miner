@@ -1,4 +1,6 @@
-package tree;
+package server;
+
+import tree.RegressionTree;
 
 /**
  * Eccezione controllata (checked) sollevata durante la fase di predizione
