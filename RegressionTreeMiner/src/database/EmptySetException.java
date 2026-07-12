@@ -6,23 +6,23 @@ package database;
  * interrogata non contiene alcuna tupla. Viene sollevata dalla classe
  * {@link TableData} e gestita dal codice chiamante.
  */
-public class EmptySetException extends Exception{
+public class EmptySetException extends Exception {
 
     /**
      * Costruttore di default. Invoca il costruttore della superclasse
      * {@link Exception} senza messaggio.
      */
-    public EmptySetException(){
+    public EmptySetException() {
         super();
     }
-    
+
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Exception} passando il messaggio descrittivo dell'errore.
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    public EmptySetException(String message){
+    public EmptySetException(String message) {
         super(message);
     }
 }

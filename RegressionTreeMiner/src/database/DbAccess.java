@@ -34,41 +34,47 @@ public class DbAccess {
     private Connection conn;
 
     /**
-     * Costruttore di classe. Permette, tramite {@code Class.forName()}, di caricare 
-     * i driver per il database a cui si vuole accedere. 
-     * @throws DatabaseConnectionException per verificare che il caricamento dei driver
-     * stia funzionando correttamente.
+     * Costruttore di classe. Permette, tramite {@code Class.forName()}, di caricare
+     * i driver per il database a cui si vuole accedere.
+     * 
+     * @throws DatabaseConnectionException per verificare che il caricamento dei
+     *                                     driver
+     *                                     stia funzionando correttamente.
      */
     public DbAccess() throws DatabaseConnectionException {
         try {
             Class.forName(DRIVER_CLASS_NAME);
-        } catch(ClassNotFoundException e) {
+        } catch (ClassNotFoundException e) {
             throw new DatabaseConnectionException("[!] Driver not found: ", e);
         }
     }
 
     /**
-     * Impartisce al class loader l’ordine di caricare il driver mysql, 
-     * inizializza la connessione riferita da conn. 
-     * @throws DatabaseConnectionException in caso 
-     * di fallimento nella connessione al database. 
+     * Impartisce al class loader l’ordine di caricare il driver mysql,
+     * inizializza la connessione riferita da conn.
+     * 
+     * @throws DatabaseConnectionException in caso
+     *                                     di fallimento nella connessione al
+     *                                     database.
      */
     public void initConnection() throws DatabaseConnectionException {
-        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password=" + PASSWORD + "&serverTimezone=UTC";
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password="
+                + PASSWORD + "&serverTimezone=UTC";
         System.out.println("Database connection String: " + connectionString);
 
         try {
             conn = DriverManager.getConnection(connectionString);
             System.out.println("Database connection established");
 
-        } catch(SQLException e) {
-			throw new DatabaseConnectionException("[!] Database connection failed", e);
+        } catch (SQLException e) {
+            throw new DatabaseConnectionException("[!] Database connection failed", e);
 
         }
     }
 
     /**
      * Restituisce l'oggetto {@link Connection} {@code conn}
+     * 
      * @return connessione
      */
     public Connection getConnection() {
@@ -77,7 +83,9 @@ public class DbAccess {
 
     /**
      * Chiude la connessione al database.
-     * @throws SQLException nel caso di errori durante la chiusura della connessione.
+     * 
+     * @throws SQLException nel caso di errori durante la chiusura della
+     *                      connessione.
      */
     public void closeConnection() throws SQLException {
         conn.close();
