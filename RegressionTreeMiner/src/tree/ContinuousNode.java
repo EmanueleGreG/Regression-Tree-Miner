@@ -7,8 +7,13 @@ import data.Attribute;
 import data.ContinuousAttribute;
 import data.Data;
 
-
-
+/**
+ * Classe concreta che modella un nodo di split relativo a un attributo
+ * indipendente continuo, estendendo la superclasse {@link SplitNode}.
+ * Per un attributo continuo il nodo determina il miglior split
+ * e da esso si formano due rami, corrispondenti alle condizioni
+ * {@code <=} e {@code >} rispetto al valore di split selezionato.
+ */
 public class ContinuousNode extends SplitNode {
 
     /**
