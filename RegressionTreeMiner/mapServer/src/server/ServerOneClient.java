@@ -56,9 +56,9 @@ public class ServerOneClient extends Thread {
             String tableName = "";
             RegressionTree tree = null;
             Data trainingSet = null;
+
             while (true) {
                 try {
-
                     Object obj = in.readObject();
 
                     if (obj == null || obj.equals("END")) {
@@ -74,9 +74,9 @@ public class ServerOneClient extends Thread {
                         try {
                             trainingSet = new Data(tableName);
                         } catch (TrainingDataException e) {
-                            System.out.println(e.toString());
+                            System.err.println(e.toString());
                             out.writeObject(e.getMessage());
-                            System.out.println("ANSWERING (error): " + e.getMessage());
+                            System.err.println("ANSWERING (error): " + e.getMessage());
                             continue;
                         }
 
@@ -126,7 +126,7 @@ public class ServerOneClient extends Thread {
                             System.out.println("ANSWERING: OK -> " + predictClass);
                         } catch (UnknownValueException e) {
                             out.writeObject(e.getMessage());
-                            System.out.println("ANSWERING (error): " + e.getMessage());
+                            System.err.println("ANSWERING (error): " + e.getMessage());
                         }
                     }
 
