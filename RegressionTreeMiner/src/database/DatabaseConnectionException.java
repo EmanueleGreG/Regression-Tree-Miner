@@ -7,18 +7,41 @@ package database;
  * {@link DbAccess} e gestita dal codice chiamante.
  */
 public class DatabaseConnectionException extends Exception {
+    /**
+     * Costruttore di default. Invoca il costruttore della superclasse
+     * {@link Exception} senza messaggio.
+     */
     public DatabaseConnectionException() {
         super();
     }
 
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando il messaggio descrittivo dell'errore.
+     *
+     * @param message messaggio che descrive la causa dell'eccezione
+     */
     public DatabaseConnectionException(String message) {
         super(message);
     }
 
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando messaggio e causa dell'errore.
+     *
+     * @param message messaggio che descrive la causa dell'eccezione
+     * @param cause   eccezione originaria che ha provocato questa eccezione
+     */
     public DatabaseConnectionException(String message, Throwable cause) {
         super(message, cause);
     }
 
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando la causa dell'errore.
+     *
+     * @param cause eccezione originaria che ha provocato questa eccezione
+     */
     public DatabaseConnectionException(Throwable cause) {
         super(cause);
     }
