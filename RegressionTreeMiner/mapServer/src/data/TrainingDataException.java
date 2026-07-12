@@ -10,7 +10,9 @@ package data;
  */
 public class TrainingDataException extends Exception {
 
-    /**
+    private static final long serialVersionUID = 1L;
+
+	/**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Exception} passando il messaggio descrittivo dell'errore.
      *

@@ -14,7 +14,9 @@ import data.*;
  * rispettivamente per nodi intermedi (di split) e per nodi fogliari.
  */
 public abstract class Node implements Serializable {
-    /** Contatore dei nodi generati nell'albero. */
+    private static final long serialVersionUID = 1L;
+
+	/** Contatore dei nodi generati nell'albero. */
     private static int idNodeCount = 0;
 
     /** Identificativo numerico del nodo. */

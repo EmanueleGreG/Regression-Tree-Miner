@@ -8,7 +8,9 @@ package data;
  */
 public class ContinuousAttribute extends Attribute {
 
-    /**
+    private static final long serialVersionUID = 1L;
+
+	/**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Attribute} per inizializzare nome e indice dell'attributo.
      *

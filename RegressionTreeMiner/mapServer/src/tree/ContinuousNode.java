@@ -16,6 +16,8 @@ import data.Data;
  */
 public class ContinuousNode extends SplitNode {
 
+	private static final long serialVersionUID = 1L;
+
 	/**
 	 * Costruttore di classe. Invoca il costruttore della superclasse.
 	 *

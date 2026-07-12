@@ -8,7 +8,9 @@ package database;
  */
 public class EmptySetException extends Exception {
 
-    /**
+    private static final long serialVersionUID = 1L;
+
+	/**
      * Costruttore di default. Invoca il costruttore della superclasse
      * {@link Exception} senza messaggio.
      */
