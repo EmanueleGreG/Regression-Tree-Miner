@@ -18,7 +18,19 @@ import utility.Keyboard;
 public class Client {
 
 	/**
-	 * @param args
+	 * Metodo {@code main} del client. Ricava da {@code args} indirizzo e porta
+	 * del server, apre la connessione socket e i relativi stream oggetto,
+	 * quindi dialoga con il server: invia la scelta dell'utente (apprendimento
+	 * dai dati oppure caricamento da archivio) e il nome della tabella/file,
+	 * riceve e stampa le regole dell'albero e infine, ciclicamente, gestisce
+	 * la fase di predizione inoltrando al server la scelta del ramo ad ogni
+	 * nodo di split. In caso di host non risolvibile
+	 * ({@link UnknownHostException}) o di errori di comunicazione
+	 * ({@link IOException}, {@link ClassNotFoundException}) stampa il messaggio
+	 * relativo e termina.
+	 *
+	 * @param args argomenti da riga di comando: {@code args[0]} indirizzo del
+	 *             server, {@code args[1]} porta di ascolto del server
 	 */
 	public static void main(String[] args) {
 
