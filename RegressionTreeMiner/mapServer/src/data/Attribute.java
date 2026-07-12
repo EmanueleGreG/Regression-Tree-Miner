@@ -12,7 +12,9 @@ import java.io.Serializable;
  */
 public abstract class Attribute implements Serializable {
 
-    /** Nome simbolico dell'attributo. */
+	private static final long serialVersionUID = 1L;
+
+	/** Nome simbolico dell'attributo. */
     private String name;
 
     /** Identificativo numerico dell'attributo (posizione nello schema). */

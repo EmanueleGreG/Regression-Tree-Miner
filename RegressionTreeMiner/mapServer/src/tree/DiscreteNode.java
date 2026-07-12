@@ -11,7 +11,9 @@ import data.*;
  */
 public class DiscreteNode extends SplitNode {
 
-    /**
+    private static final long serialVersionUID = 1L;
+
+	/**
      * Costruttore di classe. Istanzia un oggetto invocando il costruttore
      * della superclasse {@link SplitNode} con il parametro {@code attribute}.
      *

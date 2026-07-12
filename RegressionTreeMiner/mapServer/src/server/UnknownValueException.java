@@ -12,7 +12,9 @@ import tree.RegressionTree;
  */
 public class UnknownValueException extends RuntimeException {
 
-    /**
+    private static final long serialVersionUID = 1L;
+
+	/**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Exception} passando il messaggio descrittivo dell'errore.
      *

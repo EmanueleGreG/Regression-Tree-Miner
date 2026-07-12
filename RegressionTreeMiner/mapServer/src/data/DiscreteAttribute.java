@@ -13,7 +13,8 @@ import java.util.TreeSet;
 
 public class DiscreteAttribute extends Attribute implements Iterable<String> {
 
-    /**
+    private static final long serialVersionUID = 1L;
+	/**
      * Set di oggetti {@code String}, uno per ciascun valore discreto che
      * l'attributo può assumere.
      */

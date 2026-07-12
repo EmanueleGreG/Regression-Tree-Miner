@@ -18,11 +18,15 @@ import java.util.ArrayList;
  */
 public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 
+	private static final long serialVersionUID = 1L;
+
 	/**
 	 * Classe interna che aggrega tutte le informazioni descrittive di un
 	 * singolo split (ramo) originato dal nodo di split corrente.
 	 */
 	static class SplitInfo implements Serializable {
+
+		private static final long serialVersionUID = 1L;
 
 		/**
 		 * Valore di tipo {@code Object} (di un attributo indipendente) che

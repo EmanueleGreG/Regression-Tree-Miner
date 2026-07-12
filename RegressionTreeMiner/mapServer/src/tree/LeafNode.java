@@ -11,7 +11,8 @@ import data.*;
  */
 public class LeafNode extends Node {
 
-    /** Valore dell'attributo di classe espresso nella foglia corrente. */
+    private static final long serialVersionUID = 1L;
+	/** Valore dell'attributo di classe espresso nella foglia corrente. */
     private Double predictedClassValue;
 
     /**
