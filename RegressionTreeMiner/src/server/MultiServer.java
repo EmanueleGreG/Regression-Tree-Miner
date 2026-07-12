@@ -4,6 +4,12 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+/**
+ * Classe che modella il server multi-client. Resta in ascolto su una porta
+ * e, ad ogni connessione accettata, delega la gestione del singolo client a
+ * un nuovo thread {@link ServerOneClient}.
+ */
+
 public class MultiServer {
     private int PORT = 8080;
 
