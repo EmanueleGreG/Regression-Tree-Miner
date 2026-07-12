@@ -45,6 +45,13 @@ public class ServerOneClient extends Thread {
         start();
     }
 
+    /**
+     * Ciclo di servizio del client. Legge dallo stream i codici di richiesta
+     * e li smista: {@code 0} acquisizione del training set, {@code 1}
+     * apprendimento, {@code 2} caricamento dell'albero
+     * da archivio, {@code 3} predizione interattiva. Al termine (richiesta
+     * {@code "END"} o {@code null}) chiude il socket.
+     */
     @Override
     public void run() {
         try {
