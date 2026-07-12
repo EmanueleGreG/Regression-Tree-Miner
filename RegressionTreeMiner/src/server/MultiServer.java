@@ -11,6 +11,8 @@ import java.net.Socket;
  */
 
 public class MultiServer {
+
+    /** Porta su cui il server resta in ascolto. */
     private int PORT = 8080;
 
     public MultiServer(int port) {
