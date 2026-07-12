@@ -43,6 +43,12 @@ public class MultiServer {
         }
     }
 
+    /**
+     * Metodo {@code main} del server. Istanzia il {@link MultiServer} sulla
+     * porta 8080 e ne avvia l'esecuzione.
+     *
+     * @param args argomenti da riga di comando (non utilizzati)
+     */
     public static void main(String[] args) {
         MultiServer s = new MultiServer(8080);
         s.run();
