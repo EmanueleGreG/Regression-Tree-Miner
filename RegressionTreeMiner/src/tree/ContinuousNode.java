@@ -35,7 +35,7 @@ public class ContinuousNode extends SplitNode {
      * necessarie per ciascuno degli split candidati e popolare il Set {@code mapSplit}.
 	 *
 	 * @param trainingSet       training set complessivo
-	 * @param beginExampelIndex indice iniziale del sotto-insieme di training
+	 * @param beginExampleIndex indice iniziale del sotto-insieme di training
 	 * @param endExampleIndex   indice finale del sotto-insieme di training
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split

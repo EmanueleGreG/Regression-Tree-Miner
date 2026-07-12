@@ -283,9 +283,18 @@ public class RegressionTree implements Serializable {
 	/**
 	 * Variante della predizione per esecuzione client/server. Attraversa
 	 * l'albero delegando al client, tramite socket, la scelta del ramo ad
-	 * ogni nodo di split: invia "QUERY" seguito dal testo della domanda,
-	 * quindi legge dal client l'indice del ramo selezionato. Raggiunta una
-	 * foglia restituisce il valore di classe predetto.
+	 * ogni nodo di split: invia {@code "QUERY"} seguito dal testo della
+	 * domanda, quindi legge dal client l'indice del ramo selezionato.
+	 * Raggiunta una foglia restituisce il valore di classe predetto.
+	 *
+	 * @param in  stream di input dal quale leggere la scelta del client
+	 * @param out stream di output sul quale inviare le domande al client
+	 * @return valore di classe predetto per l'esempio classificato
+	 * @throws UnknownValueException  se l'indice ricevuto non seleziona un ramo
+	 *                                valido del nodo di split
+	 * @throws java.io.IOException    se si verifica un errore di comunicazione
+	 * @throws ClassNotFoundException se l'oggetto letto dallo stream non è
+	 *                                deserializzabile
 	 */
 	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
 			throws UnknownValueException, java.io.IOException, ClassNotFoundException {
