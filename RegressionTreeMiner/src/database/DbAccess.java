@@ -8,13 +8,29 @@ import java.sql.SQLException;
  * Classe che realizza l'accesso alla base di dati
  */
 public class DbAccess {
+    
+    /** Nome completo della classe driver JDBC per MySQL. */
     private final String DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
+
+    /** Identificativo del DBMS nella stringa di connessione. */
     private final String DBMS = "jdbc:mysql";
+
+    /** Indirizzo del server su cui è in esecuzione il DBMS. */
     private final String SERVER = "localhost";
+
+    /** Nome della base di dati a cui connettersi. */
     private final String DATABASE = "MapDB";
+
+    /** Porta su cui il DBMS è in ascolto. */
     private final String PORT = "3306";
+
+    /** Nome utente per l'accesso alla base di dati. */
     private String USER = "MapUser";
+
+    /** Password per l'accesso alla base di dati. */
     private String PASSWORD = "map";
+
+    /** Connessione attiva verso la base di dati. */
     private Connection conn;
 
     /**
