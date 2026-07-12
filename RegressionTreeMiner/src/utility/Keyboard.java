@@ -1,5 +1,7 @@
 package utility;
 
+//Non verranno inseriti i commenti in javadoc o aggiornati i metodi in quanto non é un codice nostro
+
 //********************************************************************
 //  Keyboard.java       Author: Lewis and Loftus
 //

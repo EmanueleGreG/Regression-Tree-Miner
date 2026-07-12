@@ -10,11 +10,31 @@ import java.io.ObjectOutputStream;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
 
+/**
+ * Classe che gestisce il dialogo con un singolo client su un thread
+ * dedicato, estendendo {@link Thread}. Riceve le richieste secondo il
+ * protocollo dell'applicazione e le serve invocando i metodi delle classi
+ * {@link Data} e {@link RegressionTree}: acquisizione del training set,
+ * apprendimento, caricamento da archivio e predizione interattiva.
+ */
 public class ServerOneClient extends Thread {
+
+    /** Socket associato al client servito da questo thread. */
     private Socket socket;
+
+    /** Stream di output verso il client. */
     private ObjectOutputStream out;
+
+    /** Stream di input dal client. */
     private ObjectInputStream in;
 
+    /**
+     * Costruttore di classe. Inizializza il socket e apre gli stream oggetto
+     * verso il client, quindi avvia il thread invocando {@code start()}.
+     *
+     * @param s socket relativo al client da servire
+     * @throws IOException se si verifica un errore nell'apertura degli stream
+     */
     public ServerOneClient(Socket s) throws IOException {
         socket = s;
         out = new ObjectOutputStream(socket.getOutputStream());
@@ -25,33 +45,32 @@ public class ServerOneClient extends Thread {
         start();
     }
 
+    /**
+     * Ciclo di servizio del client. Legge dallo stream i codici di richiesta
+     * e li smista: {@code 0} acquisizione del training set, {@code 1}
+     * apprendimento, {@code 2} caricamento dell'albero
+     * da archivio, {@code 3} predizione interattiva. Al termine (richiesta
+     * {@code "END"} o {@code null}) chiude il socket.
+     */
     @Override
     public void run() {
         try {
             String tableName = "";
             RegressionTree tree = null;
             Data trainingSet = null;
-            while(true) {
+            while (true) {
                 try {
-                    /**
-                     * 0: Acquisition
-                     * 1: Learn
-                     * 2: Load
-                     * 3: Prediction
-                     */
 
-                    // 0 -> 1 -> 3
-                    // 2 -> 3
                     Object obj = in.readObject();
-    
-                    if (obj == null || obj.equals("END") ) {
+
+                    if (obj == null || obj.equals("END")) {
                         break;
                     }
                     System.out.println("RECEIVED: " + obj);
 
                     if (obj.equals(0)) {
-                        //Starting data acquisition phase!
-                        tableName = (String)in.readObject();
+                        // Starting data acquisition phase!
+                        tableName = (String) in.readObject();
                         System.out.println("tablename: " + tableName);
 
                         try {
@@ -67,7 +86,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: OK");
 
                     } else if (obj.equals(1)) {
-                        //Starting learning phase!
+                        // Starting learning phase!
 
                         System.out.println("Starting learning phase!");
                         tree = new RegressionTree(trainingSet);
@@ -84,7 +103,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(2)) {
-                        //Starting loading phase
+                        // Starting loading phase
 
                         tableName = (String) in.readObject();
 
@@ -92,8 +111,8 @@ public class ServerOneClient extends Thread {
                             tree = RegressionTree.carica(tableName + ".dmp");
                         } catch (IOException | ClassNotFoundException e) {
                             System.err.println(e);
-                            //return;
-                        } 
+                            // return;
+                        }
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
@@ -101,7 +120,7 @@ public class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: rules sent");
 
                     } else if (obj.equals(3)) {
-                        //Starting prediction phase!
+                        // Starting prediction phase!
                         try {
                             Double predictClass = tree.predictClass(in, out);
                             out.writeObject("OK");
@@ -113,28 +132,30 @@ public class ServerOneClient extends Thread {
                         }
                     }
 
-                } catch(ClassNotFoundException e) {
+                } catch (ClassNotFoundException e) {
                     System.out.println("Error: " + e);
                 }
             }
 
             System.out.println("Closing...");
 
-        } catch(IOException e) {
+        } catch (IOException e) {
             System.err.println("IO Exception" + e);
         } finally {
             try {
                 socket.close();
-            } catch(IOException e) {
+            } catch (IOException e) {
                 System.err.println("Socket not closed" + e);
             }
         }
     }
 
     /**
-     * Cattura in una stringa l'output prodotto da {@code tree.printRules()},
-     * reindirizzando temporaneamente {@code System.out}. Consente di inviare
-     * le regole al client senza modificare la classe RegressionTree.
+     * Cattura in una stringa l'output prodotto da {@code tree.printRules()}
+     * reindirizzando temporaneamente {@code System.out}.
+     *
+     * @param tree albero di cui catturare le regole di decisione
+     * @return rappresentazione testuale delle regole dell'albero
      */
     private String rulesToString(RegressionTree tree) {
         java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();

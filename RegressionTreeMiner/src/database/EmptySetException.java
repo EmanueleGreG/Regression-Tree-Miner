@@ -1,13 +1,28 @@
 package database;
 
-public class EmptySetException extends Exception{
+/**
+ * Eccezione controllata (checked) sollevata quando un'interrogazione alla
+ * base di dati restituisce un result set vuoto, ovvero quando la tabella
+ * interrogata non contiene alcuna tupla. Viene sollevata dalla classe
+ * {@link TableData} e gestita dal codice chiamante.
+ */
+public class EmptySetException extends Exception {
 
-    public EmptySetException(){
+    /**
+     * Costruttore di default. Invoca il costruttore della superclasse
+     * {@link Exception} senza messaggio.
+     */
+    public EmptySetException() {
         super();
     }
-    
 
-    public EmptySetException(String message){
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando il messaggio descrittivo dell'errore.
+     *
+     * @param message messaggio che descrive la causa dell'eccezione
+     */
+    public EmptySetException(String message) {
         super(message);
     }
 }

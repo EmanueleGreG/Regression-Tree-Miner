@@ -1,5 +1,7 @@
 package tree;
+
 import data.*;
+
 /**
  * Classe concreta che modella l'entità nodo fogliare dell'albero di
  * decisione, estendendo la superclasse {@link Node}. Un nodo fogliare
@@ -21,10 +23,12 @@ public class LeafNode extends Node {
      * {@code endExampleIndex}).
      *
      * @param trainingSet       training set complessivo
-     * @param beginExampleIndex indice iniziale del sotto-insieme di training coperto dalla foglia
-     * @param endExampleIndex   indice finale del sotto-insieme di training coperto dalla foglia
+     * @param beginExampleIndex indice iniziale del sotto-insieme di training
+     *                          coperto dalla foglia
+     * @param endExampleIndex   indice finale del sotto-insieme di training coperto
+     *                          dalla foglia
      */
-    public LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex){
+    public LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
         super(trainingSet, beginExampleIndex, endExampleIndex);
 
         double sum = 0;
@@ -39,7 +43,7 @@ public class LeafNode extends Node {
      *
      * @return valore del membro {@code predictedClassValue}
      */
-    public Double getPredictedClassValue(){
+    public Double getPredictedClassValue() {
         return predictedClassValue;
     }
 
@@ -49,7 +53,7 @@ public class LeafNode extends Node {
      *
      * @return costante {@code 0}
      */
-    public int getNumberOfChildren(){
+    public int getNumberOfChildren() {
         return 0;
     }
 
@@ -60,7 +64,7 @@ public class LeafNode extends Node {
      *
      * @return rappresentazione testuale del nodo foglia
      */
-    public String toString(){
+    public String toString() {
         return "LEAF : class=" + predictedClassValue + " " + super.toString();
     }
 

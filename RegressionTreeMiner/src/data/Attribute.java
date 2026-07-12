@@ -10,7 +10,7 @@ import java.io.Serializable;
  * specializzano questa astrazione rispettivamente per attributi a valori
  * discreti e continui.
  */
-public abstract class Attribute implements Serializable{
+public abstract class Attribute implements Serializable {
 
     /** Nome simbolico dell'attributo. */
     private String name;

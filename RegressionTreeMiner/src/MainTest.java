@@ -35,7 +35,7 @@ public class MainTest {
 
 	public static void main(String[] args) {
 
-		//Decisiione dell'utente
+		// Decisiione dell'utente
 		int decision = 0;
 		do {
 			System.out.println("Learn Regression Tree from data [1]");
@@ -50,7 +50,7 @@ public class MainTest {
 		RegressionTree tree = null;
 		if (decision == 1) {
 
-			//Fase di acquisizione dati
+			// Fase di acquisizione dati
 			System.out.println("Training set:\n" + tableName + "\nStarting data acquisition phase!");
 			Data trainingSet = null;
 			try {
@@ -60,7 +60,7 @@ public class MainTest {
 				return;
 			}
 
-			//Fase di addestramento
+			// Fase di addestramento
 			System.out.println("Starting learning phase!");
 			tree = new RegressionTree(trainingSet);
 			try {
@@ -73,7 +73,7 @@ public class MainTest {
 
 			System.out.println();
 
-			//Carica i dati salvati precedentemente
+			// Carica i dati salvati precedentemente
 			try {
 				tree = RegressionTree.carica(tableName + ".dmp");
 			} catch (IOException | ClassNotFoundException e) {
