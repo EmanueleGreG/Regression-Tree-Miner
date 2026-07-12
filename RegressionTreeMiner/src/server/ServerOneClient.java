@@ -10,6 +10,13 @@ import java.io.ObjectOutputStream;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
 
+/**
+ * Classe che gestisce il dialogo con un singolo client su un thread
+ * dedicato, estendendo {@link Thread}. Riceve le richieste secondo il
+ * protocollo dell'applicazione e le serve invocando i metodi delle classi
+ * {@link Data} e {@link RegressionTree}: acquisizione del training set,
+ * apprendimento, caricamento da archivio e predizione interattiva.
+ */
 public class ServerOneClient extends Thread {
     private Socket socket;
     private ObjectOutputStream out;
