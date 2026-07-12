@@ -25,14 +25,13 @@ public class MultiServer {
      * {@link ServerOneClient} che ne gestisce il dialogo su un thread dedicato.
      */
     private void run() {
-        try {
-            ServerSocket serverSocket = new ServerSocket(PORT);
+        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
             System.out.println("Server avviato sulla porta: " + PORT);
 
             while (true) {
                 Socket client = serverSocket.accept();
                 System.out.println("Client connesso: " + client.getInetAddress());
-                ServerOneClient serverOneClient = new ServerOneClient(client);
+                new ServerOneClient(client);
 
             }
 
