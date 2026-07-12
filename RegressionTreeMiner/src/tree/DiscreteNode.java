@@ -1,5 +1,7 @@
 package tree;
+
 import data.*;
+
 /**
  * Classe concreta che modella un nodo di split relativo a un attributo
  * indipendente discreto, estendendo la superclasse {@link SplitNode}.
@@ -47,7 +49,7 @@ public class DiscreteNode extends SplitNode {
             } else {
                 Object nextValue = trainingSet.getExplanatoryValue(i + 1, attribute.getIndex());
                 if (!value.equals(nextValue)) {
-                     this.mapSplit.add(new SplitInfo(value, beginExampleIndex, i, j));
+                    this.mapSplit.add(new SplitInfo(value, beginExampleIndex, i, j));
                     j++;
                     beginExampleIndex = i + 1;
                 }
@@ -64,7 +66,8 @@ public class DiscreteNode extends SplitNode {
      * nel Set {@code mapSplit}) con cui il test è positivo.
      *
      * @param value valore discreto dell'attributo che si vuole testare
-     * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo soddisfa il test
+     * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo
+     *         soddisfa il test
      */
     public int testCondition(Object value) {
         int id = -1;
