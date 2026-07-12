@@ -18,8 +18,14 @@ import java.net.Socket;
  * apprendimento, caricamento da archivio e predizione interattiva.
  */
 public class ServerOneClient extends Thread {
+    
+    /** Socket associato al client servito da questo thread. */
     private Socket socket;
+
+    /** Stream di output verso il client. */
     private ObjectOutputStream out;
+
+    /** Stream di input dal client. */
     private ObjectInputStream in;
 
     public ServerOneClient(Socket s) throws IOException {
