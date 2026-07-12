@@ -19,6 +19,11 @@ public class MultiServer {
         this.PORT = port;
     }
 
+    /**
+     * Istanzia un {@link ServerSocket} sulla porta configurata e resta in
+     * attesa di connessioni: per ogni client accettato istanzia un
+     * {@link ServerOneClient} che ne gestisce il dialogo su un thread dedicato.
+     */
     private void run() {
         try {
             ServerSocket serverSocket = new ServerSocket(PORT);
