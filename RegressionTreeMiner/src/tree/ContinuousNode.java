@@ -24,7 +24,6 @@ public class ContinuousNode extends SplitNode {
 	 * @param endExampleIndex   indice finale del sotto-insieme di training
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
-     * ? DOVREMMO AGGIUNGERE ALTRE COSE IN QUESTO METODO ?
 	 */
     protected ContinuousNode(Data trainingSet, int beginExampelIndex, int endExampleIndex, ContinuousAttribute attribute) {
         super(trainingSet, beginExampelIndex, endExampleIndex, attribute);
