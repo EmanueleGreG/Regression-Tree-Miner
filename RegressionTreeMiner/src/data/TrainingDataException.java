@@ -9,17 +9,23 @@ package data;
  * gestita dal codice chiamante (ad esempio la classe {@code MainTest}).
  */
 public class TrainingDataException extends Exception {
+
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Exception} passando il messaggio descrittivo dell'errore.
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-
     public TrainingDataException(String message) {
         super(message);
     }
 
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando la causa dell'eccezione.
+     *
+     * @param cause eccezione originaria che ha provocato questa eccezione
+     */
     public TrainingDataException(Throwable cause) {
         super(cause);
     }
