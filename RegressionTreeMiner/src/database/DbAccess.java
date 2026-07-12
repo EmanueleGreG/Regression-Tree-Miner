@@ -8,7 +8,7 @@ import java.sql.SQLException;
  * Classe che realizza l'accesso alla base di dati
  */
 public class DbAccess {
-    
+
     /** Nome completo della classe driver JDBC per MySQL. */
     private final String DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
 
@@ -83,6 +83,14 @@ public class DbAccess {
         conn.close();
     }
 
+    /**
+     * Metodo {@code main} di test. Apre e chiude una connessione alla base di
+     * dati per verificarne la configurazione, gestendo gli eventuali errori di
+     * connessione ({@link DatabaseConnectionException}) e di accesso SQL
+     * ({@link SQLException}).
+     *
+     * @param args argomenti da riga di comando (non utilizzati)
+     */
     public static void main(String args[]) {
         try {
             DbAccess db = new DbAccess();
