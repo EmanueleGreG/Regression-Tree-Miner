@@ -25,8 +25,8 @@ public class ContinuousNode extends SplitNode {
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
 	 */
-    protected ContinuousNode(Data trainingSet, int beginExampelIndex, int endExampleIndex, ContinuousAttribute attribute) {
-        super(trainingSet, beginExampelIndex, endExampleIndex, attribute);
+    protected ContinuousNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, ContinuousAttribute attribute) {
+        super(trainingSet, beginExampleIndex, endExampleIndex, attribute);
     }
 
 
