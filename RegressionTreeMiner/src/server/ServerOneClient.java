@@ -60,15 +60,7 @@ public class ServerOneClient extends Thread {
             Data trainingSet = null;
             while(true) {
                 try {
-                    /**
-                     * 0: Acquisition
-                     * 1: Learn
-                     * 2: Load
-                     * 3: Prediction
-                     */
-
-                    // 0 -> 1 -> 3
-                    // 2 -> 3
+                    
                     Object obj = in.readObject();
     
                     if (obj == null || obj.equals("END") ) {
@@ -158,10 +150,12 @@ public class ServerOneClient extends Thread {
         }
     }
 
-    /**
-     * Cattura in una stringa l'output prodotto da {@code tree.printRules()},
-     * reindirizzando temporaneamente {@code System.out}. Consente di inviare
-     * le regole al client senza modificare la classe RegressionTree.
+   /**
+     * Cattura in una stringa l'output prodotto da {@code tree.printRules()}
+     * reindirizzando temporaneamente {@code System.out}.
+     *
+     * @param tree albero di cui catturare le regole di decisione
+     * @return rappresentazione testuale delle regole dell'albero
      */
     private String rulesToString(RegressionTree tree) {
         java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
