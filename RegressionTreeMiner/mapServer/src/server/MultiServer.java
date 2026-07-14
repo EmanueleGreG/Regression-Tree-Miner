@@ -21,7 +21,7 @@ public class MultiServer {
      * @param port porta su cui il server dovrà mettersi in ascolto per accettare 
      * le connessioni dei client 
      */
-    public MultiServer(int port) {
+    private MultiServer(int port) {
         this.PORT = port;
     }
 

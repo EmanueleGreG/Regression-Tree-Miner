@@ -33,7 +33,7 @@ public class ServerOneClient extends Thread {
      * @param s socket relativo al client da servire
      * @throws IOException se si verifica un errore nell'apertura degli stream
      */
-    public ServerOneClient(Socket s) throws IOException {
+    protected ServerOneClient(Socket s) throws IOException {
         socket = s;
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
