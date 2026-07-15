@@ -21,7 +21,7 @@ import server.UnknownValueException;
  * training set e per la stampa dell'albero appreso e delle regole di
  * decisione associate.
  */
-public class RegressionTree implements Serializable {
+public final class RegressionTree implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
@@ -172,7 +172,7 @@ public class RegressionTree implements Serializable {
 	 * incluse le intestazioni di apertura e chiusura della sezione
 	 * {@code TREE}.
 	 */
-	public void printTree() {
+	protected void printTree() {
 		System.out.println("********* TREE **********\n");
 		System.out.println(toString());
 		System.out.println("*************************\n");
@@ -229,7 +229,7 @@ public class RegressionTree implements Serializable {
 	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
 	 *                split antecedenti
 	 */
-	public void printRules(String current) {
+	protected void printRules(String current) {
 		if (root instanceof LeafNode) {
 			System.out.println(current
 					+ " ==> Class="

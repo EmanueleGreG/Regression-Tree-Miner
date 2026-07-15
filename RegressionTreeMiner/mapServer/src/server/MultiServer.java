@@ -9,13 +9,19 @@ import java.net.Socket;
  * e, ad ogni connessione accettata, delega la gestione del singolo client a
  * un nuovo thread {@link ServerOneClient}.
  */
-
-public class MultiServer {
+public final class MultiServer {
 
     /** Porta su cui il server resta in ascolto. */
-    private int PORT = 8080;
+    private final int PORT;
 
-    public MultiServer(int port) {
+    /**
+     * Costruisce un nuovo {@code MultiServer} che resterà in ascolto sulla porta
+     * specificata
+     * 
+     * @param port porta su cui il server dovrà mettersi in ascolto per accettare 
+     * le connessioni dei client 
+     */
+    private MultiServer(int port) {
         this.PORT = port;
     }
 
@@ -25,18 +31,16 @@ public class MultiServer {
      * {@link ServerOneClient} che ne gestisce il dialogo su un thread dedicato.
      */
     private void run() {
-        try {
-            ServerSocket serverSocket = new ServerSocket(PORT);
+        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
             System.out.println("Server avviato sulla porta: " + PORT);
 
             while (true) {
                 Socket client = serverSocket.accept();
                 System.out.println("Client connesso: " + client.getInetAddress());
-                ServerOneClient serverOneClient = new ServerOneClient(client);
+                new ServerOneClient(client);
 
             }
 
-            // serverSocket.close();
         } catch (IOException e) {
             System.err.println("Error: " + e);
 

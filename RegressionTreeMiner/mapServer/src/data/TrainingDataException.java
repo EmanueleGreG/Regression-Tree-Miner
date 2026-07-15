@@ -8,7 +8,7 @@ package data;
  * numerica. Viene sollevata dal costruttore della classe {@link Data} e
  * gestita dal codice chiamante (ad esempio la classe {@code MainTest}).
  */
-public class TrainingDataException extends Exception {
+public final class TrainingDataException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
@@ -18,7 +18,7 @@ public class TrainingDataException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    public TrainingDataException(String message) {
+    protected TrainingDataException(String message) {
         super(message);
     }
 
@@ -28,7 +28,7 @@ public class TrainingDataException extends Exception {
      *
      * @param cause eccezione originaria che ha provocato questa eccezione
      */
-    public TrainingDataException(Throwable cause) {
+    protected TrainingDataException(Throwable cause) {
         super(cause);
     }
 }

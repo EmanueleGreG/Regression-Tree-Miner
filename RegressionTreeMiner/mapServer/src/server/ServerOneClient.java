@@ -4,10 +4,8 @@ import data.*;
 import tree.RegressionTree;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
-import java.io.OutputStreamWriter;
 import java.net.Socket;
 
 /**
@@ -17,7 +15,7 @@ import java.net.Socket;
  * {@link Data} e {@link RegressionTree}: acquisizione del training set,
  * apprendimento, caricamento da archivio e predizione interattiva.
  */
-public class ServerOneClient extends Thread {
+public final class ServerOneClient extends Thread {
 
     /** Socket associato al client servito da questo thread. */
     private Socket socket;
@@ -35,7 +33,7 @@ public class ServerOneClient extends Thread {
      * @param s socket relativo al client da servire
      * @throws IOException se si verifica un errore nell'apertura degli stream
      */
-    public ServerOneClient(Socket s) throws IOException {
+    protected ServerOneClient(Socket s) throws IOException {
         socket = s;
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
@@ -58,14 +56,15 @@ public class ServerOneClient extends Thread {
             String tableName = "";
             RegressionTree tree = null;
             Data trainingSet = null;
+
             while (true) {
                 try {
-
                     Object obj = in.readObject();
 
                     if (obj == null || obj.equals("END")) {
                         break;
                     }
+
                     System.out.println("RECEIVED: " + obj);
 
                     if (obj.equals(0)) {
@@ -76,9 +75,9 @@ public class ServerOneClient extends Thread {
                         try {
                             trainingSet = new Data(tableName);
                         } catch (TrainingDataException e) {
-                            System.out.println(e.toString());
+                            System.err.println(e.toString());
                             out.writeObject(e.getMessage());
-                            System.out.println("ANSWERING (error): " + e.getMessage());
+                            System.err.println("ANSWERING (error): " + e.getMessage());
                             continue;
                         }
 
@@ -93,8 +92,10 @@ public class ServerOneClient extends Thread {
 
                         try {
                             tree.salva(tableName + ".dmp");
+
                         } catch (IOException e) {
                             System.out.println(e.toString());
+
                         }
 
                         out.writeObject("OK");
@@ -104,14 +105,14 @@ public class ServerOneClient extends Thread {
 
                     } else if (obj.equals(2)) {
                         // Starting loading phase
-
                         tableName = (String) in.readObject();
 
                         try {
                             tree = RegressionTree.carica(tableName + ".dmp");
+
                         } catch (IOException | ClassNotFoundException e) {
                             System.err.println(e);
-                            // return;
+                            
                         }
 
                         out.writeObject("OK");
@@ -126,14 +127,17 @@ public class ServerOneClient extends Thread {
                             out.writeObject("OK");
                             out.writeObject(predictClass);
                             System.out.println("ANSWERING: OK -> " + predictClass);
+
                         } catch (UnknownValueException e) {
                             out.writeObject(e.getMessage());
-                            System.out.println("ANSWERING (error): " + e.getMessage());
+                            System.err.println("ANSWERING (error): " + e.getMessage());
+
                         }
                     }
 
                 } catch (ClassNotFoundException e) {
                     System.out.println("Error: " + e);
+
                 }
             }
 
@@ -141,11 +145,14 @@ public class ServerOneClient extends Thread {
 
         } catch (IOException e) {
             System.err.println("IO Exception" + e);
+
         } finally {
             try {
                 socket.close();
+
             } catch (IOException e) {
                 System.err.println("Socket not closed" + e);
+
             }
         }
     }
@@ -161,11 +168,15 @@ public class ServerOneClient extends Thread {
         java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
         java.io.PrintStream oldOut = System.out;
         System.setOut(new java.io.PrintStream(baos));
+
         try {
             tree.printRules();
+
         } finally {
             System.setOut(oldOut);
+
         }
+        
         return baos.toString();
     }
 }

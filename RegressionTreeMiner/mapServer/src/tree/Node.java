@@ -80,7 +80,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code idNode}
      */
-    public int getIdNode() {
+    protected int getIdNode() {
         return idNode;
     }
 
@@ -90,7 +90,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code beginExampleIndex}
      */
-    public int getBeginExampleIndex() {
+    protected int getBeginExampleIndex() {
         return beginExampleIndex;
     }
 
@@ -100,7 +100,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code endExampleIndex}
      */
-    public int getEndExampleIndex() {
+    protected int getEndExampleIndex() {
         return endExampleIndex;
     }
 
@@ -110,7 +110,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code variance}
      */
-    public double getVariance() {
+    protected double getVariance() {
         return variance;
     }
 
@@ -122,7 +122,7 @@ public abstract class Node implements Serializable {
      *
      * @return numero di nodi figli del nodo corrente
      */
-    public abstract int getNumberOfChildren();
+    protected abstract int getNumberOfChildren();
 
     /**
      * Concatena in un oggetto {@code String} i valori di

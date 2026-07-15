@@ -14,7 +14,7 @@ import data.Data;
  * e da esso si formano due rami, corrispondenti alle condizioni
  * {@code <=} e {@code >} rispetto al valore di split selezionato.
  */
-public class ContinuousNode extends SplitNode {
+public final class ContinuousNode extends SplitNode {
 
 	private static final long serialVersionUID = 1L;
 
@@ -52,6 +52,7 @@ public class ContinuousNode extends SplitNode {
 
 		for (int i = beginExampleIndex + 1; i <= endExampleIndex; i++) {
 			Double value = (Double) trainingSet.getExplanatoryValue(i, attribute.getIndex());
+			
 			if (value.doubleValue() != currentSplitValue.doubleValue()) {
 				// System.out.print(currentSplitValue +" var ");
 				double localVariance = new LeafNode(trainingSet, beginExampleIndex, i - 1).getVariance();
@@ -65,14 +66,16 @@ public class ContinuousNode extends SplitNode {
 					bestMapSplit.add(new SplitInfo(currentSplitValue, beginExampleIndex, i - 1, 0, "<="));
 					bestMapSplit.add(new SplitInfo(currentSplitValue, i, endExampleIndex, 1, ">"));
 					bestInfoVariance = candidateSplitVariance;
-				} else {
 
+				} else {
 					if (candidateSplitVariance < bestInfoVariance) {
 						bestInfoVariance = candidateSplitVariance;
 						bestMapSplit.set(0, new SplitInfo(currentSplitValue, beginExampleIndex, i - 1, 0, "<="));
 						bestMapSplit.set(1, new SplitInfo(currentSplitValue, i, endExampleIndex, 1, ">"));
+
 					}
 				}
+
 				currentSplitValue = value;
 			}
 		}
@@ -83,6 +86,7 @@ public class ContinuousNode extends SplitNode {
 
 		if ((mapSplit.get(1).getBeginindex() == mapSplit.get(1).getEndIndex())) {
 			mapSplit.remove(1);
+
 		}
 
 	}

@@ -26,14 +26,13 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      * tabella.
      */
     private List<Object> example = new ArrayList<Object>();
-
     /**
      * Aggiunge un valore in coda alla transazione, ovvero come valore del
      * campo successivo rispetto a quelli già presenti.
      *
      * @param o valore del campo da aggiungere alla transazione
      */
-    public void add(Object o) {
+    protected void add(Object o) {
         example.add(o);
     }
 
@@ -59,12 +58,16 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      * @return 0 se le transazioni sono uguali, un valore negativo o positivo
      *         a seconda dell'esito del confronto sul primo campo differente
      */
+    @SuppressWarnings("unchecked")
     public int compareTo(Example ex) {
+        if (this.example.size() != ex.example.size()) {
+            throw new IllegalArgumentException("Le transazioni hanno un numero di campi diverso: " + this.example.size() + "vs" + ex.example.size());
+        }
 
         int i = 0;
         for (Object o : ex.example) {
             if (!o.equals(this.example.get(i)))
-                return ((Comparable) o).compareTo(example.get(i));
+                return ((Comparable<Object>) o).compareTo(example.get(i));
             i++;
         }
         return 0;

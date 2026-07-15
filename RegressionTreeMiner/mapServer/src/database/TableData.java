@@ -31,7 +31,7 @@ public class TableData {
      * evitando gli errori a tempo di esecuzione che deriverebbero dall'uso
      * di una semplice stringa.
      */
-    public enum QUERY_TYPE {
+    protected enum QUERY_TYPE {
         MIN, MAX
     }
 

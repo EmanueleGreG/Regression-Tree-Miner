@@ -9,7 +9,7 @@ import data.*;
  * quanti sono i valori distinti che l'attributo assume nel sotto-insieme
  * di training coperto dal nodo.
  */
-public class DiscreteNode extends SplitNode {
+public final class DiscreteNode extends SplitNode {
 
     private static final long serialVersionUID = 1L;
 
@@ -22,7 +22,7 @@ public class DiscreteNode extends SplitNode {
      * @param endExampleIndex   indice finale del sotto-insieme di training
      * @param attribute         attributo discreto sul quale si definisce lo split
      */
-    public DiscreteNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, DiscreteAttribute attribute) {
+    protected DiscreteNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, DiscreteAttribute attribute) {
         super(trainingSet, beginExampleIndex, endExampleIndex, attribute);
     }
 
@@ -40,7 +40,7 @@ public class DiscreteNode extends SplitNode {
      * @param endExampleIndex   indice finale del sotto-insieme di training
      * @param attribute         attributo discreto sul quale si definisce lo split
      */
-    public void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
+    protected void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
 
         int j = 0;
         for (int i = beginExampleIndex; i <= endExampleIndex; i++) {
@@ -71,7 +71,7 @@ public class DiscreteNode extends SplitNode {
      * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo
      *         soddisfa il test
      */
-    public int testCondition(Object value) {
+    protected int testCondition(Object value) {
         int id = -1;
         for (int i = 0; i < mapSplit.size(); i++) {
             if (value.equals(mapSplit.get(i).getSplitValue())) {

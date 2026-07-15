@@ -11,7 +11,7 @@ import java.util.TreeSet;
  * finito di valori che può assumere, memorizzati in un array di stringhe.
  */
 
-public class DiscreteAttribute extends Attribute implements Iterable<String> {
+public final class DiscreteAttribute extends Attribute implements Iterable<String> {
 
     private static final long serialVersionUID = 1L;
 	/**
@@ -29,7 +29,7 @@ public class DiscreteAttribute extends Attribute implements Iterable<String> {
      * @param index  identificativo numerico dell'attributo
      * @param values array contenente i valori discreti ammissibili
      */
-    public DiscreteAttribute(String name, int index, Set<String> values) {
+    protected DiscreteAttribute(String name, int index, Set<String> values) {
         super(name, index);
         this.values = values;
     }
@@ -39,7 +39,7 @@ public class DiscreteAttribute extends Attribute implements Iterable<String> {
      *
      * @return cardinalità del Set {@code values}
      */
-    public int getNumberOfDistinctValues() {
+    protected int getNumberOfDistinctValues() {
         return values.size();
     }
 
