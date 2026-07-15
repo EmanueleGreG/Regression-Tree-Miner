@@ -9,7 +9,7 @@ import data.*;
  * predizione, calcolato come media dei valori dell'attributo di classe
  * degli esempi del sotto-insieme di training coperto dal nodo.
  */
-public class LeafNode extends Node {
+public final class LeafNode extends Node {
 
     private static final long serialVersionUID = 1L;
 	/** Valore dell'attributo di classe espresso nella foglia corrente. */

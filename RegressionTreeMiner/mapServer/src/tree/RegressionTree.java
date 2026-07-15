@@ -21,7 +21,7 @@ import server.UnknownValueException;
  * training set e per la stampa dell'albero appreso e delle regole di
  * decisione associate.
  */
-public class RegressionTree implements Serializable {
+public final class RegressionTree implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 

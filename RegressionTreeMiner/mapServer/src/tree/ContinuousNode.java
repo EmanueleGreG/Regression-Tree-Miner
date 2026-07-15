@@ -14,7 +14,7 @@ import data.Data;
  * e da esso si formano due rami, corrispondenti alle condizioni
  * {@code <=} e {@code >} rispetto al valore di split selezionato.
  */
-public class ContinuousNode extends SplitNode {
+public final class ContinuousNode extends SplitNode {
 
 	private static final long serialVersionUID = 1L;
 

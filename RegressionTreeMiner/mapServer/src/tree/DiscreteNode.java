@@ -9,7 +9,7 @@ import data.*;
  * quanti sono i valori distinti che l'attributo assume nel sotto-insieme
  * di training coperto dal nodo.
  */
-public class DiscreteNode extends SplitNode {
+public final class DiscreteNode extends SplitNode {
 
     private static final long serialVersionUID = 1L;
 
