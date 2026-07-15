@@ -25,10 +25,10 @@ public class DbAccess {
     private final String PORT = "3306";
 
     /** Nome utente per l'accesso alla base di dati. */
-    private String USER = "MapUser";
+    private final String USER = "MapUser";
 
     /** Password per l'accesso alla base di dati. */
-    private String PASSWORD = "map";
+    private final String PASSWORD = "map";
 
     /** Connessione attiva verso la base di dati. */
     private Connection conn;
