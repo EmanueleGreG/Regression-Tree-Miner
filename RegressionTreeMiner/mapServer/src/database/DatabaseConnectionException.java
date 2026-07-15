@@ -6,14 +6,14 @@ package database;
  * mancante o connessione al DBMS fallita. Viene sollevata dalla classe
  * {@link DbAccess} e gestita dal codice chiamante.
  */
-public class DatabaseConnectionException extends Exception {
+public final class DatabaseConnectionException extends Exception {
     private static final long serialVersionUID = 1L;
 
 	/**
      * Costruttore di default. Invoca il costruttore della superclasse
      * {@link Exception} senza messaggio.
      */
-    public DatabaseConnectionException() {
+    protected DatabaseConnectionException() {
         super();
     }
 
@@ -23,7 +23,7 @@ public class DatabaseConnectionException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    public DatabaseConnectionException(String message) {
+    protected DatabaseConnectionException(String message) {
         super(message);
     }
 
@@ -34,7 +34,7 @@ public class DatabaseConnectionException extends Exception {
      * @param message messaggio che descrive la causa dell'eccezione
      * @param cause   eccezione originaria che ha provocato questa eccezione
      */
-    public DatabaseConnectionException(String message, Throwable cause) {
+    protected DatabaseConnectionException(String message, Throwable cause) {
         super(message, cause);
     }
 
@@ -44,7 +44,7 @@ public class DatabaseConnectionException extends Exception {
      *
      * @param cause eccezione originaria che ha provocato questa eccezione
      */
-    public DatabaseConnectionException(Throwable cause) {
+    protected DatabaseConnectionException(Throwable cause) {
         super(cause);
     }
 }

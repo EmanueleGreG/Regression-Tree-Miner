@@ -6,7 +6,7 @@ package database;
  * interrogata non contiene alcuna tupla. Viene sollevata dalla classe
  * {@link TableData} e gestita dal codice chiamante.
  */
-public class EmptySetException extends Exception {
+public final class EmptySetException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
@@ -14,7 +14,7 @@ public class EmptySetException extends Exception {
      * Costruttore di default. Invoca il costruttore della superclasse
      * {@link Exception} senza messaggio.
      */
-    public EmptySetException() {
+    protected EmptySetException() {
         super();
     }
 
@@ -24,7 +24,7 @@ public class EmptySetException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    public EmptySetException(String message) {
+    protected EmptySetException(String message) {
         super(message);
     }
 }

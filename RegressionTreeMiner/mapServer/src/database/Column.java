@@ -32,7 +32,7 @@ public class Column {
      * @param type tipo logico normalizzato della colonna ({@code "string"} o
      *             {@code "number"})
      */
-    Column(String name, String type) {
+    protected Column(String name, String type) {
         this.name = name;
         this.type = type;
     }

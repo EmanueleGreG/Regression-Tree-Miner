@@ -32,7 +32,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      *
      * @param o valore del campo da aggiungere alla transazione
      */
-    public void add(Object o) {
+    protected void add(Object o) {
         example.add(o);
     }
 
