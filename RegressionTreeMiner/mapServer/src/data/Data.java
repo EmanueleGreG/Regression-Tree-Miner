@@ -17,7 +17,7 @@ import java.util.LinkedList;
  * memorizzarli in una lista di oggetti {@link database.Example} e di fornire
  * i metodi di accesso e ordinamento richiesti dalle altre classi del progetto.
  */
-public class Data {
+public final class Data {
 
 	/**
 	 * Lista degli esempi (transazioni) che compongono il training set. Ogni
