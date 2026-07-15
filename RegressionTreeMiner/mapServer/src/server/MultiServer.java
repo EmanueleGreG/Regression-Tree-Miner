@@ -9,7 +9,7 @@ import java.net.Socket;
  * e, ad ogni connessione accettata, delega la gestione del singolo client a
  * un nuovo thread {@link ServerOneClient}.
  */
-public class MultiServer {
+public final class MultiServer {
 
     /** Porta su cui il server resta in ascolto. */
     private final int PORT;

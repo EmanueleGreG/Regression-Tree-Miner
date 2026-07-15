@@ -15,7 +15,7 @@ import java.net.Socket;
  * {@link Data} e {@link RegressionTree}: acquisizione del training set,
  * apprendimento, caricamento da archivio e predizione interattiva.
  */
-public class ServerOneClient extends Thread {
+public final class ServerOneClient extends Thread {
 
     /** Socket associato al client servito da questo thread. */
     private Socket socket;
