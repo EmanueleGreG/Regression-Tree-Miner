@@ -29,7 +29,7 @@ public class LeafNode extends Node {
      * @param endExampleIndex   indice finale del sotto-insieme di training coperto
      *                          dalla foglia
      */
-    public LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
+    protected LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
         super(trainingSet, beginExampleIndex, endExampleIndex);
 
         double sum = 0;
@@ -44,7 +44,7 @@ public class LeafNode extends Node {
      *
      * @return valore del membro {@code predictedClassValue}
      */
-    public Double getPredictedClassValue() {
+    protected Double getPredictedClassValue() {
         return predictedClassValue;
     }
 
