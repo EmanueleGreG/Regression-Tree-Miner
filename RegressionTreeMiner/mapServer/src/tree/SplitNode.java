@@ -58,7 +58,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 * @param endIndex    indice finale del sotto-intervallo
 		 * @param numberChild numero progressivo del figlio
 		 */
-		public SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild) {
+		protected SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild) {
 			this.splitValue = splitValue;
 			this.beginIndex = beginIndex;
 			this.endIndex = endIndex;
@@ -76,7 +76,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 * @param numberChild numero progressivo del figlio
 		 * @param comparator  operatore matematico che definisce il test
 		 */
-		public SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
+		protected SplitInfo(Object splitValue, int beginIndex, int endIndex, int numberChild, String comparator) {
 			this.splitValue = splitValue;
 			this.beginIndex = beginIndex;
 			this.endIndex = endIndex;
@@ -90,7 +90,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 *
 		 * @return valore del membro {@code beginIndex}
 		 */
-		public int getBeginindex() {
+		protected int getBeginindex() {
 			return beginIndex;
 		}
 
@@ -100,7 +100,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 *
 		 * @return valore del membro {@code endIndex}
 		 */
-		public int getEndIndex() {
+		protected int getEndIndex() {
 			return endIndex;
 		}
 
@@ -109,7 +109,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 *
 		 * @return valore del membro {@code splitValue}
 		 */
-		public Object getSplitValue() {
+		protected Object getSplitValue() {
 			return splitValue;
 		}
 
@@ -131,7 +131,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		 *
 		 * @return valore del membro {@code comparator}
 		 */
-		public String getComparator() {
+		protected String getComparator() {
 			return comparator;
 		}
 
@@ -141,7 +141,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * Oggetto {@link Attribute} che modella l'attributo indipendente sul
 	 * quale lo split è generato.
 	 */
-	protected Attribute attribute;
+	private Attribute attribute;
 
 	/**
 	 * ArrayList di dimensione pari al numero dei possibili valori di test,
@@ -195,7 +195,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
 	 */
-	public SplitNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
+	protected SplitNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
 		super(trainingSet, beginExampleIndex, endExampleIndex);
 		this.attribute = attribute;
 		trainingSet.sort(attribute, beginExampleIndex, endExampleIndex); // order by attribute
@@ -216,7 +216,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 *
 	 * @return riferimento al membro {@code attribute}
 	 */
-	public Attribute getAttribute() {
+	protected Attribute getAttribute() {
 		return attribute;
 	}
 
@@ -226,7 +226,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 *
 	 * @return valore del membro {@code splitVariance}
 	 */
-	public double getVariance() {
+	protected double getVariance() {
 		return splitVariance;
 	}
 
@@ -235,7 +235,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 *
 	 * @return cardinalità del Set {@code mapSplit.size()}
 	 */
-	public int getNumberOfChildren() {
+	protected int getNumberOfChildren() {
 		return mapSplit.size();
 	}
 
@@ -246,7 +246,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * @param child indice del ramo nel Set {@code mapSplit}
 	 * @return oggetto {@link SplitInfo} corrispondente al ramo richiesto
 	 */
-	public SplitInfo getSplitInfo(int child) {
+	protected SplitInfo getSplitInfo(int child) {
 		return mapSplit.get(child);
 	}
 
@@ -257,7 +257,7 @@ public abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 *
 	 * @return stringa contenente la formulazione completa dei test
 	 */
-	public String formulateQuery() {
+	protected String formulateQuery() {
 		String query = "";
 		for (int i = 0; i < mapSplit.size(); i++)
 			query += (i + ":" + attribute.getName() + mapSplit.get(i).getComparator() + mapSplit.get(i).getSplitValue())
