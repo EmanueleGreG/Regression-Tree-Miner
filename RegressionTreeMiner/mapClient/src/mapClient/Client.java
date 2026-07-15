@@ -16,7 +16,7 @@ import utility.Keyboard;
  * regressione e per interrogarlo in fase di predizione.
  */
 
-public class Client {
+public final class Client {
 
 	/**
 	 * Metodo {@code main} del client. Ricava da {@code args} indirizzo e porta
@@ -65,6 +65,9 @@ public class Client {
 			System.out.println("Load Regression Tree from archive [2]");
 			decision = Keyboard.readInt();
 
+			if (decision != 1 && decision != 2) {
+				System.out.println("[!] Unknown command. Try again");
+			}
 		} while (!(decision == 1) && !(decision == 2));
 
 		String tableName = "";
@@ -128,8 +131,16 @@ public class Client {
 					System.out.println(answer);
 				}
 
-				System.out.println("Would you repeat ? (y/n)");
-				risp = Keyboard.readChar();
+				do {
+					System.out.println("Would you repeat ? (y/n)");
+					risp = Keyboard.readChar();
+
+					if (Character.toUpperCase(risp) != 'Y' && Character.toUpperCase(risp) != 'N') {
+						System.out.println("[!] Unknown command. Try again");
+
+					}
+
+				} while (Character.toUpperCase(risp) != 'Y' && Character.toUpperCase(risp) != 'N');
 
 			} while (Character.toUpperCase(risp) == 'Y');
 
