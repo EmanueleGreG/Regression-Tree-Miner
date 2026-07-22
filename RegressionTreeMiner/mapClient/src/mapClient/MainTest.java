@@ -16,7 +16,7 @@ import utility.Keyboard;
  * regressione e per interrogarlo in fase di predizione.
  */
 
-public final class Client {
+public final class MainTest {
 
 	/**
 	 * Metodo {@code main} del client. Ricava da {@code args} indirizzo e porta
