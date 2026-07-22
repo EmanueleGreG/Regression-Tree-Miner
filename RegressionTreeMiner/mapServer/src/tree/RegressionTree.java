@@ -11,6 +11,7 @@ import java.util.TreeSet;
 
 import data.*;
 import server.UnknownValueException;
+import utility.Keyboard;
 
 /**
  * Classe che modella l'intero albero di decisione come insieme di
@@ -244,6 +245,40 @@ public final class RegressionTree implements Serializable {
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
 				childTree[i].printRules(newCurrent);
 			}
+		}
+	}
+
+	/**
+	 * Acquisisce da tastiera un nuovo esempio e ne predice il valore di
+	 * classe attraversando ricorsivamente l'albero. Se il nodo {@code root}
+	 * corrente è una foglia, l'attraversamento termina e viene restituito
+	 * il valore di classe predetto. Altrimenti vengono visualizzate le
+	 * informazioni di ciascun ramo dello split corrente
+	 * ({@link SplitNode#formulateQuery()}), si acquisisce da tastiera
+	 * l'indice del ramo desiderato e si prosegue ricorsivamente sul figlio
+	 * di {@code root} in {@code childTree[]} individuato dal valore letto.
+	 *
+	 * @return valore di classe predetto per l'esempio acquisito
+	 * @throws UnknownValueException se il valore acquisito da tastiera non
+	 *                               consente di selezionare un ramo valido del nodo
+	 *                               di split
+	 *                               (valore mancante o fuori range)
+	 */
+
+	public Double predictClass() throws UnknownValueException {
+		if (root instanceof LeafNode) {
+			return ((LeafNode) root).getPredictedClassValue();
+		} else {
+			int risp;
+			System.out.println(((SplitNode) root).formulateQuery());
+			risp = Keyboard.readInt();
+			if (risp == -1 || risp >= root.getNumberOfChildren()) {
+				throw new UnknownValueException(
+						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
+			} else {
+				return childTree[risp].predictClass();
+			}
+
 		}
 	}
 
