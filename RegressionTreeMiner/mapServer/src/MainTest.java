@@ -1,3 +1,4 @@
+import java.io.FileNotFoundException;
 import java.io.IOException;
 
 import data.Data;
@@ -84,6 +85,7 @@ public class MainTest {
 
 			// Stampa delle regole
 			tree.printRules();
+			tree.printTree();
 
 			char answer = 'y';
 			do {

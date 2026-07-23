@@ -173,7 +173,7 @@ public final class RegressionTree implements Serializable {
 	 * incluse le intestazioni di apertura e chiusura della sezione
 	 * {@code TREE}.
 	 */
-	protected void printTree() {
+	public void printTree() {
 		System.out.println("********* TREE **********\n");
 		System.out.println(toString());
 		System.out.println("*************************\n");
