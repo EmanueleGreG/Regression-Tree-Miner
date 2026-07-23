@@ -68,7 +68,7 @@ public class MainTest {
 			try {
 				tree.salva(trainingTableName + ".dmp");
 			} catch (IOException e) {
-				System.out.println(e.toString());
+				System.out.println(e);
 			}
 
 		} else if (decision == 2) {
@@ -78,12 +78,14 @@ public class MainTest {
 			// Carica i dati salvati precedentemente
 			try {
 				tree = RegressionTree.carica(trainingTableName + ".dmp");
-			} catch (IOException | ClassNotFoundException e) {
+			} catch (ClassNotFoundException | IOException e) {
 				System.out.println(e);
 				return;
 			}
 
+			// Stampa delle regole
 			tree.printRules();
+
 			char answer = 'y';
 			do {
 				System.out.println();
