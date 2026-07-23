@@ -174,9 +174,16 @@ public final class RegressionTree implements Serializable {
 	 * {@code TREE}.
 	 */
 	public void printTree() {
-		System.out.println("********* TREE **********\n");
-		System.out.println(toString());
-		System.out.println("*************************\n");
+		System.out.println(treeToString());
+	}
+
+	public String treeToString () {
+		StringBuilder sb = new StringBuilder();
+		sb.append("********* TREE **********\n\n");
+		sb.append(toString());
+		sb.append("*************************\n");
+
+		return sb.toString();
 	}
 
 	/**

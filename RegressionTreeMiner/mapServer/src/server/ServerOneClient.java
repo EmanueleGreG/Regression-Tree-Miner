@@ -103,6 +103,11 @@ public final class ServerOneClient extends Thread {
                         out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
 
+                        out.writeObject("OK");
+                        System.out.println("ANSWERING: OK");
+                        out.writeObject(tree.treeToString());
+                        System.out.println("ANSWERING: tree sent");
+
                     } else if (obj.equals(2)) {
                         // Starting loading phase
                         tableName = (String) in.readObject();
@@ -119,6 +124,11 @@ public final class ServerOneClient extends Thread {
                         System.out.println("ANSWERING: OK");
                         out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
+
+                        out.writeObject("OK");
+                        System.out.println("ANSWERING: OK");
+                        out.writeObject(tree.treeToString());
+                        System.out.println("ANSWERING: tree sent");
 
                     } else if (obj.equals(3)) {
                         // Starting prediction phase!
