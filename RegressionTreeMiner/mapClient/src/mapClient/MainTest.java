@@ -71,7 +71,7 @@ public final class MainTest {
 		} while (!(decision == 1) && !(decision == 2));
 
 		String tableName = "";
-		System.out.println("File name:");
+		System.out.println("Table name:");
 		tableName = Keyboard.readString();
 		try {
 
