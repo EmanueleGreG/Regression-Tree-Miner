@@ -100,11 +100,10 @@ public final class ServerOneClient extends Thread {
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
+
                         out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
 
-                        out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
                         out.writeObject(tree.treeToString());
                         System.out.println("ANSWERING: tree sent");
 
@@ -117,16 +116,15 @@ public final class ServerOneClient extends Thread {
 
                         } catch (IOException | ClassNotFoundException e) {
                             System.err.println(e);
-                            
+
                         }
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
+
                         out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
 
-                        out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
                         out.writeObject(tree.treeToString());
                         System.out.println("ANSWERING: tree sent");
 
