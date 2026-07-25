@@ -173,10 +173,17 @@ public final class RegressionTree implements Serializable {
 	 * incluse le intestazioni di apertura e chiusura della sezione
 	 * {@code TREE}.
 	 */
-	protected void printTree() {
-		System.out.println("********* TREE **********\n");
-		System.out.println(toString());
-		System.out.println("*************************\n");
+	public void printTree() {
+		System.out.println(treeToString());
+	}
+
+	public String treeToString () {
+		StringBuilder sb = new StringBuilder();
+		sb.append("********* TREE **********\n\n");
+		sb.append(toString());
+		sb.append("*************************\n");
+
+		return sb.toString();
 	}
 
 	/**
@@ -203,19 +210,13 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Scandisce ciascun ramo dell'albero completo dalla radice alla foglia
-	 * concatenando le informazioni dei nodi di split fino al nodo foglia.
-	 * In particolare, per ogni sotto-albero (oggetto {@code RegressionTree})
-	 * in {@code childTree[]} concatena le informazioni del nodo {@code root}:
-	 * se è di split discende ricorsivamente l'albero per ottenere le
-	 * informazioni del nodo sottostante (necessario per ricostruire le
-	 * condizioni in AND di ogni ramo-regola), se è di foglia termina
-	 * l'attraversamento visualizzando la regola.
+	 * Stampa su standard output le regole di decisione dell'albero,
+	 * racchiuse tra le intestazioni di apertura e chiusura della sezione
+	 * {@code RULES}. La costruzione della stringa è delegata a
+	 * {@link #rulesToString()}.
 	 */
 	public void printRules() {
-		System.out.println("********* RULES **********\n");
-		printRules("");
-		System.out.println("*************************\n");
+		System.out.println(rulesToString());
 	}
 
 	/**
@@ -244,6 +245,47 @@ public final class RegressionTree implements Serializable {
 						+ info.getSplitValue();
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
 				childTree[i].printRules(newCurrent);
+			}
+		}
+	}
+
+	/**
+	 * Restituisce le regole di decisione dell'albero come stringa, senza
+	 * stamparle su standard output.
+	 *
+	 * @return rappresentazione testuale delle regole dell'albero
+	 */
+	public String rulesToString() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("********* RULES **********\n\n");
+		buildRules("", sb);
+		sb.append("*************************\n");
+		return sb.toString();
+	}
+
+	/**
+	 * Metodo di supporto a {@link #rulesToString()}. Accumula in
+	 * {@code sb} le condizioni dei nodi di split incontrati lungo il
+	 * cammino, fino alle foglie.
+	 *
+	 * @param current condizioni in AND accumulate dai nodi antecedenti
+	 * @param sb      buffer su cui accumulare le regole
+	 */
+	private void buildRules(String current, StringBuilder sb) {
+		if (root instanceof LeafNode) {
+			sb.append(current)
+					.append(" ==> Class=")
+					.append(((LeafNode) root).getPredictedClassValue())
+					.append("\n");
+		} else {
+			SplitNode splitRoot = (SplitNode) root;
+			for (int i = 0; i < childTree.length; i++) {
+				SplitNode.SplitInfo info = splitRoot.getSplitInfo(i);
+				String condition = splitRoot.getAttribute().getName()
+						+ info.getComparator()
+						+ info.getSplitValue();
+				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
+				childTree[i].buildRules(newCurrent, sb);
 			}
 		}
 	}
@@ -281,7 +323,6 @@ public final class RegressionTree implements Serializable {
 
 		}
 	}
-
 
 	/**
 	 * Variante della predizione per esecuzione client/server. Attraversa

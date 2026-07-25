@@ -1,4 +1,5 @@
 package mapClient;
+
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -71,7 +72,7 @@ public final class MainTest {
 		} while (!(decision == 1) && !(decision == 2));
 
 		String tableName = "";
-		System.out.println("File name:");
+		System.out.println("Table name:");
 		tableName = Keyboard.readString();
 		try {
 
@@ -102,9 +103,13 @@ public final class MainTest {
 				return;
 			}
 
-			// Ricezione e stampa delle regole dell'albero (come in map5)
+			// Ricezione e stampa delle regole dell'albero 
 			String rules = in.readObject().toString();
 			System.out.println(rules);
+
+			// Stampa dell'albero
+			String treeStr = in.readObject().toString(); 
+			System.out.println(treeStr);
 
 			char risp = 'y';
 

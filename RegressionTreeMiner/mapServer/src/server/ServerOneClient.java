@@ -100,8 +100,12 @@ public final class ServerOneClient extends Thread {
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
-                        out.writeObject(rulesToString(tree));
+
+                        out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
+
+                        out.writeObject(tree.treeToString());
+                        System.out.println("ANSWERING: tree sent");
 
                     } else if (obj.equals(2)) {
                         // Starting loading phase
@@ -112,13 +116,17 @@ public final class ServerOneClient extends Thread {
 
                         } catch (IOException | ClassNotFoundException e) {
                             System.err.println(e);
-                            
+
                         }
 
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
-                        out.writeObject(rulesToString(tree));
+
+                        out.writeObject(tree.rulesToString());
                         System.out.println("ANSWERING: rules sent");
+
+                        out.writeObject(tree.treeToString());
+                        System.out.println("ANSWERING: tree sent");
 
                     } else if (obj.equals(3)) {
                         // Starting prediction phase!
@@ -155,28 +163,5 @@ public final class ServerOneClient extends Thread {
 
             }
         }
-    }
-
-    /**
-     * Cattura in una stringa l'output prodotto da {@code tree.printRules()}
-     * reindirizzando temporaneamente {@code System.out}.
-     *
-     * @param tree albero di cui catturare le regole di decisione
-     * @return rappresentazione testuale delle regole dell'albero
-     */
-    private String rulesToString(RegressionTree tree) {
-        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
-        java.io.PrintStream oldOut = System.out;
-        System.setOut(new java.io.PrintStream(baos));
-
-        try {
-            tree.printRules();
-
-        } finally {
-            System.setOut(oldOut);
-
-        }
-        
-        return baos.toString();
     }
 }

@@ -1,9 +1,10 @@
-import tree.*;
-import utility.Keyboard;
 import java.io.IOException;
 
-import data.*;
+import data.Data;
+import data.TrainingDataException;
+import tree.RegressionTree;
 import server.UnknownValueException;
+import utility.Keyboard;
 
 /**
  * Classe di test del progetto. Acquisisce da tastiera il nome della tabella
@@ -43,20 +44,20 @@ public class MainTest {
 			decision = Keyboard.readInt();
 		} while (!(decision == 1) && !(decision == 2));
 
-		String tableName = "";
+		String trainingTableName = "";
 		System.out.print("Table name: ");
-		tableName = Keyboard.readString();
+		trainingTableName = Keyboard.readString();
 
 		RegressionTree tree = null;
 		if (decision == 1) {
 
 			// Fase di acquisizione dati
-			System.out.println("Training set:\n" + tableName + "\nStarting data acquisition phase!");
+			System.out.println("Starting data acquisition phase!");
 			Data trainingSet = null;
 			try {
-				trainingSet = new Data(tableName);
+				trainingSet = new Data(trainingTableName);
 			} catch (TrainingDataException e) {
-				System.out.println(e.toString());
+				System.out.println(e);
 				return;
 			}
 
@@ -64,9 +65,9 @@ public class MainTest {
 			System.out.println("Starting learning phase!");
 			tree = new RegressionTree(trainingSet);
 			try {
-				tree.salva(tableName + ".dmp");
+				tree.salva(trainingTableName + ".dmp");
 			} catch (IOException e) {
-				System.out.println(e.toString());
+				System.out.println(e);
 			}
 
 		} else if (decision == 2) {
@@ -75,13 +76,16 @@ public class MainTest {
 
 			// Carica i dati salvati precedentemente
 			try {
-				tree = RegressionTree.carica(tableName + ".dmp");
-			} catch (IOException | ClassNotFoundException e) {
+				tree = RegressionTree.carica(trainingTableName + ".dmp");
+			} catch (ClassNotFoundException | IOException e) {
 				System.out.println(e);
 				return;
 			}
 
+			// Stampa delle regole
 			tree.printRules();
+			tree.printTree();
+
 			char answer = 'y';
 			do {
 				System.out.println();
