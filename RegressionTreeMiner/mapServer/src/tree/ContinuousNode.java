@@ -93,24 +93,24 @@ public final class ContinuousNode extends SplitNode {
 
 	/**
 	 * Implementazione del metodo astratto che modella la condizione di test del
-	 * nodo di split.
-	 * Ad ogni valore di test corrisponde un ramo dello split.
+	 * nodo di split. Poiché un attributo continuo, il valore in input viene
+	 * confrontato rispetto alla soglia: se minore o uguale ad essa il test
+	 * seleziona il ramo {@code 0} (condizione {@code <=}), altrimenti il ramo
+	 * {@code 1} (condizione {@code >}).
 	 *
-	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli
-	 *              split
-	 * @return identificativo del ramo (indice in {@code mapSplit.get()})
-	 *         selezionato dal test
+	 * @param value valore continuo dell'attributo che si vuole testare rispetto
+	 *              alla soglia di split
+	 * @return identificativo del ramo (indice in {@code mapSplit}) selezionato
+	 *         dal test
 	 */
 	protected int testCondition(Object value) {
-		int id = -1;
-		for (int i = 0; i < mapSplit.size(); i++) {
-			if (value.equals(mapSplit.get(i).getSplitValue())) {
-				i = id;
-				break;
-			}
-
+		Double v = (Double) value;
+		Double threshold = (Double) mapSplit.get(0).getSplitValue();
+		if (v <= threshold) {
+			return 0;
+		} else {
+			return 1;
 		}
-		return id;
 	}
 
 	/**
