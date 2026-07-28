@@ -26,6 +26,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      * tabella.
      */
     private List<Object> example = new ArrayList<Object>();
+
     /**
      * Aggiunge un valore in coda alla transazione, ovvero come valore del
      * campo successivo rispetto a quelli già presenti.
@@ -61,7 +62,8 @@ public class Example implements Comparable<Example>, Iterable<Object> {
     @SuppressWarnings("unchecked")
     public int compareTo(Example ex) {
         if (this.example.size() != ex.example.size()) {
-            throw new IllegalArgumentException("Le transazioni hanno un numero di campi diverso: " + this.example.size() + "vs" + ex.example.size());
+            throw new IllegalArgumentException("Le transazioni hanno un numero di campi diverso: " + this.example.size()
+                    + "vs" + ex.example.size());
         }
 
         int i = 0;
@@ -87,16 +89,12 @@ public class Example implements Comparable<Example>, Iterable<Object> {
     }
 
     /**
-     * Restituisce un iteratore sui valori dei campi della transazione.
-     * <p>
-     * Nota: nella versione fornita dal docente questo metodo non è
-     * implementato e restituisce {@code null}. Il metodo non viene invocato
-     * dal resto del progetto; qualora si renda necessaria l'iterazione
-     * diretta su un {@code Example}, andrà completato restituendo
-     * {@code example.iterator()}.
+     * Restituisce un iteratore sui valori dei campi della transazione,
+     * nell'ordine in cui sono stati aggiunti.
      *
      * @return iteratore sui valori dei campi della transazione
      */
+
     @Override
     public Iterator<Object> iterator() {
         return example.iterator();
