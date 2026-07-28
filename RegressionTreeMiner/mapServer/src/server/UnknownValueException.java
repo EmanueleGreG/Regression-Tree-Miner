@@ -10,7 +10,7 @@ import tree.RegressionTree;
  * sollevata dal metodo {@link RegressionTree#predictClass()} e gestita
  * dal metodo chiamante.
  */
-public final class UnknownValueException extends RuntimeException {
+public final class UnknownValueException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
