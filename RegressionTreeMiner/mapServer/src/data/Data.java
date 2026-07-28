@@ -149,7 +149,7 @@ public final class Data {
 	 * @param exampleIndex indice dell'esempio nel training set
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
-	public double getClassValue(int exampleIndex) {
+	public Double getClassValue(int exampleIndex) {
 		return (Double) data.get(exampleIndex).get(explanatorySet.size());
 	}
 
