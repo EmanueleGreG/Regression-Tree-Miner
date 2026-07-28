@@ -81,27 +81,26 @@ public class MainTest {
 				System.out.println(e);
 				return;
 			}
-
-			// Stampa delle regole
-			tree.printRules();
-			tree.printTree();
-
-			char answer = 'y';
-			do {
-				System.out.println();
-				System.out.println("Starting prediction phase!");
-				try {
-					System.out.println(tree.predictClass());
-				} catch (UnknownValueException e) {
-					System.out.println(e);
-				}
-
-				System.out.println("Would you repeat ? (y/n)\n");
-				answer = Keyboard.readChar();
-
-			} while (Character.toUpperCase(answer) == 'Y');
-
 		}
+
+		// Stampa delle regole
+		tree.printRules();
+		tree.printTree();
+
+		char answer = 'y';
+		do {
+			System.out.println();
+			System.out.println("Starting prediction phase!");
+			try {
+				System.out.println(tree.predictClass());
+			} catch (UnknownValueException e) {
+				System.out.println(e);
+			}
+
+			System.out.println("Would you repeat ? (y/n)\n");
+			answer = Keyboard.readChar();
+
+		} while (Character.toUpperCase(answer) == 'Y');
 
 	}
 
