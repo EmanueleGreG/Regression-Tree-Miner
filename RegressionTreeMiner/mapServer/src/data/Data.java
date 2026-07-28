@@ -347,14 +347,4 @@ public final class Data {
 		}
 
 	}
-
-	/**
-	 * Metodo {@code main} di test ausiliario. Carica il training set dal
-	 * file {@code servo.dat}, ne stampa il contenuto e successivamente
-	 * stampa il training set ordinato rispetto a ciascun attributo
-	 * indipendente.
-	 *
-	 * @param args argomenti da riga di comando (non utilizzati)
-	 * @throws TrainingDataException se il file di training set non viene trovato
-	 */
 }
