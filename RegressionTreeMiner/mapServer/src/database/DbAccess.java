@@ -25,7 +25,7 @@ public class DbAccess {
     private final String PORT = "3306";
 
     /** Nome utente per l'accesso alla base di dati. */
-    private final String USER = "MapUser";
+    private final String USER_ID = "MapUser";
 
     /** Password per l'accesso alla base di dati. */
     private final String PASSWORD = "map";
@@ -58,7 +58,7 @@ public class DbAccess {
      *                                     database.
      */
     public void initConnection() throws DatabaseConnectionException {
-        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER + "&password="
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID + "&password="
                 + PASSWORD + "&serverTimezone=UTC";
         System.out.println("Database connection String: " + connectionString);
 
