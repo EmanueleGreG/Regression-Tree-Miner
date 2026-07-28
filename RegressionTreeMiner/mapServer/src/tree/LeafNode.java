@@ -54,7 +54,7 @@ public final class LeafNode extends Node {
      *
      * @return costante {@code 0}
      */
-    public int getNumberOfChildren() {
+    protected int getNumberOfChildren() {
         return 0;
     }
 
