@@ -18,14 +18,4 @@ public final class DatabaseConnectionException extends Exception {
     protected DatabaseConnectionException(String message) {
         super(message);
     }
-
-    /**
-     * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Exception} passando la causa dell'errore.
-     *
-     * @param cause eccezione originaria che ha provocato questa eccezione
-     */
-    protected DatabaseConnectionException(Throwable cause) {
-        super(cause);
-    }
 }
