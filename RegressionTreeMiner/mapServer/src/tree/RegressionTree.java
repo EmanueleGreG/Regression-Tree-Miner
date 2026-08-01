@@ -269,14 +269,14 @@ public final class RegressionTree implements Serializable {
 	 *                                deserializzabile
 	 */
 	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
-			throws UnknownValueException, java.io.IOException, ClassNotFoundException {
+			throws UnknownValueException, java.io.IOException, ClassNotFoundException, ArrayIndexOutOfBoundsException {
 		if (root instanceof LeafNode) {
 			return ((LeafNode) root).getPredictedClassValue();
 		} else {
 			out.writeObject("QUERY");
 			out.writeObject(((SplitNode) root).formulateQuery());
 			int risp = (Integer) in.readObject();
-			if (risp == -1 || risp >= root.getNumberOfChildren()) {
+			if (risp < 0 || risp >= root.getNumberOfChildren()) {
 				throw new UnknownValueException(
 						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
 			} else {
