@@ -208,22 +208,16 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Stampa su standard output le regole di decisione dell'albero,
-	 * racchiuse tra le intestazioni di apertura e chiusura della sezione
-	 * {@code RULES}. La costruzione della stringa è delegata a
-	 * {@link #rulesToString()}.
-	 */
-	public void printRules() {
-		System.out.println(rulesToString());
-	}
-
-	/**
-	 * Restituisce le regole di decisione dell'albero come stringa, senza
-	 * stamparle su standard output.
+	 * Restituisce la rappresentazione testuale delle regole di decisione
+	 * dell'albero, racchiuse tra un'intestazione e una linea di chiusura
+	 * della sezione {@code RULES}. La costruzione delle singole regole è
+	 * delegata a {@link #buildRules(String, StringBuilder)}. La stringa è
+	 * destinata all'invio al client durante la fase di apprendimento o
+	 * caricamento.
 	 *
 	 * @return rappresentazione testuale delle regole dell'albero
 	 */
-	public String rulesToString() {
+	public String printRules() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("********* RULES **********\n\n");
 		buildRules("", sb);
