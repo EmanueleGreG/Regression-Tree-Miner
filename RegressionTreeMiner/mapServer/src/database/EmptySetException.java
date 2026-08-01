@@ -17,14 +17,4 @@ public final class EmptySetException extends Exception {
     protected EmptySetException() {
         super();
     }
-
-    /**
-     * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Exception} passando il messaggio descrittivo dell'errore.
-     *
-     * @param message messaggio che descrive la causa dell'eccezione
-     */
-    protected EmptySetException(String message) {
-        super(message);
-    }
 }

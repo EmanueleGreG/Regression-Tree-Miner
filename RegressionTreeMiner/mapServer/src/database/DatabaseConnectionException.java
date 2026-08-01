@@ -9,14 +9,6 @@ package database;
 public final class DatabaseConnectionException extends Exception {
     private static final long serialVersionUID = 1L;
 
-	/**
-     * Costruttore di default. Invoca il costruttore della superclasse
-     * {@link Exception} senza messaggio.
-     */
-    protected DatabaseConnectionException() {
-        super();
-    }
-
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
      * {@link Exception} passando il messaggio descrittivo dell'errore.
@@ -25,26 +17,5 @@ public final class DatabaseConnectionException extends Exception {
      */
     protected DatabaseConnectionException(String message) {
         super(message);
-    }
-
-    /**
-     * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Exception} passando messaggio e causa dell'errore.
-     *
-     * @param message messaggio che descrive la causa dell'eccezione
-     * @param cause   eccezione originaria che ha provocato questa eccezione
-     */
-    protected DatabaseConnectionException(String message, Throwable cause) {
-        super(message, cause);
-    }
-
-    /**
-     * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Exception} passando la causa dell'errore.
-     *
-     * @param cause eccezione originaria che ha provocato questa eccezione
-     */
-    protected DatabaseConnectionException(Throwable cause) {
-        super(cause);
     }
 }

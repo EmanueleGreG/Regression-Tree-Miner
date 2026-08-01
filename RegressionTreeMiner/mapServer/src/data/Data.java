@@ -72,17 +72,17 @@ public final class Data {
 
 			// Controllo| tabella vuota
 			if (tSchema.getNumberOfAttributes() == 0) {
-				throw new TrainingDataException("La tabella " + tableName + " non esiste.");
+				throw new TrainingDataException("Table " + tableName + " does not exist.");
 			}
 			// Controllo| tabella ha meno di 2 colonne
 			if (tSchema.getNumberOfAttributes() < 2) {
-				throw new TrainingDataException("La tabella ha meno di 2 colonne");
+				throw new TrainingDataException("The table has fewer than 2 columns.");
 			}
 			int lastColumn = tSchema.getNumberOfAttributes() - 1;
 
 			// Controllo| ultima colonna non numerica
 			if (!(tSchema.getColumn(lastColumn).isNumber())) {
-				throw new TrainingDataException("L'ultimo attrubuto non é numerico");
+				throw new TrainingDataException("The last attribute is not numeric.");
 			}
 
 			// Caricare gli attributi Discreti e Continui sul Dataset
@@ -110,7 +110,7 @@ public final class Data {
 		} catch (SQLException e) {
 			throw new TrainingDataException(e);
 		} catch (EmptySetException e) {
-			throw new TrainingDataException("Training set vuoto");
+			throw new TrainingDataException("Empty training set.");
 		} finally {
 			if (db != null) {
 				// Connessione chiusa

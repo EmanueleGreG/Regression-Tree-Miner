@@ -3,6 +3,7 @@ package server;
 import data.*;
 import tree.RegressionTree;
 
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -75,9 +76,9 @@ public final class ServerOneClient extends Thread {
                         try {
                             trainingSet = new Data(tableName);
                         } catch (TrainingDataException e) {
-                            System.err.println(e.toString());
-                            out.writeObject(e.getMessage());
-                            System.err.println("ANSWERING (error): " + e.getMessage());
+                            System.err.println("Data acquisition failed");
+                            System.err.println("ANSWERING (error): " + e.toString());
+                            out.writeObject("\n[!] DATA ACQUISITION FAILED\n" + e.toString());
                             continue;
                         }
 
@@ -94,8 +95,10 @@ public final class ServerOneClient extends Thread {
                             tree.salva(tableName + ".dmp");
 
                         } catch (IOException e) {
-                            System.out.println(e.toString());
-
+                            System.err.println("Tree saving failed");
+                            System.err.println("ANSWERING (error): " + e.toString());
+                            out.writeObject("\n[!] TREE SAVING FAILED\n" + e.toString());
+                            continue;
                         }
 
                         out.writeObject("OK");
@@ -115,7 +118,10 @@ public final class ServerOneClient extends Thread {
                             tree = RegressionTree.carica(tableName + ".dmp");
 
                         } catch (IOException | ClassNotFoundException e) {
-                            System.err.println(e);
+                            System.err.println("Tree loading failed");
+                            System.err.println("ANSWERING (error): " + e.toString());
+                            out.writeObject("\n[!] TREE LOADING FAILED\n" + e.toString());
+                            continue;
 
                         }
 
@@ -136,23 +142,23 @@ public final class ServerOneClient extends Thread {
                             out.writeObject(predictClass);
                             System.out.println("ANSWERING: OK -> " + predictClass);
 
-                        } catch (UnknownValueException e) {
-                            out.writeObject(e.getMessage());
-                            System.err.println("ANSWERING (error): " + e.getMessage());
+                        } catch (UnknownValueException | ClassNotFoundException e) {
+                            out.writeObject("\n[!] WRONG INPUT\n" + e.toString());
+                            System.err.println("ANSWERING (error): " + e.toString());
 
                         }
                     }
 
                 } catch (ClassNotFoundException e) {
-                    System.out.println("Error: " + e);
+                    System.err.println("Unrecognized command from client: " + e.toString());
 
                 }
             }
-
-            System.out.println("Closing...");
+        } catch (EOFException e) {
+            System.out.println("Client disconnected.");
 
         } catch (IOException e) {
-            System.err.println("IO Exception" + e);
+            System.err.println("Communication error with client: " + e.toString());
 
         } finally {
             try {

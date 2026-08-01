@@ -45,7 +45,7 @@ public class DbAccess {
         try {
             Class.forName(DRIVER_CLASS_NAME);
         } catch (ClassNotFoundException e) {
-            throw new DatabaseConnectionException("[!] Driver not found: ", e);
+            throw new DatabaseConnectionException("Driver not found.");
         }
     }
 
@@ -67,7 +67,7 @@ public class DbAccess {
             System.out.println("Database connection established");
 
         } catch (SQLException e) {
-            throw new DatabaseConnectionException("[!] Database connection failed", e);
+            throw new DatabaseConnectionException("Database connection failed.");
 
         }
     }
