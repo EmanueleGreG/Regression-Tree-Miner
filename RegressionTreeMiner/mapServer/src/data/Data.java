@@ -149,7 +149,7 @@ public final class Data {
 	 * @param exampleIndex indice dell'esempio nel training set
 	 * @return valore numerico dell'attributo di classe per l'esempio
 	 */
-	public double getClassValue(int exampleIndex) {
+	public Double getClassValue(int exampleIndex) {
 		return (Double) data.get(exampleIndex).get(explanatorySet.size());
 	}
 
@@ -347,14 +347,4 @@ public final class Data {
 		}
 
 	}
-
-	/**
-	 * Metodo {@code main} di test ausiliario. Carica il training set dal
-	 * file {@code servo.dat}, ne stampa il contenuto e successivamente
-	 * stampa il training set ordinato rispetto a ciascun attributo
-	 * indipendente.
-	 *
-	 * @param args argomenti da riga di comando (non utilizzati)
-	 * @throws TrainingDataException se il file di training set non viene trovato
-	 */
 }
