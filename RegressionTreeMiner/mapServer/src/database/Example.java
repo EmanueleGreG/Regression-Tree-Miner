@@ -61,11 +61,6 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      */
     @SuppressWarnings("unchecked")
     public int compareTo(Example ex) {
-        if (this.example.size() != ex.example.size()) {
-            throw new IllegalArgumentException("Le transazioni hanno un numero di campi diverso: " + this.example.size()
-                    + "vs" + ex.example.size());
-        }
-
         int i = 0;
         for (Object o : ex.example) {
             if (!o.equals(this.example.get(i)))
