@@ -11,16 +11,15 @@ import java.util.TreeSet;
 
 import data.*;
 import server.UnknownValueException;
-import utility.Keyboard;
 
 /**
  * Classe che modella l'intero albero di decisione come insieme di
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
  * sotto-albero caratterizzato da un nodo radice ({@code root}) e da un
- * array di sotto-alberi figli ({@code childTree[]}). La classe espone
- * i metodi per l'apprendimento ricorsivo dell'albero a partire dal
- * training set e per la stampa dell'albero appreso e delle regole di
- * decisione associate.
+ * array di sotto-alberi figli ({@code childTree[]}). La classe espone i metodi
+ * per l'apprendimento ricorsivo dell'albero
+ * a partire dal training set e per la rappresentazione testuale
+ * dell'albero appreso e delle regole di decisione associate.
  */
 public final class RegressionTree implements Serializable {
 
@@ -169,20 +168,19 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Stampa su standard output le informazioni dell'intero albero,
-	 * incluse le intestazioni di apertura e chiusura della sezione
-	 * {@code TREE}.
+	 * Restituisce la rappresentazione testuale completa dell'albero di
+	 * regressione, racchiudendo il contenuto prodotto da {@link #toString()}
+	 * tra un'intestazione e una linea di chiusura della sezione {@code TREE}.
+	 * La stringa è destinata all'invio al client durante la fase di
+	 * apprendimento o caricamento.
+	 *
+	 * @return rappresentazione testuale dell'intero albero di regressione
 	 */
-	public void printTree() {
-		System.out.println(treeToString());
-	}
-
-	public String treeToString () {
+	public String printTree() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("********* TREE **********\n\n");
 		sb.append(toString());
 		sb.append("*************************\n");
-
 		return sb.toString();
 	}
 
@@ -210,52 +208,16 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Stampa su standard output le regole di decisione dell'albero,
-	 * racchiuse tra le intestazioni di apertura e chiusura della sezione
-	 * {@code RULES}. La costruzione della stringa è delegata a
-	 * {@link #rulesToString()}.
-	 */
-	public void printRules() {
-		System.out.println(rulesToString());
-	}
-
-	/**
-	 * Metodo di supporto a {@link #printRules()}. Concatena alle
-	 * informazioni in {@code current} (relative ai nodi di split del
-	 * livello superiore) quelle del nodo {@code root} del sotto-albero
-	 * corrente: se il nodo corrente è di split il metodo viene invocato
-	 * ricorsivamente, propagando le condizioni accumulate; se è di foglia,
-	 * visualizza tutte le informazioni concatenate fino alla regola
-	 * completa.
-	 *
-	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
-	 *                split antecedenti
-	 */
-	protected void printRules(String current) {
-		if (root instanceof LeafNode) {
-			System.out.println(current
-					+ " ==> Class="
-					+ ((LeafNode) root).getPredictedClassValue());
-		} else {
-			SplitNode splitRoot = (SplitNode) root;
-			for (int i = 0; i < childTree.length; i++) {
-				SplitNode.SplitInfo info = splitRoot.getSplitInfo(i);
-				String condition = splitRoot.getAttribute().getName()
-						+ info.getComparator()
-						+ info.getSplitValue();
-				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
-				childTree[i].printRules(newCurrent);
-			}
-		}
-	}
-
-	/**
-	 * Restituisce le regole di decisione dell'albero come stringa, senza
-	 * stamparle su standard output.
+	 * Restituisce la rappresentazione testuale delle regole di decisione
+	 * dell'albero, racchiuse tra un'intestazione e una linea di chiusura
+	 * della sezione {@code RULES}. La costruzione delle singole regole è
+	 * delegata a {@link #buildRules(String, StringBuilder)}. La stringa è
+	 * destinata all'invio al client durante la fase di apprendimento o
+	 * caricamento.
 	 *
 	 * @return rappresentazione testuale delle regole dell'albero
 	 */
-	public String rulesToString() {
+	public String printRules() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("********* RULES **********\n\n");
 		buildRules("", sb);
@@ -291,40 +253,6 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Acquisisce da tastiera un nuovo esempio e ne predice il valore di
-	 * classe attraversando ricorsivamente l'albero. Se il nodo {@code root}
-	 * corrente è una foglia, l'attraversamento termina e viene restituito
-	 * il valore di classe predetto. Altrimenti vengono visualizzate le
-	 * informazioni di ciascun ramo dello split corrente
-	 * ({@link SplitNode#formulateQuery()}), si acquisisce da tastiera
-	 * l'indice del ramo desiderato e si prosegue ricorsivamente sul figlio
-	 * di {@code root} in {@code childTree[]} individuato dal valore letto.
-	 *
-	 * @return valore di classe predetto per l'esempio acquisito
-	 * @throws UnknownValueException se il valore acquisito da tastiera non
-	 *                               consente di selezionare un ramo valido del nodo
-	 *                               di split
-	 *                               (valore mancante o fuori range)
-	 */
-
-	public Double predictClass() throws UnknownValueException {
-		if (root instanceof LeafNode) {
-			return ((LeafNode) root).getPredictedClassValue();
-		} else {
-			int risp;
-			System.out.println(((SplitNode) root).formulateQuery());
-			risp = Keyboard.readInt();
-			if (risp == -1 || risp >= root.getNumberOfChildren()) {
-				throw new UnknownValueException(
-						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
-			} else {
-				return childTree[risp].predictClass();
-			}
-
-		}
-	}
-
-	/**
 	 * Variante della predizione per esecuzione client/server. Attraversa
 	 * l'albero delegando al client, tramite socket, la scelta del ramo ad
 	 * ogni nodo di split: invia {@code "QUERY"} seguito dal testo della
@@ -341,14 +269,14 @@ public final class RegressionTree implements Serializable {
 	 *                                deserializzabile
 	 */
 	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
-			throws UnknownValueException, java.io.IOException, ClassNotFoundException {
+			throws UnknownValueException, java.io.IOException, ClassNotFoundException, ArrayIndexOutOfBoundsException {
 		if (root instanceof LeafNode) {
 			return ((LeafNode) root).getPredictedClassValue();
 		} else {
 			out.writeObject("QUERY");
 			out.writeObject(((SplitNode) root).formulateQuery());
 			int risp = (Integer) in.readObject();
-			if (risp == -1 || risp >= root.getNumberOfChildren()) {
+			if (risp < 0 || risp >= root.getNumberOfChildren()) {
 				throw new UnknownValueException(
 						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
 			} else {

@@ -108,8 +108,10 @@ public final class ContinuousNode extends SplitNode {
 		Double threshold = (Double) mapSplit.get(0).getSplitValue();
 		if (v <= threshold) {
 			return 0;
-		} else {
+		} else if(mapSplit.size() > 1) {
 			return 1;
+		} else {
+			return -1;  //non esiste
 		}
 	}
 
