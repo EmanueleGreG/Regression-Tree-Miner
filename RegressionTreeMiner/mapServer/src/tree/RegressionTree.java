@@ -11,16 +11,15 @@ import java.util.TreeSet;
 
 import data.*;
 import server.UnknownValueException;
-import utility.Keyboard;
 
 /**
  * Classe che modella l'intero albero di decisione come insieme di
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
  * sotto-albero caratterizzato da un nodo radice ({@code root}) e da un
- * array di sotto-alberi figli ({@code childTree[]}). La classe espone
- * i metodi per l'apprendimento ricorsivo dell'albero a partire dal
- * training set e per la stampa dell'albero appreso e delle regole di
- * decisione associate.
+ * array di sotto-alberi figli ({@code childTree[]}). La classe espone i metodi
+ * per l'apprendimento ricorsivo dell'albero
+ * a partire dal training set e per la rappresentazione testuale
+ * dell'albero appreso e delle regole di decisione associate.
  */
 public final class RegressionTree implements Serializable {
 
@@ -168,8 +167,16 @@ public final class RegressionTree implements Serializable {
 		}
 	}
 
-
-	public String printTree () {
+	/**
+	 * Restituisce la rappresentazione testuale completa dell'albero di
+	 * regressione, racchiudendo il contenuto prodotto da {@link #toString()}
+	 * tra un'intestazione e una linea di chiusura della sezione {@code TREE}.
+	 * La stringa è destinata all'invio al client durante la fase di
+	 * apprendimento o caricamento.
+	 *
+	 * @return rappresentazione testuale dell'intero albero di regressione
+	 */
+	public String printTree() {
 		StringBuilder sb = new StringBuilder();
 		sb.append("********* TREE **********\n\n");
 		sb.append(toString());
