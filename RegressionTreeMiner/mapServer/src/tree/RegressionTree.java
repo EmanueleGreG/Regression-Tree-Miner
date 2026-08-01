@@ -168,21 +168,12 @@ public final class RegressionTree implements Serializable {
 		}
 	}
 
-	/**
-	 * Stampa su standard output le informazioni dell'intero albero,
-	 * incluse le intestazioni di apertura e chiusura della sezione
-	 * {@code TREE}.
-	 */
-	public void printTree() {
-		System.out.println(treeToString());
-	}
 
-	public String treeToString () {
+	public String printTree () {
 		StringBuilder sb = new StringBuilder();
 		sb.append("********* TREE **********\n\n");
 		sb.append(toString());
 		sb.append("*************************\n");
-
 		return sb.toString();
 	}
 
@@ -217,36 +208,6 @@ public final class RegressionTree implements Serializable {
 	 */
 	public void printRules() {
 		System.out.println(rulesToString());
-	}
-
-	/**
-	 * Metodo di supporto a {@link #printRules()}. Concatena alle
-	 * informazioni in {@code current} (relative ai nodi di split del
-	 * livello superiore) quelle del nodo {@code root} del sotto-albero
-	 * corrente: se il nodo corrente è di split il metodo viene invocato
-	 * ricorsivamente, propagando le condizioni accumulate; se è di foglia,
-	 * visualizza tutte le informazioni concatenate fino alla regola
-	 * completa.
-	 *
-	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
-	 *                split antecedenti
-	 */
-	protected void printRules(String current) {
-		if (root instanceof LeafNode) {
-			System.out.println(current
-					+ " ==> Class="
-					+ ((LeafNode) root).getPredictedClassValue());
-		} else {
-			SplitNode splitRoot = (SplitNode) root;
-			for (int i = 0; i < childTree.length; i++) {
-				SplitNode.SplitInfo info = splitRoot.getSplitInfo(i);
-				String condition = splitRoot.getAttribute().getName()
-						+ info.getComparator()
-						+ info.getSplitValue();
-				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
-				childTree[i].printRules(newCurrent);
-			}
-		}
 	}
 
 	/**
@@ -287,40 +248,6 @@ public final class RegressionTree implements Serializable {
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
 				childTree[i].buildRules(newCurrent, sb);
 			}
-		}
-	}
-
-	/**
-	 * Acquisisce da tastiera un nuovo esempio e ne predice il valore di
-	 * classe attraversando ricorsivamente l'albero. Se il nodo {@code root}
-	 * corrente è una foglia, l'attraversamento termina e viene restituito
-	 * il valore di classe predetto. Altrimenti vengono visualizzate le
-	 * informazioni di ciascun ramo dello split corrente
-	 * ({@link SplitNode#formulateQuery()}), si acquisisce da tastiera
-	 * l'indice del ramo desiderato e si prosegue ricorsivamente sul figlio
-	 * di {@code root} in {@code childTree[]} individuato dal valore letto.
-	 *
-	 * @return valore di classe predetto per l'esempio acquisito
-	 * @throws UnknownValueException se il valore acquisito da tastiera non
-	 *                               consente di selezionare un ramo valido del nodo
-	 *                               di split
-	 *                               (valore mancante o fuori range)
-	 */
-
-	public Double predictClass() throws UnknownValueException {
-		if (root instanceof LeafNode) {
-			return ((LeafNode) root).getPredictedClassValue();
-		} else {
-			int risp;
-			System.out.println(((SplitNode) root).formulateQuery());
-			risp = Keyboard.readInt();
-			if (risp == -1 || risp >= root.getNumberOfChildren()) {
-				throw new UnknownValueException(
-						"The answer should be an integer between 0 and " + (root.getNumberOfChildren() - 1) + "!");
-			} else {
-				return childTree[risp].predictClass();
-			}
-
 		}
 	}
 
