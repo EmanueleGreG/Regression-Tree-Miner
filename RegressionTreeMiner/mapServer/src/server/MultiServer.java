@@ -23,6 +23,7 @@ public final class MultiServer {
      */
     private MultiServer(int port) {
         this.PORT = port;
+        run();
     }
 
     /**
@@ -54,7 +55,6 @@ public final class MultiServer {
      * @param args argomenti da riga di comando (non utilizzati)
      */
     public static void main(String[] args) {
-        MultiServer s = new MultiServer(8080);
-        s.run();
+        new MultiServer(8080);
     }
 }
