@@ -14,7 +14,7 @@ public final class EmptySetException extends Exception {
      * Costruttore di default. Invoca il costruttore della superclasse
      * {@link Exception} senza messaggio.
      */
-    protected EmptySetException() {
+    EmptySetException() {
         super();
     }
 }

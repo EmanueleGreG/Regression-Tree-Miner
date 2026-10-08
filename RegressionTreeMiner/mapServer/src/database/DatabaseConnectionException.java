@@ -15,7 +15,7 @@ public final class DatabaseConnectionException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    protected DatabaseConnectionException(String message) {
+    DatabaseConnectionException(String message) {
         super(message);
     }
 }

@@ -18,7 +18,7 @@ import java.util.List;
  * dei campi. Gli oggetti di questa classe sono istanziati e popolati da
  * {@link TableData#getTransazioni(String)}.
  */
-public class Example implements Comparable<Example>, Iterable<Object> {
+public final class Example implements Comparable<Example>, Iterable<Object> {
 
     /**
      * Lista ordinata dei valori dei campi della transazione. Ogni elemento
@@ -33,7 +33,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      *
      * @param o valore del campo da aggiungere alla transazione
      */
-    protected void add(Object o) {
+    void add(Object o) {
         example.add(o);
     }
 

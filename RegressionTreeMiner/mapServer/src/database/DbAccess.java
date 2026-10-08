@@ -7,7 +7,7 @@ import java.sql.SQLException;
 /**
  * Classe che realizza l'accesso alla base di dati
  */
-public class DbAccess {
+public final class DbAccess {
 
     /** Nome completo della classe driver JDBC per MySQL. */
     private final String DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
@@ -77,7 +77,7 @@ public class DbAccess {
      * 
      * @return connessione
      */
-    public Connection getConnection() {
+    Connection getConnection() {
         return conn;
     }
 
