@@ -181,7 +181,7 @@ public final class Data {
 	 *
 	 * @return riferimento al membro {@code classAttribute}
 	 */
-	public ContinuousAttribute getClassAttribute() {
+	ContinuousAttribute getClassAttribute() {
 		return classAttribute;
 	}
 

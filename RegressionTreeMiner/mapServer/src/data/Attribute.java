@@ -27,7 +27,7 @@ public abstract class Attribute implements Serializable {
      * @param name  nome simbolico dell'attributo
      * @param index identificativo numerico dell'attributo
      */
-    protected Attribute(String name, int index) {
+    Attribute(String name, int index) {
         this.name = name;
         this.index = index;
     }

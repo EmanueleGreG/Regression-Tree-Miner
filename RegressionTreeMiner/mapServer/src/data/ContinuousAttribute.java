@@ -17,7 +17,7 @@ public final class ContinuousAttribute extends Attribute {
      * @param name  nome simbolico dell'attributo
      * @param index identificativo numerico dell'attributo
      */
-    protected ContinuousAttribute(String name, int index) {
+    ContinuousAttribute(String name, int index) {
         super(name, index);
     }
 

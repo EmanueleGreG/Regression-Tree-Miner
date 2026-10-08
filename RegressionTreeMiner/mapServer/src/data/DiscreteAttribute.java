@@ -29,7 +29,7 @@ public final class DiscreteAttribute extends Attribute implements Iterable<Strin
      * @param index  identificativo numerico dell'attributo
      * @param values array contenente i valori discreti ammissibili
      */
-    protected DiscreteAttribute(String name, int index, Set<String> values) {
+    DiscreteAttribute(String name, int index, Set<String> values) {
         super(name, index);
         this.values = values;
     }

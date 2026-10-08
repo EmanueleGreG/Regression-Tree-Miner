@@ -18,7 +18,7 @@ public final class TrainingDataException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    protected TrainingDataException(String message) {
+    TrainingDataException(String message) {
         super(message);
     }
 
@@ -28,7 +28,7 @@ public final class TrainingDataException extends Exception {
      *
      * @param cause eccezione originaria che ha provocato questa eccezione
      */
-    protected TrainingDataException(Throwable cause) {
+    TrainingDataException(Throwable cause) {
         super(cause);
     }
 }
