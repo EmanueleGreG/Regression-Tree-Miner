@@ -34,31 +34,22 @@ public final class DbAccess {
     private Connection conn;
 
     /**
-     * Costruttore di classe. Permette, tramite {@code Class.forName()}, di caricare
-     * i driver per il database a cui si vuole accedere.
-     * 
-     * @throws DatabaseConnectionException per verificare che il caricamento dei
-     *                                     driver
-     *                                     stia funzionando correttamente.
+     * Impartisce al class loader l'ordine di caricare il driver mysql,
+     * inizializza la connessione riferita da {@code conn}.
+     *
+     * @throws DatabaseConnectionException in caso di driver non trovato o di
+     *                                     fallimento nella connessione al
+     *                                     database
      */
-    public DbAccess() throws DatabaseConnectionException {
+    public void initConnection() throws DatabaseConnectionException {
         try {
             Class.forName(DRIVER_CLASS_NAME);
         } catch (ClassNotFoundException e) {
             throw new DatabaseConnectionException("Driver not found.");
         }
-    }
 
-    /**
-     * Impartisce al class loader l’ordine di caricare il driver mysql,
-     * inizializza la connessione riferita da conn.
-     * 
-     * @throws DatabaseConnectionException in caso
-     *                                     di fallimento nella connessione al
-     *                                     database.
-     */
-    public void initConnection() throws DatabaseConnectionException {
-        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID + "&password="
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID
+                + "&password="
                 + PASSWORD + "&serverTimezone=UTC";
         System.out.println("Database connection String: " + connectionString);
 
