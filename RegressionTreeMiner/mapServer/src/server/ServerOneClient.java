@@ -16,7 +16,7 @@ import java.net.Socket;
  * {@link Data} e {@link RegressionTree}: acquisizione del training set,
  * apprendimento, caricamento da archivio e predizione interattiva.
  */
-public final class ServerOneClient extends Thread {
+final class ServerOneClient extends Thread {
 
     /** Socket associato al client servito da questo thread. */
     private Socket socket;
@@ -34,7 +34,7 @@ public final class ServerOneClient extends Thread {
      * @param s socket relativo al client da servire
      * @throws IOException se si verifica un errore nell'apertura degli stream
      */
-    protected ServerOneClient(Socket s) throws IOException {
+    ServerOneClient(Socket s) throws IOException {
         socket = s;
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
