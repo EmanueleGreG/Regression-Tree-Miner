@@ -13,7 +13,7 @@ import data.*;
  * {@link SplitNode} e {@link LeafNode} specializzano questa astrazione
  * rispettivamente per nodi intermedi (di split) e per nodi fogliari.
  */
-public abstract class Node implements Serializable {
+abstract class Node implements Serializable {
     private static final long serialVersionUID = 1L;
 
 	/** Contatore dei nodi generati nell'albero. */
@@ -51,7 +51,7 @@ public abstract class Node implements Serializable {
      * @param beginExampleIndex indice del primo esempio coperto dal nodo
      * @param endExampleIndex   indice dell'ultimo esempio coperto dal nodo
      */
-    protected Node(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
+    Node(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
 
         this.idNode = idNodeCount++;
         this.beginExampleIndex = beginExampleIndex;
@@ -80,7 +80,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code idNode}
      */
-    protected int getIdNode() {
+    int getIdNode() {
         return idNode;
     }
 
@@ -90,7 +90,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code beginExampleIndex}
      */
-    protected int getBeginExampleIndex() {
+    int getBeginExampleIndex() {
         return beginExampleIndex;
     }
 
@@ -100,7 +100,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code endExampleIndex}
      */
-    protected int getEndExampleIndex() {
+    int getEndExampleIndex() {
         return endExampleIndex;
     }
 
@@ -110,7 +110,7 @@ public abstract class Node implements Serializable {
      *
      * @return valore del membro {@code variance}
      */
-    protected double getVariance() {
+    double getVariance() {
         return variance;
     }
 
@@ -122,7 +122,7 @@ public abstract class Node implements Serializable {
      *
      * @return numero di nodi figli del nodo corrente
      */
-    protected abstract int getNumberOfChildren();
+    abstract int getNumberOfChildren();
 
     /**
      * Concatena in un oggetto {@code String} i valori di

@@ -14,7 +14,7 @@ import data.Data;
  * e da esso si formano due rami, corrispondenti alle condizioni
  * {@code <=} e {@code >} rispetto al valore di split selezionato.
  */
-public final class ContinuousNode extends SplitNode {
+final class ContinuousNode extends SplitNode {
 
 	private static final long serialVersionUID = 1L;
 
@@ -27,7 +27,7 @@ public final class ContinuousNode extends SplitNode {
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
 	 */
-	protected ContinuousNode(Data trainingSet, int beginExampleIndex, int endExampleIndex,
+	ContinuousNode(Data trainingSet, int beginExampleIndex, int endExampleIndex,
 			ContinuousAttribute attribute) {
 		super(trainingSet, beginExampleIndex, endExampleIndex, attribute);
 	}
@@ -43,7 +43,7 @@ public final class ContinuousNode extends SplitNode {
 	 * @param attribute         attributo indipendente sul quale si definisce lo
 	 *                          split
 	 */
-	protected void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
+	void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
 		// Update mapSplit defined in SplitNode -- contiene gli indici del
 		// partizionamento
 		Double currentSplitValue = (Double) trainingSet.getExplanatoryValue(beginExampleIndex, attribute.getIndex());
@@ -103,7 +103,7 @@ public final class ContinuousNode extends SplitNode {
 	 * @return identificativo del ramo (indice in {@code mapSplit}) selezionato
 	 *         dal test
 	 */
-	protected int testCondition(Object value) {
+	int testCondition(Object value) {
 		Double v = (Double) value;
 		Double threshold = (Double) mapSplit.get(0).getSplitValue();
 		if (v <= threshold) {

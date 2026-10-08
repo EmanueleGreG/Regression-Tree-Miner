@@ -9,7 +9,7 @@ import data.*;
  * predizione, calcolato come media dei valori dell'attributo di classe
  * degli esempi del sotto-insieme di training coperto dal nodo.
  */
-public final class LeafNode extends Node {
+final class LeafNode extends Node {
 
     private static final long serialVersionUID = 1L;
 	/** Valore dell'attributo di classe espresso nella foglia corrente. */
@@ -29,7 +29,7 @@ public final class LeafNode extends Node {
      * @param endExampleIndex   indice finale del sotto-insieme di training coperto
      *                          dalla foglia
      */
-    protected LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
+    LeafNode(Data trainingSet, int beginExampleIndex, int endExampleIndex) {
         super(trainingSet, beginExampleIndex, endExampleIndex);
 
         double sum = 0;
@@ -44,7 +44,7 @@ public final class LeafNode extends Node {
      *
      * @return valore del membro {@code predictedClassValue}
      */
-    protected Double getPredictedClassValue() {
+    Double getPredictedClassValue() {
         return predictedClassValue;
     }
 
@@ -54,7 +54,7 @@ public final class LeafNode extends Node {
      *
      * @return costante {@code 0}
      */
-    protected int getNumberOfChildren() {
+    int getNumberOfChildren() {
         return 0;
     }
 
