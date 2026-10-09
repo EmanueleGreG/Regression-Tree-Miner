@@ -48,8 +48,9 @@ final class ServerOneClient extends Thread {
      * Ciclo di servizio del client. Legge dallo stream i codici di richiesta
      * e li smista: {@code 0} acquisizione del training set, {@code 1}
      * apprendimento, {@code 2} caricamento dell'albero
-     * da archivio, {@code 3} predizione interattiva. Al termine (richiesta
-     * {@code "END"} o {@code null}) chiude il socket.
+     * da archivio, {@code 3} predizione interattiva. Il ciclo termina quando
+     * il client chiude la connessione ({@link EOFException}); in ogni caso
+     * il socket viene chiuso al termine.
      */
     @Override
     public void run() {
@@ -61,10 +62,6 @@ final class ServerOneClient extends Thread {
             while (true) {
                 try {
                     Object obj = in.readObject();
-
-                    if (obj == null || obj.equals("END")) {
-                        break;
-                    }
 
                     System.out.println("RECEIVED: " + obj);
 
