@@ -26,10 +26,14 @@ public final class MultiServer {
         run();
     }
 
-    /**
+       /**
      * Istanzia un {@link ServerSocket} sulla porta configurata e resta in
      * attesa di connessioni: per ogni client accettato istanzia un
      * {@link ServerOneClient} che ne gestisce il dialogo su un thread dedicato.
+     * Un errore nell'inizializzazione di un singolo client viene segnalato e
+     * comporta la chiusura del solo socket relativo, senza interrompere il
+     * server. Il server termina solo in caso di errore sul {@link ServerSocket}
+     * (ad esempio porta già in uso).
      */
     private void run() {
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {

@@ -100,7 +100,7 @@ public final class Data {
 			classAttribute = new ContinuousAttribute(tSchema.getColumn(lastColumn).getColumnName(), lastColumn);
 
 			// Caricare gli esempi sul Dataset
-			data = tData.getTransazioni(tableName);
+			data.addAll(tData.getTransazioni(tableName));
 
 			// Definire il numero di esempi
 			numberOfExamples = data.size();
@@ -111,8 +111,8 @@ public final class Data {
 			throw new TrainingDataException(e);
 		} catch (EmptySetException e) {
 			throw new TrainingDataException("Empty training set.");
-				} finally {
-				db.closeConnection();
+		} finally {
+			db.closeConnection();
 		}
 
 	}
