@@ -162,7 +162,7 @@ final class ServerOneClient extends Thread {
                 socket.close();
 
             } catch (IOException e) {
-                System.err.println("Socket not closed" + e);
+                System.err.println("Socket not closed: " + e);
 
             }
         }

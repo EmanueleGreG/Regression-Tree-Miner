@@ -60,10 +60,10 @@ public final class Data {
 	 */
 	public Data(String tableName) throws TrainingDataException {
 
-		DbAccess db = null;
+		DbAccess db = new DbAccess();
+		
 		try {
 			// Creazione della connessione con il DB
-			db = new DbAccess();
 			db.initConnection();
 			TableData tData = new TableData(db);
 
@@ -111,15 +111,9 @@ public final class Data {
 			throw new TrainingDataException(e);
 		} catch (EmptySetException e) {
 			throw new TrainingDataException("Empty training set.");
-		} finally {
+				} finally {
 			if (db != null) {
-				// Connessione chiusa
-				try {
-					db.closeConnection();
-				} catch (SQLException e) {
-					System.out.println(e.toString());
-				}
-
+				db.closeConnection();
 			}
 		}
 

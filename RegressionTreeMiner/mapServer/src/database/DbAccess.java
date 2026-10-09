@@ -71,13 +71,21 @@ public final class DbAccess {
         return conn;
     }
 
-    /**
-     * Chiude la connessione al database.
-     * 
-     * @throws SQLException nel caso di errori durante la chiusura della
-     *                      connessione.
+       /**
+     * Chiude la connessione {@code conn} alla base di dati, se è stata
+     * inizializzata. Se la connessione non è mai stata stabilita (ad esempio
+     * perché {@link #initConnection()} è fallito) il metodo non effettua
+     * alcuna operazione. Un eventuale errore in fase di chiusura viene
+     * gestito internamente e segnalato su standard error, senza essere
+     * propagato al chiamante.
      */
-    public void closeConnection() throws SQLException {
-        conn.close();
+    public void closeConnection() {
+        if (conn != null) {
+            try {
+                conn.close();
+            } catch (SQLException e) {
+                System.err.println("Database connection closing failed!");
+            }
+        }
     }
 }
