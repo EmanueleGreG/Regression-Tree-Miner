@@ -120,7 +120,7 @@ final class ContinuousNode extends SplitNode {
 	 * @return rappresentazione testuale del nodo di split e dei suoi rami
 	 */
 	public String toString() {
-		return " CONTINUOUS " + super.toString();
+		return "CONTINUOUS " + super.toString();
 	}
 
 }

@@ -18,8 +18,8 @@ public final class MultiServer {
      * Costruisce un nuovo {@code MultiServer} che resterà in ascolto sulla porta
      * specificata
      * 
-     * @param port porta su cui il server dovrà mettersi in ascolto per accettare 
-     * le connessioni dei client 
+     * @param port porta su cui il server dovrà mettersi in ascolto per accettare
+     *             le connessioni dei client
      */
     public MultiServer(int port) {
         this.PORT = port;
@@ -38,8 +38,16 @@ public final class MultiServer {
             while (true) {
                 Socket client = serverSocket.accept();
                 System.out.println("Client connesso: " + client.getInetAddress() + " : " + client.getPort());
-                new ServerOneClient(client);
-
+                try {
+                    new ServerOneClient(client);
+                } catch (IOException e) {
+                    System.err.println("Client connection failed: " + e);
+                    try {
+                        client.close();
+                    } catch (IOException ex) {
+                        System.err.println("Socket not closed: " + ex);
+                    }
+                }
             }
 
         } catch (IOException e) {

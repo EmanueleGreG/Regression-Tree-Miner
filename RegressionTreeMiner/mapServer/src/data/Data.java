@@ -61,7 +61,7 @@ public final class Data {
 	public Data(String tableName) throws TrainingDataException {
 
 		DbAccess db = new DbAccess();
-		
+
 		try {
 			// Creazione della connessione con il DB
 			db.initConnection();
@@ -70,7 +70,7 @@ public final class Data {
 			// Ricavo il TableSchema
 			TableSchema tSchema = new TableSchema(db, tableName);
 
-			// Controllo| tabella vuota
+			// Controllo| tabella inesistente
 			if (tSchema.getNumberOfAttributes() == 0) {
 				throw new TrainingDataException("Table " + tableName + " does not exist.");
 			}
@@ -112,9 +112,7 @@ public final class Data {
 		} catch (EmptySetException e) {
 			throw new TrainingDataException("Empty training set.");
 				} finally {
-			if (db != null) {
 				db.closeConnection();
-			}
 		}
 
 	}
