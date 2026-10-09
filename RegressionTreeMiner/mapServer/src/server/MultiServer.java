@@ -37,7 +37,7 @@ public final class MultiServer {
 
             while (true) {
                 Socket client = serverSocket.accept();
-                System.out.println("Client connesso: " + client.getInetAddress());
+                System.out.println("Client connesso: " + client.getInetAddress() + " : " + client.getPort());
                 new ServerOneClient(client);
 
             }

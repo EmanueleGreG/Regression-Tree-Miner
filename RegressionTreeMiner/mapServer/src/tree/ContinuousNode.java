@@ -54,13 +54,11 @@ final class ContinuousNode extends SplitNode {
 			Double value = (Double) trainingSet.getExplanatoryValue(i, attribute.getIndex());
 			
 			if (value.doubleValue() != currentSplitValue.doubleValue()) {
-				// System.out.print(currentSplitValue +" var ");
 				double localVariance = new LeafNode(trainingSet, beginExampleIndex, i - 1).getVariance();
 				double candidateSplitVariance = localVariance;
 
 				localVariance = new LeafNode(trainingSet, i, endExampleIndex).getVariance();
 				candidateSplitVariance += localVariance;
-				// System.out.println(candidateSplitVariance);
 				if (bestMapSplit == null) {
 					bestMapSplit = new ArrayList<SplitInfo>();
 					bestMapSplit.add(new SplitInfo(currentSplitValue, beginExampleIndex, i - 1, 0, "<="));

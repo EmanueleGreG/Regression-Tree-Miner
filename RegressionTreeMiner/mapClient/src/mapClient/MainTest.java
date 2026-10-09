@@ -103,13 +103,10 @@ public final class MainTest {
 				return;
 			}
 
-			// Ricezione e stampa delle regole dell'albero 
-			String rules = in.readObject().toString();
-			System.out.println(rules);
-
-			// Stampa dell'albero
-			String treeStr = in.readObject().toString(); 
-			System.out.println(treeStr);
+			// Ricezione e stampa dell'albero
+			System.out.println("********* TREE **********\n");
+			System.out.println(in.readObject().toString());
+			System.out.println("*************************\n");
 
 			char risp = 'y';
 

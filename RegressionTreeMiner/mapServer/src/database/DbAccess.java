@@ -51,7 +51,6 @@ public final class DbAccess {
         String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID
                 + "&password="
                 + PASSWORD + "&serverTimezone=UTC";
-        System.out.println("Database connection String: " + connectionString);
 
         try {
             conn = DriverManager.getConnection(connectionString);

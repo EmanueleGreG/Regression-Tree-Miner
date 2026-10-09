@@ -104,10 +104,10 @@ final class ServerOneClient extends Thread {
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
 
-                        out.writeObject(tree.printRules());
-                        System.out.println("ANSWERING: rules sent");
+                        tree.printRules();
+                        tree.printTree();
 
-                        out.writeObject(tree.printTree());
+                        out.writeObject(tree.toString());
                         System.out.println("ANSWERING: tree sent");
 
                     } else if (obj.equals(2)) {
@@ -128,10 +128,10 @@ final class ServerOneClient extends Thread {
                         out.writeObject("OK");
                         System.out.println("ANSWERING: OK");
 
-                        out.writeObject(tree.printRules());
-                        System.out.println("ANSWERING: rules sent");
+                        tree.printRules();
+                        tree.printTree();
 
-                        out.writeObject(tree.printTree());
+                        out.writeObject(tree.toString());
                         System.out.println("ANSWERING: tree sent");
 
                     } else if (obj.equals(3)) {

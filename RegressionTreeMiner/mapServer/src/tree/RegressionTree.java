@@ -168,20 +168,14 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Restituisce la rappresentazione testuale completa dell'albero di
-	 * regressione, racchiudendo il contenuto prodotto da {@link #toString()}
-	 * tra un'intestazione e una linea di chiusura della sezione {@code TREE}.
-	 * La stringa è destinata all'invio al client durante la fase di
-	 * apprendimento o caricamento.
-	 *
-	 * @return rappresentazione testuale dell'intero albero di regressione
+	 * Stampa su standard output le informazioni dell'intero albero,
+	 * incluse le intestazioni di apertura e chiusura della sezione
+	 * {@code TREE}.
 	 */
-	public String printTree() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("********* TREE **********\n\n");
-		sb.append(toString());
-		sb.append("*************************\n");
-		return sb.toString();
+	public void printTree() {
+		System.out.println("********* TREE **********\n");
+		System.out.println(toString());
+		System.out.println("*************************\n");
 	}
 
 	/**
@@ -208,37 +202,38 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Restituisce la rappresentazione testuale delle regole di decisione
-	 * dell'albero, racchiuse tra un'intestazione e una linea di chiusura
-	 * della sezione {@code RULES}. La costruzione delle singole regole è
-	 * delegata a {@link #buildRules(String, StringBuilder)}. La stringa è
-	 * destinata all'invio al client durante la fase di apprendimento o
-	 * caricamento.
-	 *
-	 * @return rappresentazione testuale delle regole dell'albero
+	 * Scandisce ciascun ramo dell'albero completo dalla radice alla foglia
+	 * concatenando le informazioni dei nodi di split fino al nodo foglia.
+	 * In particolare, per ogni sotto-albero (oggetto {@code RegressionTree})
+	 * in {@code childTree[]} concatena le informazioni del nodo {@code root}:
+	 * se è di split discende ricorsivamente l'albero per ottenere le
+	 * informazioni del nodo sottostante (necessario per ricostruire le
+	 * condizioni in AND di ogni ramo-regola), se è di foglia termina
+	 * l'attraversamento visualizzando la regola.
 	 */
-	public String printRules() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("********* RULES **********\n\n");
-		buildRules("", sb);
-		sb.append("*************************\n");
-		return sb.toString();
+	public void printRules() {
+		System.out.println("********* RULES **********\n");
+		printRules("");
+		System.out.println("*************************\n");
 	}
 
 	/**
-	 * Metodo di supporto a {@link #rulesToString()}. Accumula in
-	 * {@code sb} le condizioni dei nodi di split incontrati lungo il
-	 * cammino, fino alle foglie.
+	 * Metodo di supporto a {@link #printRules()}. Concatena alle
+	 * informazioni in {@code current} (relative ai nodi di split del
+	 * livello superiore) quelle del nodo {@code root} del sotto-albero
+	 * corrente: se il nodo corrente è di split il metodo viene invocato
+	 * ricorsivamente, propagando le condizioni accumulate; se è di foglia,
+	 * visualizza tutte le informazioni concatenate fino alla regola
+	 * completa.
 	 *
-	 * @param current condizioni in AND accumulate dai nodi antecedenti
-	 * @param sb      buffer su cui accumulare le regole
+	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
+	 *                split antecedenti
 	 */
-	private void buildRules(String current, StringBuilder sb) {
+	private void printRules(String current) {
 		if (root instanceof LeafNode) {
-			sb.append(current)
-					.append(" ==> Class=")
-					.append(((LeafNode) root).getPredictedClassValue())
-					.append("\n");
+			System.out.println(current
+					+ " ==> Class="
+					+ ((LeafNode) root).getPredictedClassValue());
 		} else {
 			SplitNode splitRoot = (SplitNode) root;
 			for (int i = 0; i < childTree.length; i++) {
@@ -247,7 +242,7 @@ public final class RegressionTree implements Serializable {
 						+ info.getComparator()
 						+ info.getSplitValue();
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
-				childTree[i].buildRules(newCurrent, sb);
+				childTree[i].printRules(newCurrent);
 			}
 		}
 	}
