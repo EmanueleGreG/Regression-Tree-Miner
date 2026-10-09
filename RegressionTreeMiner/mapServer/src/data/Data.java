@@ -100,6 +100,7 @@ public final class Data {
 			classAttribute = new ContinuousAttribute(tSchema.getColumn(lastColumn).getColumnName(), lastColumn);
 
 			// Caricare gli esempi sul Dataset
+			// addAll aggiunge gli elementi della LinkedList nell'ArrayList data. Il codice ha un approccio posizionale
 			data.addAll(tData.getTransazioni(tableName));
 
 			// Definire il numero di esempi
