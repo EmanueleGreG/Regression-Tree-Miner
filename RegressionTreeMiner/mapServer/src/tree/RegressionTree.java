@@ -259,12 +259,13 @@ public final class RegressionTree implements Serializable {
 	 * @return valore di classe predetto per l'esempio classificato
 	 * @throws UnknownValueException  se l'indice ricevuto non seleziona un ramo
 	 *                                valido del nodo di split
-	 * @throws java.io.IOException    se si verifica un errore di comunicazione
+	 * @throws IOException    se si verifica un errore di comunicazione
 	 * @throws ClassNotFoundException se l'oggetto letto dallo stream non è
 	 *                                deserializzabile
 	 */
-	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
-			throws UnknownValueException, java.io.IOException, ClassNotFoundException, ArrayIndexOutOfBoundsException {
+	// dopo
+	public Double predictClass(ObjectInputStream in, ObjectOutputStream out)
+			throws UnknownValueException, IOException, ClassNotFoundException {
 		if (root instanceof LeafNode) {
 			return ((LeafNode) root).getPredictedClassValue();
 		} else {
