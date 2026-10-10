@@ -57,7 +57,7 @@ public final class DbAccess {
             System.out.println("Database connection established");
 
         } catch (SQLException e) {
-            throw new DatabaseConnectionException("Database connection failed.");
+            throw new DatabaseConnectionException(e);
 
         }
     }
@@ -71,7 +71,7 @@ public final class DbAccess {
         return conn;
     }
 
-       /**
+    /**
      * Chiude la connessione {@code conn} alla base di dati, se è stata
      * inizializzata. Se la connessione non è mai stata stabilita (ad esempio
      * perché {@link #initConnection()} è fallito) il metodo non effettua
@@ -84,7 +84,7 @@ public final class DbAccess {
             try {
                 conn.close();
             } catch (SQLException e) {
-                System.err.println("Database connection closing failed!");
+                System.err.println("[!] Database connection closing failed | " + e);
             }
         }
     }

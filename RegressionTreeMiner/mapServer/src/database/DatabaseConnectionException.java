@@ -18,4 +18,15 @@ public final class DatabaseConnectionException extends Exception {
     DatabaseConnectionException(String message) {
         super(message);
     }
+
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando la causa dell'eccezione, che viene così
+     * avvolta (wrap): il messaggio coincide con {@code cause.toString()}.
+     *
+     * @param cause eccezione originaria che ha provocato questa eccezione
+     */
+    DatabaseConnectionException(Throwable cause) {
+        super(cause);
+    }
 }

@@ -10,11 +10,13 @@ public final class EmptySetException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
-	/**
-     * Costruttore di default. Invoca il costruttore della superclasse
-     * {@link Exception} senza messaggio.
+    /**
+     * Costruttore di classe. Invoca il costruttore della superclasse
+     * {@link Exception} passando il messaggio descrittivo dell'errore.
+     *
+     * @param message messaggio che descrive la causa dell'eccezione
      */
-    EmptySetException() {
-        super();
+    EmptySetException(String message) {
+        super(message);
     }
 }

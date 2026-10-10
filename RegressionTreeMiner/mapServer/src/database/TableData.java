@@ -75,7 +75,7 @@ public final class TableData {
             query += c.getColumnName();
         }
         if (tSchema.getNumberOfAttributes() == 0)
-            throw new SQLException();
+            throw new SQLException("Table " + table + " does not exist or has no supported columns");
         query += (" FROM " + table);
 
         statement = db.getConnection().createStatement();
@@ -94,7 +94,7 @@ public final class TableData {
         rs.close();
         statement.close();
         if (empty)
-            throw new EmptySetException();
+            throw new EmptySetException("Table " + table + " has no tuples");
 
         return transSet;
 
