@@ -94,7 +94,7 @@ public final class TableData {
         rs.close();
         statement.close();
         if (empty)
-            throw new EmptySetException("Table " + table + " has no tuples");
+            throw new EmptySetException("Table " + table + " is empty");
 
         return transSet;
 
