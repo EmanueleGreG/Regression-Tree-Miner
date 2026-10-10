@@ -27,8 +27,20 @@ final class ServerOneClient extends Thread {
     /** Stream di input dal client. */
     private ObjectInputStream in;
 
+    /** Identificativo del client servito, nel formato indirizzo:porta. */
+    private final String clientId;
+
     /**
-     * Costruttore di classe. Inizializza il socket e apre gli stream oggetto
+     * Contatore delle connessioni accettate dall'avvio del server. Viene
+     * incrementato a ogni nuovo client e fornisce un numero progressivo che
+     * identifica rapidamente la connessione nei messaggi del server, in
+     * aggiunta a indirizzo e porta del client.
+     */
+    private static int clientCount;
+
+    /**
+     * Costruttore di classe. Inizializza il socket e l'identificativo del
+     * client e apre gli stream oggetto
      * verso il client, quindi avvia il thread invocando {@code start()}.
      *
      * @param s socket relativo al client da servire
@@ -36,6 +48,8 @@ final class ServerOneClient extends Thread {
      */
     ServerOneClient(Socket s) throws IOException {
         socket = s;
+        clientCount++;
+        clientId = "#" + clientCount + " " + socket.getInetAddress() + " : " + socket.getPort();
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
         in = new ObjectInputStream(socket.getInputStream());
@@ -65,28 +79,30 @@ final class ServerOneClient extends Thread {
                 try {
                     Object obj = in.readObject();
 
-                    System.out.println("RECEIVED: " + obj);
+                    System.out.println("[client " + clientId + "] RECEIVED: " + obj);
 
                     if (obj.equals(0)) {
                         // Starting data acquisition phase!
                         tableName = (String) in.readObject();
-                        System.out.println("tablename: " + tableName);
+                        System.out.println("[client " + clientId + "] tablename: " + tableName);
 
                         try {
                             trainingSet = new Data(tableName);
                         } catch (TrainingDataException e) {
-                            out.writeObject("[!] [SERVER] Data acquisition failed on table \"" + tableName + "\" | " + e);
-                            System.err.println("[!] Data acquisition failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                            out.writeObject(
+                                    "[!] [SERVER] Data acquisition failed on table \"" + tableName + "\" | " + e);
+                            System.err.println("[!] Data acquisition failed (client " + clientId + ") | "
+                                    + e.getClass().getSimpleName());
                             continue;
                         }
 
                         out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
+                        System.out.println("[client " + clientId + "] ANSWERING: OK");
 
                     } else if (obj.equals(1)) {
                         // Starting learning phase!
 
-                        System.out.println("Starting learning phase!");
+                        System.out.println("[client " + clientId + "] Starting learning phase!");
                         tree = new RegressionTree(trainingSet);
 
                         try {
@@ -94,40 +110,50 @@ final class ServerOneClient extends Thread {
 
                         } catch (IOException e) {
                             out.writeObject("[!] [SERVER] Tree saving failed on file \"" + tableName + ".dmp\" | " + e);
-                            System.err.println("[!] Tree saving failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                            System.err.println("[!] Tree saving failed (client " + clientId + ") | "
+                                    + e.getClass().getSimpleName());
                             continue;
                         }
 
                         out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
+                        System.out.println("[client " + clientId + "] ANSWERING: OK");
 
-                        tree.printRules();
-                        tree.printTree();
+                        synchronized (System.out) {
+                            System.out.println("[client " + clientId + "] RULES AND TREE:");
+                            tree.printRules();
+                            tree.printTree();
+                        }
 
                         out.writeObject(tree.toString());
-                        System.out.println("ANSWERING: tree sent");
+                        System.out.println("[client " + clientId + "] ANSWERING: tree sent");
 
                     } else if (obj.equals(2)) {
                         // Starting loading phase
                         tableName = (String) in.readObject();
+                        System.out.println("[client " + clientId + "] tablename: " + tableName);
 
                         try {
                             tree = RegressionTree.carica(tableName + ".dmp");
 
                         } catch (IOException | ClassNotFoundException e) {
-                            out.writeObject("[!] [SERVER] Tree loading failed from file \"" + tableName + ".dmp\" | " + e);
-                            System.err.println("[!] Tree loading failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                            out.writeObject(
+                                    "[!] [SERVER] Tree loading failed from file \"" + tableName + ".dmp\" | " + e);
+                            System.err.println("[!] Tree loading failed (client " + clientId + ") | "
+                                    + e.getClass().getSimpleName());
                             continue;
                         }
 
                         out.writeObject("OK");
-                        System.out.println("ANSWERING: OK");
+                        System.out.println("[client " + clientId + "] ANSWERING: OK");
 
-                        tree.printRules();
-                        tree.printTree();
+                        synchronized (System.out) {
+                            System.out.println("[client " + clientId + "] RULES AND TREE:");
+                            tree.printRules();
+                            tree.printTree();
+                        }
 
                         out.writeObject(tree.toString());
-                        System.out.println("ANSWERING: tree sent");
+                        System.out.println("[client " + clientId + "] ANSWERING: tree sent");
 
                     } else if (obj.equals(3)) {
                         // Starting prediction phase!
@@ -135,34 +161,41 @@ final class ServerOneClient extends Thread {
                             Double predictClass = tree.predictClass(in, out);
                             out.writeObject("OK");
                             out.writeObject(predictClass);
-                            System.out.println("ANSWERING: OK -> " + predictClass);
+                            System.out.println("[client " + clientId + "] ANSWERING: OK -> " + predictClass);
 
                         } catch (UnknownValueException e) {
-                            out.writeObject("[!] [SERVER] Prediction failed on tree \"" + tableName + "\": wrong input | " + e);
-                            System.err.println("[!] Wrong input (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                            out.writeObject(
+                                    "[!] [SERVER] Prediction failed on tree \"" + tableName + "\": wrong input | " + e);
+                            System.err.println(
+                                    "[!] Wrong input (client " + clientId + ") | " + e.getClass().getSimpleName());
 
                         } catch (ClassNotFoundException e) {
-                            out.writeObject("[!] [SERVER] Prediction failed on tree \"" + tableName + "\": unreadable answer | " + e);
-                            System.err.println("[!] Unreadable answer (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                            out.writeObject("[!] [SERVER] Prediction failed on tree \"" + tableName
+                                    + "\": unreadable answer | " + e);
+                            System.err.println("[!] Unreadable answer (client " + clientId + ") | "
+                                    + e.getClass().getSimpleName());
                         }
                     }
 
                 } catch (ClassNotFoundException e) {
-                    System.err.println("[!] Unrecognized request (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                    System.err.println(
+                            "[!] Unrecognized request (client " + clientId + ") | " + e.getClass().getSimpleName());
                 }
             }
         } catch (EOFException e) {
-            System.out.println("Client disconnected: " + socket.getInetAddress() + " : " + socket.getPort());
+            System.out.println("Client disconnected: " + clientId);
 
         } catch (IOException e) {
-            System.err.println("[!] Communication with client failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+            System.err.println(
+                    "[!] Communication with client failed (client " + clientId + ") | " + e.getClass().getSimpleName());
 
         } finally {
             try {
                 socket.close();
 
             } catch (IOException e) {
-                System.err.println("[!] Socket closing failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
+                System.err.println(
+                        "[!] Socket closing failed (client " + clientId + ") | " + e.getClass().getSimpleName());
 
             }
         }

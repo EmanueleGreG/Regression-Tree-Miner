@@ -150,7 +150,7 @@ public final class MainTest {
 			} while (Character.toUpperCase(risp) == 'Y');
 
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println(e.toString());
+			System.out.println("[!] Communication with server failed | " + e);
 
 		}
 	}
