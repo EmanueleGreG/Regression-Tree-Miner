@@ -37,25 +37,25 @@ public final class MultiServer {
      */
     private void run() {
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
-            System.out.println("Server avviato sulla porta: " + PORT);
+             System.out.println("Server started on port: " + PORT);
 
             while (true) {
                 Socket client = serverSocket.accept();
-                System.out.println("Client connesso: " + client.getInetAddress() + " : " + client.getPort());
+                System.out.println("Client connected: " + client.getInetAddress() + " : " + client.getPort());
                 try {
                     new ServerOneClient(client);
                 } catch (IOException e) {
-                    System.err.println("Client connection failed: " + e);
+                    System.err.println("[!] Client connection failed | " + e);
                     try {
                         client.close();
                     } catch (IOException ex) {
-                        System.err.println("Socket not closed: " + ex);
+                        System.err.println("[!] Socket closing failed | " + ex);
                     }
                 }
             }
 
         } catch (IOException e) {
-            System.err.println("Error: " + e);
+             System.err.println("[!] Server failed on port " + PORT + " | " + e);
 
         }
     }

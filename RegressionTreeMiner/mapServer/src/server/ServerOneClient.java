@@ -73,9 +73,8 @@ final class ServerOneClient extends Thread {
                         try {
                             trainingSet = new Data(tableName);
                         } catch (TrainingDataException e) {
-                            System.err.println("Data acquisition failed");
-                            System.err.println("ANSWERING (error): " + e.toString());
-                            out.writeObject("\n[!] DATA ACQUISITION FAILED\n" + e.toString());
+                            out.writeObject("[!] [SERVER] Data acquisition failed on table \"" + tableName + "\" | " + e);
+                            System.err.println("[!] Data acquisition failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
                             continue;
                         }
 
@@ -92,9 +91,8 @@ final class ServerOneClient extends Thread {
                             tree.salva(tableName + ".dmp");
 
                         } catch (IOException e) {
-                            System.err.println("Tree saving failed");
-                            System.err.println("ANSWERING (error): " + e.toString());
-                            out.writeObject("\n[!] TREE SAVING FAILED\n" + e.toString());
+                            out.writeObject("[!] [SERVER] Tree saving failed on file \"" + tableName + ".dmp\" | " + e);
+                            System.err.println("[!] Tree saving failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
                             continue;
                         }
 
@@ -115,11 +113,9 @@ final class ServerOneClient extends Thread {
                             tree = RegressionTree.carica(tableName + ".dmp");
 
                         } catch (IOException | ClassNotFoundException e) {
-                            System.err.println("Tree loading failed");
-                            System.err.println("ANSWERING (error): " + e.toString());
-                            out.writeObject("\n[!] TREE LOADING FAILED\n" + e.toString());
+                            out.writeObject("[!] [SERVER] Tree loading failed from file \"" + tableName + ".dmp\" | " + e);
+                            System.err.println("[!] Tree loading failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
                             continue;
-
                         }
 
                         out.writeObject("OK");
@@ -139,30 +135,32 @@ final class ServerOneClient extends Thread {
                             out.writeObject(predictClass);
                             System.out.println("ANSWERING: OK -> " + predictClass);
 
-                        } catch (UnknownValueException | ClassNotFoundException e) {
-                            out.writeObject("\n[!] WRONG INPUT\n" + e.toString());
-                            System.err.println("ANSWERING (error): " + e.toString());
+                        } catch (UnknownValueException e) {
+                            out.writeObject("[!] [SERVER] Prediction failed on tree \"" + tableName + "\": wrong input | " + e);
+                            System.err.println("[!] Wrong input (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
 
+                        } catch (ClassNotFoundException e) {
+                            out.writeObject("[!] [SERVER] Prediction failed on tree \"" + tableName + "\": unreadable answer | " + e);
+                            System.err.println("[!] Unreadable answer (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
                         }
                     }
 
                 } catch (ClassNotFoundException e) {
-                    System.err.println("Unrecognized command from client: " + e.toString());
-
+                    System.err.println("[!] Unrecognized request (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
                 }
             }
         } catch (EOFException e) {
-            System.out.println("Client disconnected.");
+            System.out.println("Client disconnected: " + socket.getInetAddress() + " : " + socket.getPort());
 
         } catch (IOException e) {
-            System.err.println("Communication error with client: " + e.toString());
+            System.err.println("[!] Communication with client failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
 
         } finally {
             try {
                 socket.close();
 
             } catch (IOException e) {
-                System.err.println("Socket not closed: " + e);
+                System.err.println("[!] Socket closing failed (client " + socket.getInetAddress() + ":" + socket.getPort() + ") | " + e.getClass().getSimpleName());
 
             }
         }
