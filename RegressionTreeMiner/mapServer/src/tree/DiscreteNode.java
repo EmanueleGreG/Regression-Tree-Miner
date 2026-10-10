@@ -32,7 +32,7 @@ final class DiscreteNode extends SplitNode {
      * con ciascuno dei valori discreti che l'attributo assume nel
      * sotto-insieme di training corrente (ossia la porzione di
      * {@code trainingSet} compresa tra {@code beginExampleIndex} e
-     * {@code endExampleIndex}), quindi popola il Set {@code mapSplit}
+     * {@code endExampleIndex}), quindi popola la lista {@code mapSplit}
      * con tali oggetti.
      *
      * @param trainingSet       training set complessivo
@@ -65,7 +65,7 @@ final class DiscreteNode extends SplitNode {
      * contenuto nell'attributo {@code splitValue} di ciascuno degli
      * oggetti {@code SplitInfo} collezionati in {@code mapSplit} e
      * restituisce l'identificativo dello split (indice della posizione
-     * nel Set {@code mapSplit}) con cui il test è positivo.
+     * nella lista {@code mapSplit}) con cui il test è positivo.
      *
      * @param value valore discreto dell'attributo che si vuole testare
      * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo

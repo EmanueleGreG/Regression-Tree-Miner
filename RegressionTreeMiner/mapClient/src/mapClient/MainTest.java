@@ -24,9 +24,12 @@ public final class MainTest {
 	 * del server, apre la connessione socket e i relativi stream oggetto,
 	 * quindi dialoga con il server: invia la scelta dell'utente (apprendimento
 	 * dai dati oppure caricamento da archivio) e il nome della tabella/file,
-	 * riceve e stampa le regole dell'albero e infine, ciclicamente, gestisce
-	 * la fase di predizione inoltrando al server la scelta del ramo ad ogni
-	 * nodo di split. In caso di host non risolvibile
+	 * riceve e stampa la struttura dell'albero e infine, ciclicamente su
+	 * richiesta dell'utente, gestisce la fase di predizione inoltrando al
+	 * server la scelta del ramo ad ogni nodo di split. Se il server risponde
+	 * con un messaggio di errore in fase di acquisizione, apprendimento o
+	 * caricamento, il client lo stampa e termina; in fase di predizione lo
+	 * stampa e consente di ripetere. In caso di host non risolvibile
 	 * ({@link UnknownHostException}) o di errori di comunicazione
 	 * ({@link IOException}, {@link ClassNotFoundException}) stampa il messaggio
 	 * relativo e termina.

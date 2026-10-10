@@ -17,9 +17,10 @@ import server.UnknownValueException;
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
  * sotto-albero caratterizzato da un nodo radice ({@code root}) e da un
  * array di sotto-alberi figli ({@code childTree[]}). La classe espone i metodi
- * per l'apprendimento ricorsivo dell'albero
- * a partire dal training set e per la rappresentazione testuale
- * dell'albero appreso e delle regole di decisione associate.
+ * per l'apprendimento ricorsivo dell'albero a partire dal training set, per
+ * la rappresentazione testuale dell'albero appreso e delle regole di
+ * decisione associate, per la predizione interattiva con il client e per
+ * il salvataggio e caricamento dell'albero su file (serializzazione).
  */
 public final class RegressionTree implements Serializable {
 
@@ -46,7 +47,7 @@ public final class RegressionTree implements Serializable {
 	/**
 	 * Costruttore di classe. Istanzia un albero di regressione e avvia
 	 * l'induzione dell'albero a partire dagli esempi del training set in
-	 * input. Il numero minimo di esempi per foglia è fissato al 10%
+	 * input. Il numero massimo di esempi per foglia è fissato al 10%
 	 * della dimensione del training set.
 	 *
 	 * @param trainingSet training set complessivo su cui apprendere l'albero
@@ -65,7 +66,8 @@ public final class RegressionTree implements Serializable {
 	 * @param trainingSet             training set complessivo
 	 * @param begin                   indice iniziale del sotto-insieme di training
 	 * @param end                     indice finale del sotto-insieme di training
-	 * @param numberOfExamplesPerLeaf numero minimo di esempi per foglia
+	 * @param numberOfExamplesPerLeaf numero massimo di esempi che una foglia può
+	 *                                contenere
 	 * @return {@code true} se il sotto-insieme può essere coperto da una foglia,
 	 *         {@code false} altrimenti
 	 */
@@ -74,9 +76,12 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Per ciascun attributo indipendente istanzia il {@link DiscreteNode}
-	 * associato e seleziona il nodo di split con minore varianza tra i
-	 * {@code DiscreteNode} istanziati. Ordina la porzione di
+	 * Per ciascun attributo indipendente istanzia, riconoscendone il tipo
+	 * tramite RTTI ({@code instanceof}), il {@link DiscreteNode} o il
+	 * {@link ContinuousNode} associato e lo inserisce in un {@code TreeSet},
+	 * ordinato rispetto alla varianza di split ({@link SplitNode#compareTo}).
+	 * Seleziona come migliore il primo elemento del {@code TreeSet}, ossia il
+	 * nodo di split con varianza minore. Ordina la porzione di
 	 * {@code trainingSet} corrente (tra {@code begin} ed {@code end})
 	 * rispetto all'attributo indipendente del nodo di split selezionato e
 	 * restituisce il nodo scelto.
@@ -137,7 +142,8 @@ public final class RegressionTree implements Serializable {
 	 * Ricorsivamente, per ogni oggetto {@code RegressionTree} in
 	 * {@code childTree[]} viene re-invocato {@code learnTree()} su una
 	 * porzione ridotta del sotto-insieme attuale. Nel caso in cui il nodo
-	 * di split non origini figli, il nodo viene trasformato in foglia.
+	 * di split non origini più di un figlio, il nodo viene trasformato in
+	 * foglia.
 	 *
 	 * @param trainingSet             training set complessivo
 	 * @param begin                   indice iniziale del sotto-insieme di training
@@ -248,8 +254,9 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Variante della predizione per esecuzione client/server. Attraversa
-	 * l'albero delegando al client, tramite socket, la scelta del ramo ad
+	 * Predice il valore di classe di un nuovo esempio in modalità
+	 * client/server. Attraversa l'albero delegando al client, tramite
+	 * socket, la scelta del ramo ad
 	 * ogni nodo di split: invia {@code "QUERY"} seguito dal testo della
 	 * domanda, quindi legge dal client l'indice del ramo selezionato.
 	 * Raggiunta una foglia restituisce il valore di classe predetto.
@@ -260,8 +267,8 @@ public final class RegressionTree implements Serializable {
 	 * @throws UnknownValueException  se l'indice ricevuto non seleziona un ramo
 	 *                                valido del nodo di split
 	 * @throws IOException    se si verifica un errore di comunicazione
-	 * @throws ClassNotFoundException se l'oggetto letto dallo stream non è
-	 *                                deserializzabile
+	 * @throws ClassNotFoundException se la classe dell'oggetto ricevuto dallo
+	 *                                stream non viene trovata
 	 */
 	public Double predictClass(ObjectInputStream in, ObjectOutputStream out)
 			throws UnknownValueException, IOException, ClassNotFoundException {

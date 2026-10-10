@@ -8,7 +8,8 @@ import java.util.TreeSet;
  * Classe concreta che modella un attributo a valori discreti estendendo la
  * superclasse {@link Attribute}. Un attributo discreto è caratterizzato,
  * oltre che da nome e indice ereditati dalla superclasse, da un insieme
- * finito di valori che può assumere, memorizzati in un array di stringhe.
+ * finito di valori che può assumere, memorizzati in un insieme ordinato di
+ * stringhe.
  */
 
 public final class DiscreteAttribute extends Attribute implements Iterable<String> {
@@ -27,7 +28,7 @@ public final class DiscreteAttribute extends Attribute implements Iterable<Strin
      *
      * @param name   nome simbolico dell'attributo
      * @param index  identificativo numerico dell'attributo
-     * @param values array contenente i valori discreti ammissibili
+     * @param values insieme contenente i valori discreti ammissibili
      */
     DiscreteAttribute(String name, int index, Set<String> values) {
         super(name, index);
@@ -45,7 +46,9 @@ public final class DiscreteAttribute extends Attribute implements Iterable<Strin
 
     /**
      * Itera il Set {@code values} restituendo i valori discreti memorizzati
-     * in esso
+     * in esso, in ordine crescente.
+     *
+     * @return iteratore sui valori discreti dell'attributo
      */
     @Override
     public Iterator<String> iterator() {

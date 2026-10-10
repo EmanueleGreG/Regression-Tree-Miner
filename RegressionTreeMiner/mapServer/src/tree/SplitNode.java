@@ -12,7 +12,7 @@ import java.util.ArrayList;
  * attributo indipendente e da esso si dipartono uno o più rami, uno per
  * ogni possibile esito del test. La classe espone, tramite la inner class
  * {@link SplitInfo}, le informazioni descrittive di ciascun ramo.
- * Le sottoclassi concrete (es. {@link DiscreteNode}) implementano i
+ * Le sottoclassi concrete {@link DiscreteNode} e {@link ContinuousNode} implementano i
  * metodi astratti per generare gli split candidati e valutare la
  * condizione di test.
  */
@@ -40,7 +40,7 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 		/** Indice finale del sotto-intervallo del training set. */
 		private int endIndex;
 
-		/** Numero di split (nodi figli) originanti dal nodo corrente. */
+		/** Indice progressivo del figlio (ramo) originato dal nodo corrente. */
 		private int numberChild;
 
 		/**
@@ -144,8 +144,8 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	private Attribute attribute;
 
 	/**
-	 * ArrayList di dimensione pari al numero dei possibili valori di test,
-	 * necessario a memorizzare gli split candidati
+	 * Lista (ArrayList) di dimensione pari al numero dei possibili valori di
+	 * test, necessaria a memorizzare gli split candidati.
 	 */
 	List<SplitInfo> mapSplit = new ArrayList<SplitInfo>();
 
@@ -157,7 +157,7 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 
 	/**
 	 * Metodo astratto per generare le informazioni necessarie per ciascuno
-	 * degli split candidati e popolare il Set {@code mapSplit}.
+	 * degli split candidati e popolare la lista {@code mapSplit}.
 	 *
 	 * @param trainingSet       training set complessivo
 	 * @param beginExampelIndex indice iniziale del sotto-insieme di training
@@ -174,8 +174,8 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 *
 	 * @param value valore dell'attributo che si vuole testare rispetto a tutti gli
 	 *              split
-	 * @return identificativo del ramo (indice in {@code mapSplit.get()})
-	 *         selezionato dal test
+	 * @return identificativo del ramo (indice in {@code mapSplit}) selezionato
+	 *         dal test, o {@code -1} se nessun ramo soddisfa il test
 	 */
 	abstract int testCondition(Object value);
 
@@ -183,8 +183,8 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	 * Costruttore di classe. Invoca il costruttore della superclasse,
 	 * ordina i valori dell'attributo di input per gli esempi compresi tra
 	 * {@code beginExampleIndex} e {@code endExampleIndex} e sfrutta questo
-	 * ordinamento per determinare i possibili split e popolare il Set
-	 * {@code mapSplit.get()}. Computa inoltre lo SSE ({@code splitVariance})
+	 * ordinamento per determinare i possibili split e popolare la lista
+	 * {@code mapSplit}. Computa inoltre lo SSE ({@code splitVariance})
 	 * per l'attributo usato nello split sulla base del partizionamento
 	 * indotto, calcolato come somma degli SSE ottenuti su ciascuno
 	 * {@link SplitInfo} collezionato in {@code mapSplit}.
@@ -233,17 +233,17 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	/**
 	 * Restituisce il numero di rami originanti nel nodo corrente.
 	 *
-	 * @return cardinalità del Set {@code mapSplit.size()}
+	 * @return cardinalità della lista {@code mapSplit}
 	 */
 	int getNumberOfChildren() {
 		return mapSplit.size();
 	}
 
 	/**
-	 * Restituisce le informazioni per il ramo {@code child} di
-	 * {@code mapSplit.get()}.
+	 * Restituisce le informazioni per il ramo {@code child} della lista
+	 * {@code mapSplit}.
 	 *
-	 * @param child indice del ramo nel Set {@code mapSplit}
+	 * @param child indice del ramo nella lista {@code mapSplit}
 	 * @return oggetto {@link SplitInfo} corrispondente al ramo richiesto
 	 */
 	SplitInfo getSplitInfo(int child) {

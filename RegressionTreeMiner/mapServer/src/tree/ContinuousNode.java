@@ -33,9 +33,12 @@ final class ContinuousNode extends SplitNode {
 	}
 
 	/**
-	 * Implementazione del metodo astratto necessario a generare le informazioni
-	 * necessarie per ciascuno degli split candidati e popolare il Set
-	 * {@code mapSplit}.
+	 * Implementazione del metodo astratto della superclasse. Scandisce gli
+	 * esempi, ordinati rispetto all'attributo, e valuta come soglia candidata
+	 * ogni valore dopo il quale l'attributo cambia, calcolando lo SSE dei due
+	 * sotto-insiemi indotti ({@code <=} e {@code >}). Popola la lista
+	 * {@code mapSplit} con i due {@code SplitInfo} della soglia migliore
+	 * (SSE minimo); il ramo {@code >} viene rimosso se copre un solo esempio.
 	 *
 	 * @param trainingSet       training set complessivo
 	 * @param beginExampleIndex indice iniziale del sotto-insieme di training
@@ -91,23 +94,24 @@ final class ContinuousNode extends SplitNode {
 
 	/**
 	 * Implementazione del metodo astratto che modella la condizione di test del
-	 * nodo di split. Poiché un attributo continuo, il valore in input viene
-	 * confrontato rispetto alla soglia: se minore o uguale ad essa il test
-	 * seleziona il ramo {@code 0} (condizione {@code <=}), altrimenti il ramo
-	 * {@code 1} (condizione {@code >}).
+	 * nodo di split. Trattandosi di un attributo continuo, il valore in input
+	 * viene confrontato con la soglia: se minore o uguale ad essa il test
+	 * seleziona il ramo {@code 0} (condizione {@code <=}), se maggiore il ramo
+	 * {@code 1} (condizione {@code >}), purché esista.
 	 *
 	 * @param value valore continuo dell'attributo che si vuole testare rispetto
 	 *              alla soglia di split
 	 * @return identificativo del ramo (indice in {@code mapSplit}) selezionato
-	 *         dal test
+	 *         dal test, o {@code -1} se nessun ramo soddisfa il test (ad esempio
+	 *         per {@code NaN} o ramo {@code >} assente)
 	 */
 	int testCondition(Object value) {
 		Double v = (Double) value;
 		Double threshold = (Double) mapSplit.get(0).getSplitValue();
 		if (v <= threshold) {
 			return 0;
-			// condizione esplicita: esclude NaN e verifica che il ramo ">" esista
 		} else if (v > threshold && mapSplit.size() > 1) {
+			// condizione esplicita: esclude NaN e verifica che il ramo ">" esista
 			return 1;
 		} else {
 			return -1;
@@ -115,10 +119,11 @@ final class ContinuousNode extends SplitNode {
 	}
 
 	/**
-	 * Concatena le informazioni di ciascun test (attributo, esempi coperti,
-	 * varianza di split) in un'unica {@code String}.
+	 * Invoca il metodo {@code toString()} della superclasse,
+	 * specializzandolo per nodi di split a valori continui tramite
+	 * l'aggiunta del prefisso {@code "CONTINUOUS "}.
 	 *
-	 * @return rappresentazione testuale del nodo di split e dei suoi rami
+	 * @return rappresentazione testuale del nodo di split continuo
 	 */
 	public String toString() {
 		return "CONTINUOUS " + super.toString();

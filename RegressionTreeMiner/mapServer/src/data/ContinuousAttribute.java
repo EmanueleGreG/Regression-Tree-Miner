@@ -2,9 +2,9 @@ package data;
 
 /**
  * Classe concreta che modella un attributo a valori continui (numerici)
- * estendendo la superclasse {@link Attribute}. In questa fase del progetto
- * viene utilizzata principalmente per rappresentare l'attributo di classe
- * (la variabile target da predire) del training set.
+ * estendendo la superclasse {@link Attribute}. Viene utilizzata sia per
+ * rappresentare l'attributo di classe (la variabile target da predire) sia
+ * per gli attributi indipendenti numerici del training set.
  */
 public final class ContinuousAttribute extends Attribute {
 

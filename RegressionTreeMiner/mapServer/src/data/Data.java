@@ -54,9 +54,11 @@ public final class Data {
 	 * @param tableName nome della tabella contenente il training set
 	 * @throws TrainingDataException se la connessione al database fallisce, la
 	 *                               tabella non esiste, ha meno di due colonne,
-	 *                               ha zero tuple, oppure l'attributo
-	 *                               corrispondente all'ultima colonna non è
-	 *                               numerico
+	 *                               ha zero tuple, l'attributo corrispondente
+	 *                               all'ultima colonna non è numerico, oppure si
+	 *                               verifica un errore nell'esecuzione delle
+	 *                               interrogazioni SQL; l'eventuale eccezione
+	 *                               originaria ne è la causa (wrap)
 	 */
 	public Data(String tableName) throws TrainingDataException {
 
@@ -127,7 +129,7 @@ public final class Data {
 	/**
 	 * Restituisce il numero di attributi indipendenti del training set.
 	 *
-	 * @return lunghezza del Set {@code explanatorySet}
+	 * @return cardinalità della lista {@code explanatorySet}
 	 */
 	public int getNumberOfExplanatoryAttributes() {
 		return explanatorySet.size();
@@ -157,7 +159,7 @@ public final class Data {
 
 	/**
 	 * Restituisce l'oggetto {@link Attribute} indicizzato da {@code index}
-	 * nel Set {@code explanatorySet}.
+	 * nella lista {@code explanatorySet}.
 	 *
 	 * @param index posizione dell'attributo nello schema
 	 * @return oggetto attributo indipendente corrispondente
@@ -226,11 +228,12 @@ public final class Data {
 	}
 
 	/**
-	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
-	 * restituisce il punto di separazione. Metodo di supporto per il
+	 * Partiziona la porzione [{@code inf}, {@code sup}] della lista
+	 * {@code data} rispetto a un elemento pivot e restituisce il punto di
+	 * separazione, per un attributo discreto. Metodo di supporto per il
 	 * quicksort.
 	 *
-	 * @param attribute attributo rispetto al quale partizionare
+	 * @param attribute attributo discreto rispetto al quale partizionare
 	 * @param inf       estremo inferiore della porzione da partizionare
 	 * @param sup       estremo superiore della porzione da partizionare
 	 * @return indice del punto di separazione
@@ -267,9 +270,10 @@ public final class Data {
 	}
 
 	/**
-	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
-	 * restituisce il punto di separazione, per un attributo continuo. Metodo
-	 * di supporto per il quicksort.
+	 * Partiziona la porzione [{@code inf}, {@code sup}] della lista
+	 * {@code data} rispetto a un elemento pivot e restituisce il punto di
+	 * separazione, per un attributo continuo. Metodo di supporto per il
+	 * quicksort.
 	 *
 	 * @param attribute attributo continuo rispetto al quale partizionare
 	 * @param inf       estremo inferiore della porzione da partizionare

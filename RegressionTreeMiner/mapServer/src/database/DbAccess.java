@@ -5,7 +5,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Classe che realizza l'accesso alla base di dati
+ * Classe che realizza l'accesso alla base di dati.
  */
 public final class DbAccess {
 
@@ -63,7 +63,7 @@ public final class DbAccess {
     }
 
     /**
-     * Restituisce l'oggetto {@link Connection} {@code conn}
+     * Restituisce l'oggetto {@link Connection} {@code conn}.
      * 
      * @return connessione
      */

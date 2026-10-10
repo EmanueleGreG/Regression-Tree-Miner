@@ -23,14 +23,14 @@ abstract class Node implements Serializable {
     private int idNode;
 
     /**
-     * Indice nell'array del training set del primo esempio coperto dal
-     * nodo corrente.
+     * Indice, nella lista degli esempi del training set, del primo esempio
+     * coperto dal nodo corrente.
      */
     private int beginExampleIndex;
 
     /**
-     * Indice nell'array del training set dell'ultimo esempio coperto dal
-     * nodo corrente. {@code beginExampleIndex} e {@code endExampleIndex}
+     * Indice, nella lista degli esempi del training set, dell'ultimo esempio
+     * coperto dal nodo corrente. {@code beginExampleIndex} e {@code endExampleIndex}
      * individuano un sotto-insieme di training.
      */
     private int endExampleIndex;

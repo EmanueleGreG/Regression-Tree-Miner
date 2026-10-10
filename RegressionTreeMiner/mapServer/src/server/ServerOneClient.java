@@ -48,9 +48,11 @@ final class ServerOneClient extends Thread {
      * Ciclo di servizio del client. Legge dallo stream i codici di richiesta
      * e li smista: {@code 0} acquisizione del training set, {@code 1}
      * apprendimento, {@code 2} caricamento dell'albero
-     * da archivio, {@code 3} predizione interattiva. Il ciclo termina quando
-     * il client chiude la connessione ({@link EOFException}); in ogni caso
-     * il socket viene chiuso al termine.
+     * da archivio, {@code 3} predizione interattiva. In caso di errore invia
+     * al client un messaggio dettagliato e stampa sul server una segnalazione
+     * sintetica. Il ciclo termina quando il client chiude la connessione
+     * ({@link EOFException}) o in caso di errore di comunicazione
+     * ({@link IOException}); in ogni caso il socket viene chiuso al termine.
      */
     @Override
     public void run() {
