@@ -263,7 +263,6 @@ public final class RegressionTree implements Serializable {
 	 * @throws ClassNotFoundException se l'oggetto letto dallo stream non è
 	 *                                deserializzabile
 	 */
-	// dopo
 	public Double predictClass(ObjectInputStream in, ObjectOutputStream out)
 			throws UnknownValueException, IOException, ClassNotFoundException {
 		if (root instanceof LeafNode) {

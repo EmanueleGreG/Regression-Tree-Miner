@@ -45,7 +45,7 @@ public final class DbAccess {
         try {
             Class.forName(DRIVER_CLASS_NAME);
         } catch (ClassNotFoundException e) {
-            throw new DatabaseConnectionException("Driver not found.");
+            throw new DatabaseConnectionException(e);
         }
 
         String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID

@@ -52,7 +52,7 @@ final class ContinuousNode extends SplitNode {
 
 		for (int i = beginExampleIndex + 1; i <= endExampleIndex; i++) {
 			Double value = (Double) trainingSet.getExplanatoryValue(i, attribute.getIndex());
-			
+
 			if (value.doubleValue() != currentSplitValue.doubleValue()) {
 				double localVariance = new LeafNode(trainingSet, beginExampleIndex, i - 1).getVariance();
 				double candidateSplitVariance = localVariance;
@@ -106,10 +106,11 @@ final class ContinuousNode extends SplitNode {
 		Double threshold = (Double) mapSplit.get(0).getSplitValue();
 		if (v <= threshold) {
 			return 0;
-		} else if(mapSplit.size() > 1) {
+			// condizione esplicita: esclude NaN e verifica che il ramo ">" esista
+		} else if (v > threshold && mapSplit.size() > 1) {
 			return 1;
 		} else {
-			return -1;  //non esiste
+			return -1;
 		}
 	}
 
