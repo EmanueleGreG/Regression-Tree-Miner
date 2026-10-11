@@ -27,7 +27,10 @@ final class ServerOneClient extends Thread {
     /** Stream di input dal client. */
     private ObjectInputStream in;
 
-    /** Identificativo del client servito, nel formato indirizzo:porta. */
+    /**
+     * Identificativo del client servito, nel formato
+     * {@code #numero indirizzo : porta}.
+     */
     private final String clientId;
 
     /**
@@ -39,9 +42,9 @@ final class ServerOneClient extends Thread {
     private static int clientCount;
 
     /**
-     * Costruttore di classe. Inizializza il socket e l'identificativo del
-     * client e apre gli stream oggetto
-     * verso il client, quindi avvia il thread invocando {@code start()}.
+     * Costruttore di classe. Incrementa il contatore delle connessioni,
+     * inizializza il socket e l'identificativo del client, apre gli stream
+     * oggetto verso il client e avvia il thread invocando {@code start()}.
      *
      * @param s socket relativo al client da servire
      * @throws IOException se si verifica un errore nell'apertura degli stream
@@ -61,12 +64,16 @@ final class ServerOneClient extends Thread {
     /**
      * Ciclo di servizio del client. Legge dallo stream i codici di richiesta
      * e li smista: {@code 0} acquisizione del training set, {@code 1}
-     * apprendimento, {@code 2} caricamento dell'albero
-     * da archivio, {@code 3} predizione interattiva. In caso di errore invia
-     * al client un messaggio dettagliato e stampa sul server una segnalazione
-     * sintetica. Il ciclo termina quando il client chiude la connessione
-     * ({@link EOFException}) o in caso di errore di comunicazione
-     * ({@link IOException}); in ogni caso il socket viene chiuso al termine.
+     * apprendimento, {@code 2} caricamento dell'albero da archivio, {@code 3}
+     * predizione interattiva. Dopo apprendimento o caricamento riuscito invia
+     * {@code "OK"} seguito dalla rappresentazione testuale dell'albero; in
+     * caso di errore invia al client un messaggio dettagliato e stampa sul
+     * server una segnalazione sintetica. Le richieste devono rispettare la
+     * sequenza del protocollo: {@code 1} presuppone una {@code 0} riuscita e
+     * {@code 3} un albero appreso o caricato. Il ciclo termina quando il
+     * client chiude la connessione ({@link EOFException}) o in caso di errore
+     * di comunicazione ({@link IOException}); in ogni caso il socket viene
+     * chiuso al termine.
      */
     @Override
     public void run() {
