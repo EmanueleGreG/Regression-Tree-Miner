@@ -1,18 +1,10 @@
-import data.TrainingDataException;
-import tree.RegressionTree;
 import server.MultiServer;
-import server.UnknownValueException;
 
 /**
- * Classe di test del progetto. Acquisisce da tastiera il nome della tabella
- * della base di dati contenente il training set, esegue l'apprendimento di un
- * {@link RegressionTree}, ne stampa le regole di decisione e la struttura
- * dell'albero e infine entra nella fase di predizione, durante la quale
- * l'utente può classificare nuovi esempi inseriti da tastiera. L'intero
- * processo è ripetibile su richiesta dell'utente. Gestisce inoltre le
- * eccezioni {@link TrainingDataException} (errata acquisizione del training
- * set) e {@link UnknownValueException} (valore non valido in fase di
- * predizione).
+ * Classe che modella il punto di avvio del lato server dell'applicazione
+ * client/server. Ricava da riga di comando la porta di ascolto e istanzia
+ * il {@link MultiServer}, che accetta le connessioni dei client e ne delega
+ * la gestione a thread dedicati.
  */
 
 public class MainTest {
@@ -27,13 +19,15 @@ public class MainTest {
 	private static final int MAX_PORT = 65535;
 
 	/**
-	 * Metodo {@code main} dell'applicazione. Acquisisce da tastiera la porta sulla
-	 * quale
-	 * verra' hostato il server. In caso di argomenti invalidi verra' sollevata
-	 * {@link NumberFormatException}
-	 * 
+	 * Metodo {@code main} dell'applicazione Server. Ricava da riga di comando la porta
+	 * su cui avviare il server e istanzia il {@link MultiServer}. L'argomento è
+	 * opzionale: in sua assenza viene usata la porta di default 8080. Se
+	 * l'argomento non è un intero valido ({@link NumberFormatException}),
+	 * l'errore viene segnalato e il server viene comunque avviato sulla porta
+	 * di default.
 	 *
-	 * @param args argomenti da riga di comando
+	 * @param args argomenti da riga di comando: {@code args[0]} (opzionale)
+	 *             porta su cui avviare il server
 	 */
 
 	public static void main(String[] args) {
