@@ -6,8 +6,8 @@ import server.MultiServer;
  * il {@link MultiServer}, che accetta le connessioni dei client e ne delega
  * la gestione a thread dedicati.
  */
-
 public class MainTest {
+
 
 	/** Porta di default su cui avviare il server. */
 	private static final int DEFAULT_PORT = 8080;
@@ -19,17 +19,18 @@ public class MainTest {
 	private static final int MAX_PORT = 65535;
 
 	/**
-	 * Metodo {@code main} dell'applicazione Server. Ricava da riga di comando la porta
-	 * su cui avviare il server e istanzia il {@link MultiServer}. L'argomento è
-	 * opzionale: in sua assenza viene usata la porta di default 8080. Se
-	 * l'argomento non è un intero valido ({@link NumberFormatException}),
-	 * l'errore viene segnalato e il server viene comunque avviato sulla porta
-	 * di default.
+	 * Metodo {@code main} dell'applicazione server. Ricava da riga di comando
+	 * la porta su cui avviare il server e istanzia il {@link MultiServer}.
+	 * L'argomento è opzionale: in sua assenza viene usata la porta di default
+	 * {@value #DEFAULT_PORT}. Se l'argomento non è un intero valido
+	 * ({@link NumberFormatException}) oppure è fuori dall'intervallo
+	 * [{@value #MIN_PORT}, {@value #MAX_PORT}]
+	 * ({@link IllegalArgumentException}), l'errore viene segnalato e il server
+	 * viene comunque avviato sulla porta di default.
 	 *
 	 * @param args argomenti da riga di comando: {@code args[0]} (opzionale)
 	 *             porta su cui avviare il server
 	 */
-
 	public static void main(String[] args) {
 		int requestedPort;
 		int port = DEFAULT_PORT;
@@ -47,7 +48,7 @@ public class MainTest {
 
 			} catch (IllegalArgumentException e) {
 				System.err.println("[!] Invalid port: " + args[0] + " | " + e);
-				System.out.println("Server will start on default port " + port);
+				System.out.println("Server will start on default port: " + port);
 			}
 
 		}
