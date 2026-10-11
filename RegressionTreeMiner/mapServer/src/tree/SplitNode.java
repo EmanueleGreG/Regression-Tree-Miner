@@ -12,7 +12,8 @@ import java.util.ArrayList;
  * attributo indipendente e da esso si dipartono uno o più rami, uno per
  * ogni possibile esito del test. La classe espone, tramite la inner class
  * {@link SplitInfo}, le informazioni descrittive di ciascun ramo.
- * Le sottoclassi concrete {@link DiscreteNode} e {@link ContinuousNode} implementano i
+ * Le sottoclassi concrete {@link DiscreteNode} e {@link ContinuousNode}
+ * implementano i
  * metodi astratti per generare gli split candidati e valutare la
  * condizione di test.
  */
@@ -266,9 +267,12 @@ abstract class SplitNode extends Node implements Comparable<SplitNode> {
 	}
 
 	/**
-	 * Confronta questo nodo con un altro rispetto all'information gain,
-	 * ossia in base al valore di {@code splitVariance} (varianza minore = gain
-	 * maggiore).
+	 * Confronta questo nodo di split con un altro in base alla varianza
+	 * (SSE) del partizionamento indotto, memorizzata in
+	 * {@code splitVariance}: una varianza minore indica uno split migliore,
+	 * in quanto produce sotto-insiemi più omogenei rispetto all'attributo di
+	 * classe. L'ordinamento così definito è usato per selezionare il nodo di
+	 * split migliore.
 	 *
 	 * @param o nodo di split da confrontare
 	 * @return 0 se le varianze sono uguali, -1 se quella corrente è minore, 1 se
