@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Regression Tree Miner - Server</title>
+</head>
+<body>
+Lato server di Regression Tree Miner, applicazione client/server per
+l'apprendimento di alberi di regressione a partire da dati memorizzati in
+una base di dati MySQL.
+
+<p>Il server resta in ascolto su una porta e serve ciascun client su un
+thread dedicato. Su richiesta del client acquisisce il training set da una
+tabella della base di dati, apprende l'albero di regressione e lo salva su
+file, oppure carica un albero salvato in precedenza; infine guida la fase
+di predizione, chiedendo al client il ramo da seguire a ogni nodo di split.</p>
+
+<p>Organizzazione dei package:</p>
+<ul>
+<li>{@link database}: accesso alla base di dati tramite JDBC.</li>
+<li>{@link data}: rappresentazione del training set.</li>
+<li>{@link tree}: apprendimento, predizione e serializzazione dell'albero.</li>
+<li>{@link server}: gestione delle connessioni e del protocollo con i client.</li>
+</ul>
+
+<p>Il punto di avvio è la classe {@code MainTest}, che riceve come argomento
+opzionale la porta di ascolto (default 8080).</p>
+</body>
+</html>
