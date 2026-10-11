@@ -33,12 +33,11 @@ final class ContinuousNode extends SplitNode {
 	}
 
 	/**
-	 * Implementazione del metodo astratto della superclasse. Scandisce gli
-	 * esempi, ordinati rispetto all'attributo, e valuta come soglia candidata
-	 * ogni valore dopo il quale l'attributo cambia, calcolando lo SSE dei due
-	 * sotto-insiemi indotti ({@code <=} e {@code >}). Popola la lista
-	 * {@code mapSplit} con i due {@code SplitInfo} della soglia migliore
-	 * (SSE minimo); il ramo {@code >} viene rimosso se copre un solo esempio.
+	 * Implementazione del metodo astratto della superclasse. Determina la
+	 * soglia di split con SSE minimo e popola {@code mapSplit} con i due rami
+	 * {@code <=} e {@code >}; il ramo {@code >} viene rimosso se copre un solo
+	 * esempio. Richiede che l'attributo assuma almeno due valori distinti nel
+	 * sotto-insieme, altrimenti solleva {@link NullPointerException}.
 	 *
 	 * @param trainingSet       training set complessivo
 	 * @param beginExampleIndex indice iniziale del sotto-insieme di training
