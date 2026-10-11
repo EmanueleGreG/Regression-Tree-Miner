@@ -15,9 +15,12 @@ public final class MultiServer {
     private int PORT = 8080;
 
     /**
-     * Costruisce un nuovo {@code MultiServer} che resterà in ascolto sulla porta
-     * specificata
-     * 
+     * Costruttore di classe. Inizializza la porta di ascolto e avvia il server
+     * invocando {@link #run()}. Poiché {@code run()} resta in attesa di
+     * connessioni in un ciclo infinito, il costruttore non restituisce il
+     * controllo al chiamante finché il server è attivo: termina solo in caso
+     * di errore sul {@link ServerSocket}.
+     *
      * @param port porta su cui il server dovrà mettersi in ascolto per accettare
      *             le connessioni dei client
      */
@@ -26,7 +29,7 @@ public final class MultiServer {
         run();
     }
 
-       /**
+    /**
      * Istanzia un {@link ServerSocket} sulla porta configurata e resta in
      * attesa di connessioni: per ogni client accettato istanzia un
      * {@link ServerOneClient} che ne gestisce il dialogo su un thread dedicato.
@@ -37,7 +40,7 @@ public final class MultiServer {
      */
     private void run() {
         try (ServerSocket serverSocket = new ServerSocket(PORT)) {
-             System.out.println("Server started on port: " + PORT);
+            System.out.println("Server started on port: " + PORT);
 
             while (true) {
                 Socket client = serverSocket.accept();
@@ -55,7 +58,7 @@ public final class MultiServer {
             }
 
         } catch (IOException e) {
-             System.err.println("[!] Server failed on port " + PORT + " | " + e);
+            System.err.println("[!] Server failed on port " + PORT + " | " + e);
 
         }
     }
