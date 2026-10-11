@@ -18,21 +18,29 @@ import server.UnknownValueException;
 public class MainTest {
 
 	/**
-	 * Metodo {@code main} dell'applicazione. Acquisisce da tastiera il nome
-	 * della tabella contenente i dati di addestramento, istanzia l'albero di
-	 * regressione, ne stampa le regole di decisione e la struttura
-	 * dell'albero, quindi predice il valore di classe per esempi specificati
-	 * dall'utente; l'operazione può essere ripetuta. In caso di errore
-	 * nell'acquisizione del training set ({@link TrainingDataException}) il
-	 * ciclo viene interrotto, mentre un valore non valido in fase di
-	 * predizione ({@link UnknownValueException}) viene segnalato e
-	 * l'esecuzione prosegue.
+	 * Metodo {@code main} dell'applicazione. Acquisisce da tastiera la porta sulla quale 
+	 * verra' hostato il server. In caso di argomenti invalidi verra' sollevata {@link NumberFormatException}
+	 * 
 	 *
-	 * @param args argomenti da riga di comando (non utilizzati)
+	 * @param args argomenti da riga di comando
 	 */
 
 	public static void main(String[] args) {
-		new MultiServer(8080);
-	}
+		int port = 8080;
 
+		if (args.length > 0) { 
+				try {
+					port = Integer.parseInt(args[0]);
+	
+				} catch (NumberFormatException e) {
+					System.out.println("INVALID PORT: " + args[0]);
+					System.err.println(e);
+					System.out.println("Server will start on default port " + port);
+				} 
+	
+			}
+
+		new MultiServer(port);
+		
+	}
 }
