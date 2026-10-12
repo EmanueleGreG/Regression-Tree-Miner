@@ -10,6 +10,16 @@ package utility;
 import java.io.*;
 import java.util.*;
 
+/**
+ * Classe di utilità, fornita da Lewis e Loftus, per l'acquisizione di input
+ * da tastiera ({@code System.in}). Legge token separati da spazi e li
+ * converte in stringhe o nei tipi primitivi ({@code int}, {@code long},
+ * {@code float}, {@code double}, {@code char}, {@code boolean}), gestendo
+ * internamente le eccezioni di parsing: in caso di input non valido
+ * restituisce un valore di default (ad esempio {@link Integer#MIN_VALUE},
+ * {@code NaN} o {@code null}) e, se abilitato, stampa un messaggio di errore
+ * incrementando un contatore.
+ */
 public class Keyboard {
 	// ************* Error Handling Section **************************
 

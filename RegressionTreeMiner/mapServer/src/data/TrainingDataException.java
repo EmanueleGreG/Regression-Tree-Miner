@@ -2,11 +2,12 @@ package data;
 
 /**
  * Eccezione controllata (checked) sollevata in fase di acquisizione del
- * training set quando la lettura dei dati non va a buon fine. In
- * particolare modella i casi di file inesistente, schema mancante,
- * training set vuoto oppure training set privo di variabile target
- * numerica. Viene sollevata dal costruttore della classe {@link Data} e
- * gestita dal codice chiamante (ad esempio la classe {@code MainTest}).
+ * training set dalla base di dati quando la lettura non va a buon fine. In
+ * particolare modella i casi di connessione al database fallita, tabella
+ * inesistente, tabella con meno di due colonne, tabella priva di tuple e
+ * ultima colonna (attributo target) non numerica. Viene sollevata dal
+ * costruttore della classe {@link Data} e gestita dal codice chiamante
+ * (la classe {@code server.ServerOneClient}).
  */
 public final class TrainingDataException extends Exception {
 
@@ -18,17 +19,18 @@ public final class TrainingDataException extends Exception {
      *
      * @param message messaggio che descrive la causa dell'eccezione
      */
-    protected TrainingDataException(String message) {
+    TrainingDataException(String message) {
         super(message);
     }
 
     /**
      * Costruttore di classe. Invoca il costruttore della superclasse
-     * {@link Exception} passando la causa dell'eccezione.
+     * {@link Exception} passando la causa dell'eccezione, che viene così
+     * avvolta (wrap): il messaggio coincide con {@code cause.toString()}.
      *
      * @param cause eccezione originaria che ha provocato questa eccezione
      */
-    protected TrainingDataException(Throwable cause) {
+    TrainingDataException(Throwable cause) {
         super(cause);
     }
 }

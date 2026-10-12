@@ -19,7 +19,7 @@ import java.util.List;
  * {@code "number"}). La classe implementa {@code Iterable<Column>} così da
  * consentire l'iterazione diretta sulle colonne che compongono lo schema.
  */
-public class TableSchema implements Iterable<Column> {
+public final class TableSchema implements Iterable<Column> {
 
     /** Lista ordinata delle colonne che compongono lo schema della tabella. */
     private List<Column> tableSchema = new ArrayList<Column>();

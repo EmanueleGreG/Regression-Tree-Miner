@@ -5,9 +5,9 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Classe che realizza l'accesso alla base di dati
+ * Classe che realizza l'accesso alla base di dati.
  */
-public class DbAccess {
+public final class DbAccess {
 
     /** Nome completo della classe driver JDBC per MySQL. */
     private final String DRIVER_CLASS_NAME = "com.mysql.cj.jdbc.Driver";
@@ -34,60 +34,58 @@ public class DbAccess {
     private Connection conn;
 
     /**
-     * Costruttore di classe. Permette, tramite {@code Class.forName()}, di caricare
-     * i driver per il database a cui si vuole accedere.
-     * 
-     * @throws DatabaseConnectionException per verificare che il caricamento dei
-     *                                     driver
-     *                                     stia funzionando correttamente.
+     * Impartisce al class loader l'ordine di caricare il driver mysql,
+     * inizializza la connessione riferita da {@code conn}.
+     *
+     * @throws DatabaseConnectionException in caso di driver non trovato o di
+     *                                     fallimento nella connessione al
+     *                                     database
      */
-    public DbAccess() throws DatabaseConnectionException {
+    public void initConnection() throws DatabaseConnectionException {
         try {
             Class.forName(DRIVER_CLASS_NAME);
         } catch (ClassNotFoundException e) {
-            throw new DatabaseConnectionException("Driver not found.");
+            throw new DatabaseConnectionException(e);
         }
-    }
 
-    /**
-     * Impartisce al class loader l’ordine di caricare il driver mysql,
-     * inizializza la connessione riferita da conn.
-     * 
-     * @throws DatabaseConnectionException in caso
-     *                                     di fallimento nella connessione al
-     *                                     database.
-     */
-    public void initConnection() throws DatabaseConnectionException {
-        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID + "&password="
+        String connectionString = DBMS + "://" + SERVER + ":" + PORT + "/" + DATABASE + "?user=" + USER_ID
+                + "&password="
                 + PASSWORD + "&serverTimezone=UTC";
-        System.out.println("Database connection String: " + connectionString);
 
         try {
             conn = DriverManager.getConnection(connectionString);
             System.out.println("Database connection established");
 
         } catch (SQLException e) {
-            throw new DatabaseConnectionException("Database connection failed.");
+            throw new DatabaseConnectionException(e);
 
         }
     }
 
     /**
-     * Restituisce l'oggetto {@link Connection} {@code conn}
+     * Restituisce l'oggetto {@link Connection} {@code conn}.
      * 
      * @return connessione
      */
-    public Connection getConnection() {
+    Connection getConnection() {
         return conn;
     }
 
     /**
-     * Chiude la connessione al database.
-     * 
-     * @throws SQLException nel caso di errori durante la chiusura della
-     *                      connessione.
+     * Chiude la connessione {@code conn} alla base di dati, se è stata
+     * inizializzata. Se la connessione non è mai stata stabilita (ad esempio
+     * perché {@link #initConnection()} è fallito) il metodo non effettua
+     * alcuna operazione. Un eventuale errore in fase di chiusura viene
+     * gestito internamente e segnalato su standard error, senza essere
+     * propagato al chiamante.
      */
-    public void closeConnection() throws SQLException {
-        conn.close();
+    public void closeConnection() {
+        if (conn != null) {
+            try {
+                conn.close();
+            } catch (SQLException e) {
+                System.err.println("[!] Database connection closing failed | " + e);
+            }
+        }
     }
 }

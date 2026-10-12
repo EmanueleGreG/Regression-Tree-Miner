@@ -9,7 +9,7 @@ import data.*;
  * quanti sono i valori distinti che l'attributo assume nel sotto-insieme
  * di training coperto dal nodo.
  */
-public final class DiscreteNode extends SplitNode {
+final class DiscreteNode extends SplitNode {
 
     private static final long serialVersionUID = 1L;
 
@@ -22,7 +22,7 @@ public final class DiscreteNode extends SplitNode {
      * @param endExampleIndex   indice finale del sotto-insieme di training
      * @param attribute         attributo discreto sul quale si definisce lo split
      */
-    protected DiscreteNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, DiscreteAttribute attribute) {
+    DiscreteNode(Data trainingSet, int beginExampleIndex, int endExampleIndex, DiscreteAttribute attribute) {
         super(trainingSet, beginExampleIndex, endExampleIndex, attribute);
     }
 
@@ -32,7 +32,7 @@ public final class DiscreteNode extends SplitNode {
      * con ciascuno dei valori discreti che l'attributo assume nel
      * sotto-insieme di training corrente (ossia la porzione di
      * {@code trainingSet} compresa tra {@code beginExampleIndex} e
-     * {@code endExampleIndex}), quindi popola il Set {@code mapSplit}
+     * {@code endExampleIndex}), quindi popola la lista {@code mapSplit}
      * con tali oggetti.
      *
      * @param trainingSet       training set complessivo
@@ -40,7 +40,7 @@ public final class DiscreteNode extends SplitNode {
      * @param endExampleIndex   indice finale del sotto-insieme di training
      * @param attribute         attributo discreto sul quale si definisce lo split
      */
-    protected void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
+    void setSplitInfo(Data trainingSet, int beginExampleIndex, int endExampleIndex, Attribute attribute) {
 
         int j = 0;
         for (int i = beginExampleIndex; i <= endExampleIndex; i++) {
@@ -65,13 +65,13 @@ public final class DiscreteNode extends SplitNode {
      * contenuto nell'attributo {@code splitValue} di ciascuno degli
      * oggetti {@code SplitInfo} collezionati in {@code mapSplit} e
      * restituisce l'identificativo dello split (indice della posizione
-     * nel Set {@code mapSplit}) con cui il test è positivo.
+     * nella lista {@code mapSplit}) con cui il test è positivo.
      *
      * @param value valore discreto dell'attributo che si vuole testare
      * @return indice del ramo di split corrispondente, o {@code -1} se nessun ramo
      *         soddisfa il test
      */
-    protected int testCondition(Object value) {
+    int testCondition(Object value) {
         int id = -1;
         for (int i = 0; i < mapSplit.size(); i++) {
             if (value.equals(mapSplit.get(i).getSplitValue())) {

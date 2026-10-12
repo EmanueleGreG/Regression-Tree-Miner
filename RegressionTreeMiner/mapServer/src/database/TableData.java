@@ -18,7 +18,7 @@ import java.util.TreeSet;
  * fornita da un oggetto {@link DbAccess} e allo schema ricavato da
  * {@link TableSchema}.
  */
-public class TableData {
+public final class TableData {
 
     /** Oggetto che gestisce l'accesso e la connessione alla base di dati. */
     private DbAccess db;
@@ -31,7 +31,7 @@ public class TableData {
      * evitando gli errori a tempo di esecuzione che deriverebbero dall'uso
      * di una semplice stringa.
      */
-    protected enum QUERY_TYPE {
+    enum QUERY_TYPE {
         MIN, MAX
     }
 
@@ -75,7 +75,7 @@ public class TableData {
             query += c.getColumnName();
         }
         if (tSchema.getNumberOfAttributes() == 0)
-            throw new SQLException();
+            throw new SQLException("Table " + table + " does not exist or has no supported columns");
         query += (" FROM " + table);
 
         statement = db.getConnection().createStatement();
@@ -94,7 +94,7 @@ public class TableData {
         rs.close();
         statement.close();
         if (empty)
-            throw new EmptySetException();
+            throw new EmptySetException("Table " + table + " is empty");
 
         return transSet;
 

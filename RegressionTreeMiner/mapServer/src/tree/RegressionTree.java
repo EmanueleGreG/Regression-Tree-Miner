@@ -13,13 +13,14 @@ import data.*;
 import server.UnknownValueException;
 
 /**
- * Classe che modella l'intero albero di decisione come insieme di
+ * Classe che modella l'intero albero di regressione come insieme di
  * sotto-alberi. Ogni istanza di {@code RegressionTree} rappresenta un
  * sotto-albero caratterizzato da un nodo radice ({@code root}) e da un
  * array di sotto-alberi figli ({@code childTree[]}). La classe espone i metodi
- * per l'apprendimento ricorsivo dell'albero
- * a partire dal training set e per la rappresentazione testuale
- * dell'albero appreso e delle regole di decisione associate.
+ * per l'apprendimento ricorsivo dell'albero a partire dal training set, per
+ * la rappresentazione testuale dell'albero appreso e delle regole di
+ * decisione associate, per la predizione interattiva con il client e per
+ * il salvataggio e caricamento dell'albero su file (serializzazione).
  */
 public final class RegressionTree implements Serializable {
 
@@ -46,8 +47,8 @@ public final class RegressionTree implements Serializable {
 	/**
 	 * Costruttore di classe. Istanzia un albero di regressione e avvia
 	 * l'induzione dell'albero a partire dagli esempi del training set in
-	 * input. Il numero minimo di esempi per foglia è fissato al 10%
-	 * della dimensione del training set.
+	 * input. La soglia di esempi al di sotto della quale un nodo diventa
+	 * foglia è fissata al 10% della dimensione del training set.
 	 *
 	 * @param trainingSet training set complessivo su cui apprendere l'albero
 	 */
@@ -65,7 +66,8 @@ public final class RegressionTree implements Serializable {
 	 * @param trainingSet             training set complessivo
 	 * @param begin                   indice iniziale del sotto-insieme di training
 	 * @param end                     indice finale del sotto-insieme di training
-	 * @param numberOfExamplesPerLeaf numero minimo di esempi per foglia
+	 * @param numberOfExamplesPerLeaf soglia di esempi al di sotto della quale
+	 *                                (inclusa) il sotto-insieme diventa foglia
 	 * @return {@code true} se il sotto-insieme può essere coperto da una foglia,
 	 *         {@code false} altrimenti
 	 */
@@ -74,12 +76,17 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Per ciascun attributo indipendente istanzia il {@link DiscreteNode}
-	 * associato e seleziona il nodo di split con minore varianza tra i
-	 * {@code DiscreteNode} istanziati. Ordina la porzione di
-	 * {@code trainingSet} corrente (tra {@code begin} ed {@code end})
-	 * rispetto all'attributo indipendente del nodo di split selezionato e
-	 * restituisce il nodo scelto.
+	 * Per ciascun attributo indipendente istanzia, riconoscendone il tipo
+	 * tramite RTTI ({@code instanceof}), il {@link DiscreteNode} o il
+	 * {@link ContinuousNode} associato e lo inserisce in un {@code TreeSet},
+	 * ordinato rispetto alla varianza di split ({@link SplitNode#compareTo}).
+	 * Seleziona come migliore il primo elemento del {@code TreeSet}, ossia il
+	 * nodo di split con varianza minore. Poiché il {@code TreeSet} considera
+	 * uguali due nodi con la stessa varianza e non inserisce il secondo, a
+	 * parità di varianza viene scelto l'attributo con indice minore. Ordina
+	 * infine la porzione di {@code trainingSet} corrente (tra {@code begin} ed
+	 * {@code end}) rispetto all'attributo indipendente del nodo di split
+	 * selezionato e restituisce il nodo scelto.
 	 *
 	 * @param trainingSet training set complessivo
 	 * @param begin       indice iniziale del sotto-insieme di training
@@ -137,13 +144,14 @@ public final class RegressionTree implements Serializable {
 	 * Ricorsivamente, per ogni oggetto {@code RegressionTree} in
 	 * {@code childTree[]} viene re-invocato {@code learnTree()} su una
 	 * porzione ridotta del sotto-insieme attuale. Nel caso in cui il nodo
-	 * di split non origini figli, il nodo viene trasformato in foglia.
+	 * di split non origini più di un figlio, il nodo viene trasformato in
+	 * foglia.
 	 *
 	 * @param trainingSet             training set complessivo
 	 * @param begin                   indice iniziale del sotto-insieme di training
 	 * @param end                     indice finale del sotto-insieme di training
-	 * @param numberOfExamplesPerLeaf numero massimo di esempi che una foglia deve
-	 *                                contenere
+	 * @param numberOfExamplesPerLeaf soglia di esempi al di sotto della quale
+	 *                                (inclusa) il sotto-insieme diventa foglia
 	 */
 	private void learnTree(Data trainingSet, int begin, int end, int numberOfExamplesPerLeaf) {
 		if (isLeaf(trainingSet, begin, end, numberOfExamplesPerLeaf)) {
@@ -168,20 +176,14 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Restituisce la rappresentazione testuale completa dell'albero di
-	 * regressione, racchiudendo il contenuto prodotto da {@link #toString()}
-	 * tra un'intestazione e una linea di chiusura della sezione {@code TREE}.
-	 * La stringa è destinata all'invio al client durante la fase di
-	 * apprendimento o caricamento.
-	 *
-	 * @return rappresentazione testuale dell'intero albero di regressione
+	 * Stampa su standard output le informazioni dell'intero albero,
+	 * incluse le intestazioni di apertura e chiusura della sezione
+	 * {@code TREE}.
 	 */
-	public String printTree() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("********* TREE **********\n\n");
-		sb.append(toString());
-		sb.append("*************************\n");
-		return sb.toString();
+	public void printTree() {
+		System.out.println("********* TREE **********\n");
+		System.out.println(toString());
+		System.out.println("*************************\n");
 	}
 
 	/**
@@ -208,37 +210,37 @@ public final class RegressionTree implements Serializable {
 	}
 
 	/**
-	 * Restituisce la rappresentazione testuale delle regole di decisione
-	 * dell'albero, racchiuse tra un'intestazione e una linea di chiusura
-	 * della sezione {@code RULES}. La costruzione delle singole regole è
-	 * delegata a {@link #buildRules(String, StringBuilder)}. La stringa è
-	 * destinata all'invio al client durante la fase di apprendimento o
-	 * caricamento.
-	 *
-	 * @return rappresentazione testuale delle regole dell'albero
+	 * Stampa su standard output le regole di decisione dell'albero, incluse
+	 * le intestazioni di apertura e chiusura della sezione {@code RULES}.
+	 * Ciascuna regola corrisponde a un cammino dalla radice a una foglia ed
+	 * è ottenuta concatenando in AND le condizioni dei nodi di split
+	 * attraversati, seguite dal valore di classe predetto dalla foglia. La
+	 * costruzione ricorsiva delle regole è delegata a
+	 * {@link #printRules(String)}.
 	 */
-	public String printRules() {
-		StringBuilder sb = new StringBuilder();
-		sb.append("********* RULES **********\n\n");
-		buildRules("", sb);
-		sb.append("*************************\n");
-		return sb.toString();
+	public void printRules() {
+		System.out.println("********* RULES **********\n");
+		printRules("");
+		System.out.println("*************************\n");
 	}
 
 	/**
-	 * Metodo di supporto a {@link #rulesToString()}. Accumula in
-	 * {@code sb} le condizioni dei nodi di split incontrati lungo il
-	 * cammino, fino alle foglie.
+	 * Metodo di supporto a {@link #printRules()}. Concatena alle
+	 * informazioni in {@code current} (relative ai nodi di split del
+	 * livello superiore) quelle del nodo {@code root} del sotto-albero
+	 * corrente: se il nodo corrente è di split il metodo viene invocato
+	 * ricorsivamente, propagando le condizioni accumulate; se è di foglia,
+	 * visualizza tutte le informazioni concatenate fino alla regola
+	 * completa.
 	 *
-	 * @param current condizioni in AND accumulate dai nodi antecedenti
-	 * @param sb      buffer su cui accumulare le regole
+	 * @param current stringa contenente le condizioni in AND accumulate dai nodi di
+	 *                split antecedenti
 	 */
-	private void buildRules(String current, StringBuilder sb) {
+	private void printRules(String current) {
 		if (root instanceof LeafNode) {
-			sb.append(current)
-					.append(" ==> Class=")
-					.append(((LeafNode) root).getPredictedClassValue())
-					.append("\n");
+			System.out.println(current
+					+ " ==> Class="
+					+ ((LeafNode) root).getPredictedClassValue());
 		} else {
 			SplitNode splitRoot = (SplitNode) root;
 			for (int i = 0; i < childTree.length; i++) {
@@ -247,14 +249,15 @@ public final class RegressionTree implements Serializable {
 						+ info.getComparator()
 						+ info.getSplitValue();
 				String newCurrent = current.isEmpty() ? condition : current + " AND " + condition;
-				childTree[i].buildRules(newCurrent, sb);
+				childTree[i].printRules(newCurrent);
 			}
 		}
 	}
 
 	/**
-	 * Variante della predizione per esecuzione client/server. Attraversa
-	 * l'albero delegando al client, tramite socket, la scelta del ramo ad
+	 * Predice il valore di classe di un nuovo esempio in modalità
+	 * client/server. Attraversa l'albero delegando al client, tramite
+	 * socket, la scelta del ramo ad
 	 * ogni nodo di split: invia {@code "QUERY"} seguito dal testo della
 	 * domanda, quindi legge dal client l'indice del ramo selezionato.
 	 * Raggiunta una foglia restituisce il valore di classe predetto.
@@ -264,12 +267,12 @@ public final class RegressionTree implements Serializable {
 	 * @return valore di classe predetto per l'esempio classificato
 	 * @throws UnknownValueException  se l'indice ricevuto non seleziona un ramo
 	 *                                valido del nodo di split
-	 * @throws java.io.IOException    se si verifica un errore di comunicazione
-	 * @throws ClassNotFoundException se l'oggetto letto dallo stream non è
-	 *                                deserializzabile
+	 * @throws IOException            se si verifica un errore di comunicazione
+	 * @throws ClassNotFoundException se la classe dell'oggetto ricevuto dallo
+	 *                                stream non viene trovata
 	 */
-	public Double predictClass(java.io.ObjectInputStream in, java.io.ObjectOutputStream out)
-			throws UnknownValueException, java.io.IOException, ClassNotFoundException, ArrayIndexOutOfBoundsException {
+	public Double predictClass(ObjectInputStream in, ObjectOutputStream out)
+			throws UnknownValueException, IOException, ClassNotFoundException {
 		if (root instanceof LeafNode) {
 			return ((LeafNode) root).getPredictedClassValue();
 		} else {
@@ -296,7 +299,6 @@ public final class RegressionTree implements Serializable {
 	 *                               scrittura
 	 * @throws IOException           se si verifica un errore durante la scrittura
 	 */
-
 	public void salva(String nomeFile) throws FileNotFoundException, IOException {
 		FileOutputStream outFile = new FileOutputStream(nomeFile);
 		ObjectOutputStream outStream = new ObjectOutputStream(outFile);

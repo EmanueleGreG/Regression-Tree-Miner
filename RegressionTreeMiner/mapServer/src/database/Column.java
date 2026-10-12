@@ -10,7 +10,7 @@ package database;
  * per formulare le interrogazioni e per interpretare correttamente i valori
  * letti dal result set.
  */
-public class Column {
+public final class Column {
 
     /** Nome simbolico della colonna nella tabella. */
     private String name;
@@ -32,7 +32,7 @@ public class Column {
      * @param type tipo logico normalizzato della colonna ({@code "string"} o
      *             {@code "number"})
      */
-    protected Column(String name, String type) {
+    Column(String name, String type) {
         this.name = name;
         this.type = type;
     }

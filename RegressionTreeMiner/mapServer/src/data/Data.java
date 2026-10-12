@@ -54,35 +54,38 @@ public final class Data {
 	 * @param tableName nome della tabella contenente il training set
 	 * @throws TrainingDataException se la connessione al database fallisce, la
 	 *                               tabella non esiste, ha meno di due colonne,
-	 *                               ha zero tuple, oppure l'attributo
-	 *                               corrispondente all'ultima colonna non è
-	 *                               numerico
+	 *                               ha zero tuple, l'attributo corrispondente
+	 *                               all'ultima colonna non è numerico, oppure si
+	 *                               verifica un errore nell'esecuzione delle
+	 *                               interrogazioni SQL; l'eventuale eccezione
+	 *                               originaria ne è la causa (wrap)
 	 */
 	public Data(String tableName) throws TrainingDataException {
 
-		DbAccess db = null;
+		DbAccess db = new DbAccess();
+
 		try {
 			// Creazione della connessione con il DB
-			db = new DbAccess();
 			db.initConnection();
 			TableData tData = new TableData(db);
 
 			// Ricavo il TableSchema
 			TableSchema tSchema = new TableSchema(db, tableName);
 
-			// Controllo| tabella vuota
+			// Controllo| tabella inesistente
 			if (tSchema.getNumberOfAttributes() == 0) {
-				throw new TrainingDataException("Table " + tableName + " does not exist.");
+				throw new TrainingDataException("Table " + tableName + " does not exist");
 			}
 			// Controllo| tabella ha meno di 2 colonne
 			if (tSchema.getNumberOfAttributes() < 2) {
-				throw new TrainingDataException("The table has fewer than 2 columns.");
+				throw new TrainingDataException("Table " + tableName + " has fewer than 2 columns");
 			}
 			int lastColumn = tSchema.getNumberOfAttributes() - 1;
 
 			// Controllo| ultima colonna non numerica
 			if (!(tSchema.getColumn(lastColumn).isNumber())) {
-				throw new TrainingDataException("The last attribute is not numeric.");
+				throw new TrainingDataException("Last attribute " + tSchema.getColumn(lastColumn).getColumnName()
+						+ " of table " + tableName + " is not numeric");
 			}
 
 			// Caricare gli attributi Discreti e Continui sul Dataset
@@ -100,27 +103,16 @@ public final class Data {
 			classAttribute = new ContinuousAttribute(tSchema.getColumn(lastColumn).getColumnName(), lastColumn);
 
 			// Caricare gli esempi sul Dataset
-			data = tData.getTransazioni(tableName);
+			// addAll aggiunge gli elementi della LinkedList nell'ArrayList data. Il codice ha un approccio posizionale
+			data.addAll(tData.getTransazioni(tableName));
 
 			// Definire il numero di esempi
 			numberOfExamples = data.size();
 
-		} catch (DatabaseConnectionException e) {
+		} catch (DatabaseConnectionException | SQLException | EmptySetException e) {
 			throw new TrainingDataException(e);
-		} catch (SQLException e) {
-			throw new TrainingDataException(e);
-		} catch (EmptySetException e) {
-			throw new TrainingDataException("Empty training set.");
 		} finally {
-			if (db != null) {
-				// Connessione chiusa
-				try {
-					db.closeConnection();
-				} catch (SQLException e) {
-					System.out.println(e.toString());
-				}
-
-			}
+			db.closeConnection();
 		}
 
 	}
@@ -137,7 +129,7 @@ public final class Data {
 	/**
 	 * Restituisce il numero di attributi indipendenti del training set.
 	 *
-	 * @return lunghezza del Set {@code explanatorySet}
+	 * @return cardinalità della lista {@code explanatorySet}
 	 */
 	public int getNumberOfExplanatoryAttributes() {
 		return explanatorySet.size();
@@ -167,7 +159,7 @@ public final class Data {
 
 	/**
 	 * Restituisce l'oggetto {@link Attribute} indicizzato da {@code index}
-	 * nel Set {@code explanatorySet}.
+	 * nella lista {@code explanatorySet}.
 	 *
 	 * @param index posizione dell'attributo nello schema
 	 * @return oggetto attributo indipendente corrispondente
@@ -181,7 +173,7 @@ public final class Data {
 	 *
 	 * @return riferimento al membro {@code classAttribute}
 	 */
-	public ContinuousAttribute getClassAttribute() {
+	ContinuousAttribute getClassAttribute() {
 		return classAttribute;
 	}
 
@@ -236,11 +228,12 @@ public final class Data {
 	}
 
 	/**
-	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
-	 * restituisce il punto di separazione. Metodo di supporto per il
+	 * Partiziona la porzione [{@code inf}, {@code sup}] della lista
+	 * {@code data} rispetto a un elemento pivot e restituisce il punto di
+	 * separazione, per un attributo discreto. Metodo di supporto per il
 	 * quicksort.
 	 *
-	 * @param attribute attributo rispetto al quale partizionare
+	 * @param attribute attributo discreto rispetto al quale partizionare
 	 * @param inf       estremo inferiore della porzione da partizionare
 	 * @param sup       estremo superiore della porzione da partizionare
 	 * @return indice del punto di separazione
@@ -277,9 +270,10 @@ public final class Data {
 	}
 
 	/**
-	 * Partiziona il Set degli esempi rispetto a un elemento pivot e
-	 * restituisce il punto di separazione, per un attributo continuo. Metodo
-	 * di supporto per il quicksort.
+	 * Partiziona la porzione [{@code inf}, {@code sup}] della lista
+	 * {@code data} rispetto a un elemento pivot e restituisce il punto di
+	 * separazione, per un attributo continuo. Metodo di supporto per il
+	 * quicksort.
 	 *
 	 * @param attribute attributo continuo rispetto al quale partizionare
 	 * @param inf       estremo inferiore della porzione da partizionare

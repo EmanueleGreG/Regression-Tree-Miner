@@ -10,15 +10,15 @@ import java.util.List;
  * tupla sono memorizzati, nell'ordine delle colonne, in una lista di
  * oggetti {@code Object}, così da poter accogliere sia valori testuali
  * ({@code String}, per gli attributi discreti) sia valori numerici
- * ({@code Double}, per gli attributi continui). La classe rappresenta il
- * corrispettivo, lato base di dati, di una riga della matrice degli esempi
- * usata dalla classe {@link data.Data}. Implementa
+ * ({@code Double}, per gli attributi continui). Ogni oggetto costituisce
+ * un elemento della lista degli esempi di training gestita dalla classe
+ * {@link data.Data}. Implementa
  * {@code Comparable<Example>} per consentire il confronto lessicografico
  * tra transazioni e {@code Iterable<Object>} per l'iterazione sui valori
  * dei campi. Gli oggetti di questa classe sono istanziati e popolati da
  * {@link TableData#getTransazioni(String)}.
  */
-public class Example implements Comparable<Example>, Iterable<Object> {
+public final class Example implements Comparable<Example>, Iterable<Object> {
 
     /**
      * Lista ordinata dei valori dei campi della transazione. Ogni elemento
@@ -33,7 +33,7 @@ public class Example implements Comparable<Example>, Iterable<Object> {
      *
      * @param o valore del campo da aggiungere alla transazione
      */
-    protected void add(Object o) {
+    void add(Object o) {
         example.add(o);
     }
 
