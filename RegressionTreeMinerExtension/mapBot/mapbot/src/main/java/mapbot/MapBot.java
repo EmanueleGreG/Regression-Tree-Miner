@@ -92,5 +92,15 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         sessions.clear();
     }
 
-   
+    private void reply(long chatId, String text) {
+        for (int i = 0; i < text.length(); i += MAX_LEN) {
+            String part = text.substring(i, Math.min(text.length(), i + MAX_LEN));
+        
+            try {
+                telegram.execute(SendMessage.builder().chatId(chatId).text(part).build());
+            } catch (TelegramApiException e) {
+                System.err.println("[!] Invio a Telegram fallito | " + e);
+            }
+        }
+    }
 }
