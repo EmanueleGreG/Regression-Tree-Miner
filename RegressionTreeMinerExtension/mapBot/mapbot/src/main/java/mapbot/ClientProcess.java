@@ -70,4 +70,10 @@ final class ClientProcess {
         stdin.newLine();
         stdin.flush();
     }
+
+    void close() {
+        if (process != null) {
+            process.destroy();
+        }
+    }
 }
