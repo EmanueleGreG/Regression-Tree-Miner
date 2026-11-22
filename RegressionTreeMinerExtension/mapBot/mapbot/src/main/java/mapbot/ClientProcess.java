@@ -28,4 +28,13 @@ final class ClientProcess {
         this.onExit = onExit;
     }
 
+    void start() throws IOException {
+        process = new ProcessBuilder("java", "-cp", clientClassPath, "mapClient.MainTest", host, String.valueOf(port)).redirectErrorStream(true).start();
+        stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
+
+        Thread reader = new Thread(this::readOutput, "client-reader");
+        reader.setDaemon(true);
+        reader.start();
+    }
+
 }
