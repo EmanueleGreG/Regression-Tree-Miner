@@ -46,5 +46,25 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
 
     } 
 
+    private void start(long chatId) {
+        stop(chatId);
+        ClientProcess client = new ClientProcess(clientCp, host, port,
+            output -> reply(chatId, output), 
+            self -> {
+                if (sessions.remove(chatId, self)) {
+                    reply(chatId, "Sessione terminata. /start per ricominciarla");
+                }
+            });
+        
+        sessions.put(chatId, client);
+
+        try {
+            client.start();
+        } catch (IOException e) {
+            sessions.remove(chatId, client);
+            reply(chatId, "[!] Impossibile avviare il client | " + e);
+        }
+    }
+
     
 }
