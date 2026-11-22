@@ -27,5 +27,24 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         this.port = port;
     }
 
-   
+    @Override 
+    public void consume(Update update) {
+        if (!update.hasMessage() || !update.getMessage().hasText()) {
+            return;
+        }
+
+        long chatId = update.getMessage().getText().trim();
+
+        switch (text) {
+            case "/start" -> start(chatId);
+            case "/stop" -> {
+                stop(chatId);
+                reply(chatId, "Sessione chiusa. /start per ricominciare");
+            }
+            default -> forward(chatId, text);
+        }
+
+    } 
+
+    
 }
