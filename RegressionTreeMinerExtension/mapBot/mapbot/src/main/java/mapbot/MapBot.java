@@ -66,5 +66,19 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
-    
+    private void forward(long chatId, String text) {
+        ClientProcess client = sessions.get(chatId);
+        if (client == null) {
+            reply(chatId, "Nessuna sessione attiva. Usa /start per crearne una");
+            return;
+        }
+
+        try {
+            client.send(text);
+        } catch (IOException e) {
+            reply(chatId, "[!] Client non raggiungibile | " + e);
+        }
+    }
+
+   
 }
