@@ -87,5 +87,10 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
-    
+    void closeAll() {
+        sessions.values().forEach(ClientProcess::close);
+        sessions.clear();
+    }
+
+   
 }
