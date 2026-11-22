@@ -64,4 +64,10 @@ final class ClientProcess {
 
         onExit.accept(this);
     }
+
+    void send(String text) throws IOException {
+        stdin.write(text);
+        stdin.newLine();
+        stdin.flush();
+    }
 }
