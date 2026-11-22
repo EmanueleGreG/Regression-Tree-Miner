@@ -20,5 +20,12 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
 
     private final Map<Long, ClientProcess> sessions = new ConcurrentHashMap<>();
 
+    MapBot(TelegramClient telegram, String clientCp, String host, int port) {
+        this.telegram = telegram;
+        this.clientCp = clientCp;
+        this.host = host;
+        this.port = port;
+    }
+
    
 }
