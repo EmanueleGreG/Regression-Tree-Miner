@@ -1,0 +1,24 @@
+package mapbot;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
+
+final class MapBot implements LongPollingSingleThreadUpdateConsumer {
+    private static final int MAX_LEN = 4096;
+
+    private final TelegramClient telegram;
+    private final String clientCp;
+    private final String host;
+    private final int port;
+
+    private final Map<Long, ClientProcess> sessions = new ConcurrentHashMap<>();
+
+   
+}
