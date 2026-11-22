@@ -37,4 +37,31 @@ final class ClientProcess {
         reader.start();
     }
 
+    private void readOutput() {
+        try (BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+            StringBuilder block = new StringBuilder();
+            String line;
+            
+            while((line = out.readLine()) != null) {
+                block.append(line).append('\n');
+
+                if (!out.ready()) {
+                    Thread.sleep(SILENCE_MS);
+
+                    if (!out.ready()) {
+                        onOutput.accept(block.toString());
+                        block.setLength(0);
+                    }
+                }
+            }
+
+            if (!block.isEmpty()) {
+                onOutput.accept(block.toString());
+            }
+        } catch (IOException | InterruptedException e) {
+            // Close stream or thread interrupted: the process is closed.
+        }
+
+        onExit.accept(this);
+    }
 }
