@@ -80,5 +80,12 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
-   
+    private void stop(long chatId) {
+        ClientProcess client = sessions.remove(chatId);
+        if (client != null) {
+            client.close();
+        }
+    }
+
+    
 }
