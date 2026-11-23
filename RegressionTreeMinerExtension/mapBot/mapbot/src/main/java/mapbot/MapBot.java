@@ -10,16 +10,30 @@ import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
+
+/**
+ * Bot telegram: associates each chat to a client process ({@link ClientProcess})
+ * and forwards the messages to both direction.
+ */
 final class MapBot implements LongPollingSingleThreadUpdateConsumer {
+    /** Max lenght of Telegram messages.  */
     private static final int MAX_LEN = 4096;
 
     private final TelegramClient telegram;
     private final String clientCp;
     private final String host;
     private final int port;
-
+    /** One session ({@link ClientProcess}) for each chat. */
     private final Map<Long, ClientProcess> sessions = new ConcurrentHashMap<>();
 
+    /**
+     * Constructor.
+     * 
+     * @param telegram client used to send messages to Telegram.
+     * @param clientCp client classpath.
+     * @param host server host.
+     * @param port server port.
+     */
     MapBot(TelegramClient telegram, String clientCp, String host, int port) {
         this.telegram = telegram;
         this.clientCp = clientCp;
@@ -27,6 +41,10 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         this.port = port;
     }
 
+    /**    (non-Javadoc)
+     * 
+     * @see org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer#consume(org.telegram.telegrambots.meta.api.objects.Update)
+     */
     @Override 
     public void consume(Update update) {
         if (!update.hasMessage() || !update.getMessage().hasText()) {
@@ -46,6 +64,11 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
 
     } 
 
+    /**
+     * Starts a new client process for the chat.
+     * 
+     * @param chatId Telegram user's chatId.
+     */
     private void start(long chatId) {
         stop(chatId);
         ClientProcess client = new ClientProcess(clientCp, host, port,
@@ -66,6 +89,12 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
+    /**
+     * Forwards user's text to the stdin of the chat client.
+     * 
+     * @param chatId Telegram user's chatId.
+     * @param text Telegram user's text.
+     */
     private void forward(long chatId, String text) {
         ClientProcess client = sessions.get(chatId);
         if (client == null) {
@@ -80,6 +109,11 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
+    /**
+     * Terminates the client process of the chat.
+     * 
+     * @param chatId Telegram user's chatId.
+     */
     private void stop(long chatId) {
         ClientProcess client = sessions.remove(chatId);
         if (client != null) {
@@ -87,11 +121,20 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
         }
     }
 
+    /**
+     * Terminates all client processes.
+     */
     void closeAll() {
         sessions.values().forEach(ClientProcess::close);
         sessions.clear();
     }
 
+    /**
+     * Sends a text to the chat, slicing it if it exceeds Telegram's limit.
+     * 
+     * @param chatId Telegram user's chatId.
+     * @param text Telegram user's text.
+     */
     private void reply(long chatId, String text) {
         for (int i = 0; i < text.length(); i += MAX_LEN) {
             String part = text.substring(i, Math.min(text.length(), i + MAX_LEN));
