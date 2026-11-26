@@ -4,9 +4,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
+import org.telegram.telegrambots.longpolling.util.DefaultLongPollingUpdateConsumer;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
@@ -17,7 +18,7 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
  * Bot telegram: associates each chat to a client process ({@link ClientProcess})
  * and forwards the messages to both direction.
  */
-final class MapBot implements LongPollingSingleThreadUpdateConsumer {
+final class MapBot extends DefaultLongPollingUpdateConsumer {
     /** Max lenght of Telegram messages.  */
     private static final int MAX_LEN = 4096;
 
@@ -27,6 +28,11 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
     private final int port;
     /** One session ({@link ClientProcess}) for each chat. */
     private final Map<Long, ClientProcess> sessions = new ConcurrentHashMap<>();
+    /**
+     * Chats without a session that have already been told how to start one:
+     * further messages are ignored until the next /start.
+     */
+    private final Set<Long> noSessionNotified = ConcurrentHashMap.newKeySet();
 
     /**
      * Constructor.
@@ -45,7 +51,7 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
 
     /**    (non-Javadoc)
      * 
-     * @see org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer#consume(org.telegram.telegrambots.meta.api.objects.Update)
+     * @see org.telegram.telegrambots.longpolling.util.DefaultLongPollingUpdateConsumer#consume(org.telegram.telegrambots.meta.api.objects.Update)
      */
     @Override 
     public void consume(Update update) {
@@ -60,6 +66,7 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
             case "/start" -> start(chatId);
             case "/stop" -> {
                 stop(chatId);
+                noSessionNotified.add(chatId);
                 reply(chatId, "Sessione chiusa. /start per ricominciare");
             }
             default -> forward(chatId, text);
@@ -74,10 +81,12 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
      */
     private void start(long chatId) {
         stop(chatId);
+        noSessionNotified.remove(chatId);
         ClientProcess client = new ClientProcess(clientCp, host, port,
-            output -> reply(chatId, output), 
+            output -> reply(chatId, output),
             self -> {
                 if (sessions.remove(chatId, self)) {
+                    noSessionNotified.add(chatId);
                     reply(chatId, "Sessione terminata. /start per ricominciarla");
                 }
             });
@@ -93,15 +102,18 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
     }
 
     /**
-     * Forwards user's text to the stdin of the chat client.
-     * 
+     * Forwards user's text to the stdin of the chat client. Without an active
+     * session, the user is told how to start one only once, until the next /start.
+     *
      * @param chatId Telegram user's chatId.
      * @param text Telegram user's text.
      */
     private void forward(long chatId, String text) {
         ClientProcess client = sessions.get(chatId);
         if (client == null) {
-            reply(chatId, "Nessuna sessione attiva. Usa /start per crearne una");
+            if (noSessionNotified.add(chatId)) {
+                reply(chatId, "Nessuna sessione attiva. Usa /start per crearne una");
+            }
             return;
         }
 
