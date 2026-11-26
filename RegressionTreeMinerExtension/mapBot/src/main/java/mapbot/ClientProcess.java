@@ -5,6 +5,7 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.nio.file.Path;
 import java.util.function.Consumer;
 
 /**
@@ -46,7 +47,9 @@ final class ClientProcess {
      * @throws IOException if the process cannot be started.
      */
     void start() throws IOException {
-        process = new ProcessBuilder("java", "-cp", clientClassPath, "mapClient.MainTest", host, String.valueOf(port)).redirectErrorStream(true).start();
+        // Same JVM that runs the bot, independent from the PATH
+        String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+        process = new ProcessBuilder(java, "-cp", clientClassPath, "mapClient.MainTest", host, String.valueOf(port)).redirectErrorStream(true).start();
         stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
 
         Thread reader = new Thread(this::readOutput, "client-reader");

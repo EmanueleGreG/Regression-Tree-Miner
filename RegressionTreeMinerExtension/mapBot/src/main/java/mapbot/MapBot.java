@@ -1,6 +1,8 @@
 package mapbot;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -51,7 +53,7 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
             return;
         }
 
-        String chatId = update.getMessage().getChatId();
+        Long chatId = update.getMessage().getChatId();
         String text = update.getMessage().getText().trim();
 
         switch (text) {
@@ -132,19 +134,47 @@ final class MapBot implements LongPollingSingleThreadUpdateConsumer {
 
     /**
      * Sends a text to the chat, slicing it if it exceeds Telegram's limit.
-     * 
+     * Blank parts are skipped because Telegram rejects empty messages.
+     *
      * @param chatId Telegram user's chatId.
      * @param text Telegram user's text.
      */
     private void reply(long chatId, String text) {
-        for (int i = 0; i < text.length(); i += MAX_LEN) {
-            String part = text.substring(i, Math.min(text.length(), i + MAX_LEN));
-        
+        for (String part : split(text)) {
+            if (part.isBlank()) {
+                continue;
+            }
+
             try {
                 telegram.execute(SendMessage.builder().chatId(chatId).text(part).build());
             } catch (TelegramApiException e) {
                 System.err.println("[!] Invio a Telegram fallito | " + e);
             }
         }
+    }
+
+    /**
+     * Splits a text in parts of at most {@link #MAX_LEN} characters, cutting
+     * after the last newline that fits, so that lines are not broken. A single
+     * line longer than {@link #MAX_LEN} is cut at the limit.
+     *
+     * @param text text to split.
+     * @return the parts, in order.
+     */
+    private static List<String> split(String text) {
+        List<String> parts = new ArrayList<>();
+        int start = 0;
+
+        while (text.length() - start > MAX_LEN) {
+            int cut = text.lastIndexOf('\n', start + MAX_LEN - 1);
+            if (cut < start) {
+                cut = start + MAX_LEN - 1;
+            }
+            parts.add(text.substring(start, cut + 1));
+            start = cut + 1;
+        }
+        parts.add(text.substring(start));
+
+        return parts;
     }
 }
