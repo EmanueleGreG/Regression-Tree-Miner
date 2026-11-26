@@ -21,6 +21,9 @@
 *.tar.gz
 *.rar
 
+# Maven build output
+target/
+
 # Settings
 *.settings
 *.vscode

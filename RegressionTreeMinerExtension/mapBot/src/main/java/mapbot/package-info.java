@@ -1,0 +1,17 @@
+/**
+ * Package che contiene il bot Telegram dell'applicazione, che permette di
+ * usare il client da Telegram senza modificarlo. Definisce le entità:
+ * <ul>
+ * <li>{@link mapbot.BotMain}: punto di avvio del bot, che legge la
+ * configurazione e avvia la ricezione dei messaggi.</li>
+ * <li>{@link mapbot.MapBot}: bot che associa a ogni chat una sessione e
+ * inoltra i messaggi tra l'utente e il client.</li>
+ * <li>{@link mapbot.ClientProcess}: collegamento con un'istanza del client
+ * da console, avviata come processo separato.</li>
+ * <li>{@link mapbot.Keyboards}: riconoscimento delle scelte proposte dal
+ * client e costruzione dei pulsanti Telegram.</li>
+ * </ul>
+ * Ogni sessione avvia il client del package {@code mapClient}, che si
+ * collega al server; il bot non comunica direttamente con il server.
+ */
+package mapbot;

@@ -14,27 +14,61 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 /**
- * Entry point of the Telegram bot. Reads the server address from the command
- * line, the bot token from the {@value #DOTENV_FILE} file in the working
- * directory, and starts the long polling application.
+ * Classe che modella il punto di avvio del bot Telegram. Ricava da riga di
+ * comando l'indirizzo del server e il classpath del client, legge il token
+ * del bot dal file {@value #DOTENV_FILE} presente nella cartella di lavoro,
+ * registra il menu dei comandi e avvia la ricezione dei messaggi da Telegram
+ * (long polling), delegandone la gestione a {@link MapBot}.
  * <p>
- * Usage: {@code java -jar mapBot.jar <server-host> <server-port> [client-classpath]}
+ * Utilizzo:
+ * {@code java -jar mapBot.jar <server-host> <server-port> [client-classpath]}
  * <ul>
- * <li>{@code server-host}: host of the server.</li>
- * <li>{@code server-port}: port the server is listening on (the same passed to the server).</li>
- * <li>{@code client-classpath} (default {@value #DEFAULT_CLIENT_CP}): directory with the compiled client classes.</li>
+ * <li>{@code server-host}: indirizzo del server.</li>
+ * <li>{@code server-port}: porta su cui il server è in ascolto (la stessa
+ * passata all'avvio del server).</li>
+ * <li>{@code client-classpath}: cartella con le classi compilate del client;
+ * se omesso vale {@value #DEFAULT_CLIENT_CP}.</li>
  * </ul>
- * The {@value #DOTENV_FILE} file must contain {@code BOT_TOKEN=<token>}.
+ * Il file {@value #DOTENV_FILE} deve contenere la riga
+ * {@code BOT_TOKEN=<token>}.
  */
 public final class BotMain {
 
+    /** Nome del file, nella cartella di lavoro, che contiene il token del bot. */
     private static final String DOTENV_FILE = ".env";
+
+    /** Classpath di default del client, relativo alla cartella {@code mapBot}. */
     private static final String DEFAULT_CLIENT_CP = "../mapClient/bin";
+
+    /** Minimo numero di porta accettato (la porta 0 è esclusa). */
     private static final int MIN_PORT = 1;
+
+    /** Massimo numero di porta TCP (16 bit senza segno). */
     private static final int MAX_PORT = 65535;
+
+    /** Messaggio che descrive la sintassi del comando di avvio. */
     private static final String USAGE =
             "Usage: java -jar mapBot.jar <server-host> <server-port> [client-classpath]";
 
+    /**
+     * Metodo {@code main} del bot. Verifica gli argomenti da riga di comando
+     * (indirizzo e porta del server, classpath opzionale del client),
+     * controllando che la porta sia un intero compreso tra {@value #MIN_PORT}
+     * e {@value #MAX_PORT}; legge il token dal file {@value #DOTENV_FILE} e
+     * verifica che il client sia stato compilato. Se uno dei controlli
+     * fallisce stampa un messaggio di errore e termina senza avviare il bot.
+     * Altrimenti registra il menu dei comandi, istanzia {@link MapBot}, ne
+     * registra la chiusura dei client allo spegnimento della JVM
+     * ({@link MapBot#closeAll()}) e avvia la ricezione dei messaggi,
+     * restando in attesa finché il processo non viene interrotto.
+     *
+     * @param args argomenti da riga di comando: {@code args[0]} indirizzo del
+     *             server, {@code args[1]} porta del server, {@code args[2]}
+     *             (opzionale) classpath del client
+     * @throws Exception se la registrazione del bot presso Telegram fallisce
+     *                   (ad esempio per un token non valido) o se l'attesa
+     *                   del thread principale viene interrotta
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2 || args.length > 3) {
             System.err.println(USAGE);
@@ -83,15 +117,18 @@ public final class BotMain {
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(token, bot);
             System.out.println("Bot started (server " + host + ":" + port + ", client " + clientCp + ")");
+            // il lavoro avviene nei thread della libreria: il main resta in attesa
             Thread.currentThread().join();
         }
     }
 
     /**
-     * Registers the bot commands, shown by Telegram in the "Menu" button of
-     * the chat. A failure is reported but does not stop the bot.
+     * Registra presso Telegram i comandi del bot ({@code /start} e
+     * {@code /stop}), mostrati dal pulsante "Menu" della chat. Un eventuale
+     * errore viene segnalato su standard error senza interrompere l'avvio,
+     * poiché il menu non è necessario al funzionamento del bot.
      *
-     * @param telegram client used to send requests to Telegram.
+     * @param telegram client usato per inviare le richieste a Telegram
      */
     private static void setCommands(TelegramClient telegram) {
         try {
@@ -105,18 +142,22 @@ public final class BotMain {
     }
 
     /**
-     * Reads a {@code KEY=value} file. Blank lines and lines starting with
-     * {@code #} are ignored; quotes around the value are removed.
+     * Legge un file nel formato {@code CHIAVE=valore}, una coppia per riga.
+     * Le righe vuote e quelle che iniziano con {@code #} vengono ignorate;
+     * le righe prive di {@code =} vengono segnalate su standard error e
+     * saltate; le virgolette (singole o doppie) attorno al valore vengono
+     * rimosse. Un errore di lettura viene segnalato su standard error e
+     * produce le sole coppie lette fino a quel momento.
      *
-     * @param file file to read (its existence is checked by the caller).
-     * @return the variables found in the file.
+     * @param file file da leggere (la sua esistenza è verificata dal chiamante)
+     * @return mappa che associa a ogni chiave il relativo valore
      */
     private static Map<String, String> loadDotEnv(Path file) {
         Map<String, String> vars = new HashMap<>();
 
         try {
             for (String raw : Files.readAllLines(file)) {
-                // BOM that some Windows editors add at the start of the file
+                // BOM che alcuni editor Windows inseriscono all'inizio del file
                 String line = raw.replace("﻿", "").strip();
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
