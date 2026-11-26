@@ -73,8 +73,14 @@ public final class BotMain {
         }
 
         String host = args[0];
-        String clientCp = (args.length == 3) ? args[2] : DEFAULT_CLIENT_CP;
+        String clientCp;
+        if (args.length == 3) {
+            clientCp = args[2];
+        } else {
+            clientCp = DEFAULT_CLIENT_CP;
+        }
 
+        //PORT
         int port;
         try {
             port = Integer.parseInt(args[1]);
@@ -87,12 +93,15 @@ public final class BotMain {
             return;
         }
 
+        //TOKEN
         Path dotEnvFile = Path.of(DOTENV_FILE);
+        //vede se esiste
         if (!Files.isRegularFile(dotEnvFile)) {
             System.err.println("[!] " + dotEnvFile.toAbsolutePath() + " not found");
             return;
         }
         String token = loadDotEnv(dotEnvFile).get("BOT_TOKEN");
+        //token non scritto
         if (token == null || token.isBlank()) {
             System.err.println("[!] BOT_TOKEN is not set in " + DOTENV_FILE);
             return;
@@ -105,16 +114,16 @@ public final class BotMain {
             return;
         }
 
-        OkHttpTelegramClient telegram = new OkHttpTelegramClient(token);
+        //TELEGRAM
+        OkHttpTelegramClient telegram = new OkHttpTelegramClient(token); //Invia a telegram
         setCommands(telegram);
 
         MapBot bot = new MapBot(telegram, clientCp, host, port);
         Runtime.getRuntime().addShutdownHook(new Thread(bot::closeAll));
 
-        try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
+        try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) { //Ricevere da Telegram
             app.registerBot(token, bot);
             System.out.println("Bot started (server " + host + ":" + port + ", client " + clientCp + ")");
-            // il lavoro avviene nei thread della libreria: il main resta in attesa
             Thread.currentThread().join();
         }
     }
@@ -154,7 +163,6 @@ public final class BotMain {
 
         try {
             for (String raw : Files.readAllLines(file)) {
-                // BOM che alcuni editor Windows inseriscono all'inizio del file
                 String line = raw.replace("﻿", "").strip();
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
@@ -170,7 +178,7 @@ public final class BotMain {
                 String value = line.substring(eq + 1).strip();
                 if (value.length() >= 2
                         && (value.startsWith("\"") && value.endsWith("\"")
-                         || value.startsWith("'") && value.endsWith("'"))) {
+                                || value.startsWith("'") && value.endsWith("'"))) {
                     value = value.substring(1, value.length() - 1);
                 }
                 vars.put(key, value);
