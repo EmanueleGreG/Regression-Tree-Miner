@@ -8,6 +8,10 @@ import java.util.Map;
 
 import org.telegram.telegrambots.client.okhttp.OkHttpTelegramClient;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
+import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
+import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 /**
  * Entry point of the Telegram bot. Reads the server address from the command
@@ -70,13 +74,33 @@ public final class BotMain {
             return;
         }
 
-        MapBot bot = new MapBot(new OkHttpTelegramClient(token), clientCp, host, port);
+        OkHttpTelegramClient telegram = new OkHttpTelegramClient(token);
+        setCommands(telegram);
+
+        MapBot bot = new MapBot(telegram, clientCp, host, port);
         Runtime.getRuntime().addShutdownHook(new Thread(bot::closeAll));
 
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(token, bot);
             System.out.println("Bot started (server " + host + ":" + port + ", client " + clientCp + ")");
             Thread.currentThread().join();
+        }
+    }
+
+    /**
+     * Registers the bot commands, shown by Telegram in the "Menu" button of
+     * the chat. A failure is reported but does not stop the bot.
+     *
+     * @param telegram client used to send requests to Telegram.
+     */
+    private static void setCommands(TelegramClient telegram) {
+        try {
+            telegram.execute(SetMyCommands.builder()
+                    .command(new BotCommand("start", "Avvia una nuova sessione"))
+                    .command(new BotCommand("stop", "Chiude la sessione attiva"))
+                    .build());
+        } catch (TelegramApiException e) {
+            System.err.println("[!] Cannot set the bot commands menu | " + e);
         }
     }
 
