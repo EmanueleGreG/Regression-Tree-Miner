@@ -46,15 +46,12 @@ public final class BotMain {
     /** Massimo numero di porta TCP (16 bit senza segno). */
     private static final int MAX_PORT = 65535;
 
-    /** Messaggio che descrive la sintassi del comando di avvio. */
-    private static final String USAGE =
-            "Usage: java -jar mapBot.jar <server-host> <server-port> [client-classpath]";
-
     /**
-     * Metodo {@code main} del bot. Verifica gli argomenti da riga di comando
-     * (indirizzo e porta del server, classpath opzionale del client),
-     * controllando che la porta sia un intero compreso tra {@value #MIN_PORT}
-     * e {@value #MAX_PORT}; legge il token dal file {@value #DOTENV_FILE} e
+     * Metodo {@code main} del bot. Verifica gli argomenti da riga di comando,
+     * controllando che siano due o tre (indirizzo e porta del server,
+     * classpath opzionale del client) e che la porta sia un intero compreso
+     * tra {@value #MIN_PORT} e {@value #MAX_PORT}; legge il token dal file
+     * {@value #DOTENV_FILE} e
      * verifica che il client sia stato compilato. Se uno dei controlli
      * fallisce stampa un messaggio di errore e termina senza avviare il bot.
      * Altrimenti registra il menu dei comandi, istanzia {@link MapBot}, ne
@@ -71,7 +68,7 @@ public final class BotMain {
      */
     public static void main(String[] args) throws Exception {
         if (args.length < 2 || args.length > 3) {
-            System.err.println(USAGE);
+            System.err.println("[!] Invalid number of arguments: " + args.length + " (expected 2 or 3)");
             return;
         }
 
