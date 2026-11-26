@@ -107,13 +107,13 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
      * @param update aggiornamento ricevuto da Telegram
      */
     @Override
-    public void consume(Update update) {
-        if (update.hasCallbackQuery()) {
-            onButton(update.getCallbackQuery());
+    public void consume(Update update) { //prende tutto da telegram
+        if (update.hasCallbackQuery()) { //Se bottone, non proseguire
+            onButton(update.getCallbackQuery()); 
             return;
         }
 
-        if (!update.hasMessage() || !update.getMessage().hasText()) {
+        if (!update.hasMessage() || !update.getMessage().hasText()) { //Se altri tipi di messaggio, non proseguire
             return;
         }
 
@@ -186,7 +186,7 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
      * @param chatId identificativo della chat
      */
     private void start(long chatId) {
-        stop(chatId);
+        stop(chatId);       //chiude la sessione precedente
         noSessionNotified.remove(chatId);
 
         // Entrambe le callback sono eseguite dallo stesso thread di lettura del client.
@@ -202,7 +202,7 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
                     }
                     connected.set(true);
                 }
-                reply(chatId, output);
+                reply(chatId, output);  //rispondi a telegram
             },
             self -> {
                 // solo se è ancora la sessione corrente (non sostituita da /start o chiusa da /stop)
