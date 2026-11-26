@@ -47,6 +47,14 @@ final class ClientProcess {
     private BufferedWriter stdin;
 
     /**
+     * Indica che la terminazione del client è stata richiesta dal bot
+     * ({@link #close()}): in tal caso la chiusura dei flussi è attesa e non
+     * viene segnalata come errore. È {@code volatile} perché viene scritto dal
+     * thread del bot e letto dal thread di lettura dell'output.
+     */
+    private volatile boolean closing;
+
+    /**
      * Costruttore di classe. Inizializza i parametri del client da avviare
      * e le callback, senza avviare il processo.
      *
@@ -74,13 +82,12 @@ final class ClientProcess {
      * @throws IOException se il processo del client non può essere avviato
      */
     void start() throws IOException {
-        // stessa JVM che esegue il bot, indipendentemente dal PATH
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         process = new ProcessBuilder(java, "-cp", clientClassPath, "mapClient.MainTest", host, String.valueOf(port)).redirectErrorStream(true).start();
         stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
 
         Thread reader = new Thread(this::readOutput, "client-reader");
-        reader.setDaemon(true);
+        reader.setDaemon(true);  //quando il bot si spegne, questithread non si blccano
         reader.start();
     }
 
@@ -90,34 +97,44 @@ final class ClientProcess {
      * {@value #SILENCE_MS} ms: se nel frattempo il client non ha scritto
      * altro, il blocco viene considerato completo (il client è in attesa di
      * input) e viene consegnato a {@code onOutput}. Alla terminazione del
-     * processo consegna l'eventuale blocco residuo e invoca {@code onExit}.
+     * processo consegna l'eventuale blocco residuo. Un errore di lettura viene
+     * segnalato su standard error, tranne quando è causato dalla chiusura
+     * richiesta dal bot ({@link #close()}); un'interruzione del thread ne ripristina
+     * lo stato di interruzione. In ogni caso, al termine viene invocata
+     * {@code onExit}.
      */
     private void readOutput() {
         try (BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
             StringBuilder block = new StringBuilder();
             String line;
 
-            while((line = out.readLine()) != null) {
+            while((line = out.readLine()) != null) {  //Finché il client non ha finito di scrivere
                 block.append(line).append('\n');
 
-                if (!out.ready()) {
+                if (!out.ready()) {    //se non ci sono righe aspetta
                     Thread.sleep(SILENCE_MS);
 
-                    if (!out.ready()) {
-                        onOutput.accept(block.toString());
-                        block.setLength(0);
+                    if (!out.ready()) {  //se ancora non ci sono righe da leggere, il blocco é completo
+                        onOutput.accept(block.toString());  //salvataggio blocco per riferimento mapBot
+                        block.setLength(0); //svuota
                     }
                 }
             }
 
             if (!block.isEmpty()) {
-                onOutput.accept(block.toString());
+                onOutput.accept(block.toString());   //Consegna del blocco
             }
-        } catch (IOException | InterruptedException e) {
-            // flusso chiuso o thread interrotto: il processo è terminato
+        } catch (IOException e) {
+            // con close() i flussi vengono chiusi di proposito: non è un errore
+            if (!closing) { //il flusso non é stato chiuso dal bot
+                System.err.println("[!] Lettura dell'output del client fallita | " + e);
+            }
+        } catch (InterruptedException e) {
+            // ripristina il segnale di interruzione per chi controlla lo stato del thread
+            Thread.currentThread().interrupt();
         }
 
-        onExit.accept(this);
+        onExit.accept(this); //Questo processo é chiuso
     }
 
     /**
@@ -129,16 +146,18 @@ final class ClientProcess {
      *                     disponibile (ad esempio perché il processo è terminato)
      */
     void send(String text) throws IOException {
-        stdin.write(text);
-        stdin.newLine();
-        stdin.flush();
+        stdin.write(text);  // testo
+        stdin.newLine();    //invio
+        stdin.flush();      //spedizione
     }
 
     /**
      * Termina il processo del client, se è stato avviato. La terminazione
-     * chiude anche la connessione del client con il server.
+     * chiude anche la connessione del client con il server e i flussi verso
+     * il client, segnalando prima che la chiusura è voluta ({@link #closing}).
      */
     void close() {
+        closing = true;
         if (process != null) {
             process.destroy();
         }
