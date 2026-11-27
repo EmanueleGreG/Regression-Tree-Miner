@@ -38,6 +38,10 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
  */
 final class MapBot extends DefaultLongPollingUpdateConsumer {
 
+    // ************************************************************************
+    // PARTE 1 - Struttura e smistamento: stato del bot e ricezione degli aggiornamenti
+    // ************************************************************************
+
     /** Lunghezza massima, in caratteri, di un messaggio Telegram. */
     private static final int MAX_LEN = 4096;
 
@@ -136,42 +140,9 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
 
     }
 
-    /**
-     * Gestisce la pressione di un pulsante. Sono validi solo i pulsanti del
-     * messaggio attivo della chat: in tal caso la scelta viene segnata sul
-     * messaggio ({@link Keyboards#chosen(String)}) e il valore viene
-     * inoltrato al client, come se l'utente lo avesse scritto. La pressione
-     * di un pulsante non valido viene segnalata all'utente e, se il messaggio
-     * non è quello attivo, i suoi pulsanti vengono rimossi.
-     *
-     * @param query pressione del pulsante ricevuta da Telegram
-     */
-    private void onButton(CallbackQuery query) {
-        if (query.getMessage() == null) {
-            answer(query.getId(), null);
-            return;
-        }
-
-        long chatId = query.getMessage().getChatId();
-        Integer messageId = query.getMessage().getMessageId();
-        String value = query.getData();
-        ActiveKeyboard active = keyboards.get(chatId);
-
-        boolean onActive = active != null && messageId != null && active.messageId() == messageId;
-        if (!onActive || !active.choices().containsKey(value)) {
-            answer(query.getId(), "Pulsante non più valido");
-            // i pulsanti di un messaggio vecchio vengono rimossi, quelli attivi restano
-            if (!onActive && !Keyboards.DONE.equals(value)) {
-                setButtons(chatId, messageId, null);
-            }
-            return;
-        }
-
-        keyboards.remove(chatId, active);
-        answer(query.getId(), null);
-        setButtons(chatId, messageId, Keyboards.chosen(active.choices().get(value)));
-        forward(chatId, value);
-    }
+    // ************************************************************************
+    // PARTE 2 - Sessioni: apertura, inoltro dei messaggi e chiusura dei client
+    // ************************************************************************
 
     /**
      * Apre una nuova sessione per la chat, chiudendo l'eventuale sessione
@@ -209,9 +180,11 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
                 if (sessions.remove(chatId, self)) {
                     clearKeyboard(chatId);
                     noSessionNotified.add(chatId);
-                    reply(chatId, connected.get()
-                            ? "Sessione terminata. /start per ricominciarla"
-                            : unreachableMessage(connectionError.toString()));
+                    if (connected.get()) {
+                        reply(chatId, "Sessione terminata. /start per ricominciarla");
+                    } else {
+                        reply(chatId, unreachableMessage(connectionError.toString()));
+                    }
                 }
             });
 
@@ -240,9 +213,11 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
         if (colon >= 0) {
             reason = reason.substring(colon + 2);
         }
-        return "[!] Server non raggiungibile su " + host + ":" + port
-                + (reason.isEmpty() ? "" : " (" + reason + ")") + ".\n"
-                + "Avvia il server, poi usa /start per riprovare.";
+        String message = "[!] Server non raggiungibile su " + host + ":" + port;
+        if (!reason.isEmpty()) {
+            message += " (" + reason + ")";
+        }
+        return message + ".\nAvvia il server, poi usa /start per riprovare.";
     }
 
     /**
@@ -290,6 +265,47 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     void closeAll() {
         sessions.values().forEach(ClientProcess::close);
         sessions.clear();
+    }
+
+    // ************************************************************************
+    // PARTE 3 - Messaggi e pulsanti: invio su Telegram e gestione dei clic
+    // ************************************************************************
+
+    /**
+     * Gestisce la pressione di un pulsante. Sono validi solo i pulsanti del
+     * messaggio attivo della chat: in tal caso la scelta viene segnata sul
+     * messaggio ({@link Keyboards#chosen(String)}) e il valore viene
+     * inoltrato al client, come se l'utente lo avesse scritto. La pressione
+     * di un pulsante non valido viene segnalata all'utente e, se il messaggio
+     * non è quello attivo, i suoi pulsanti vengono rimossi.
+     *
+     * @param query pressione del pulsante ricevuta da Telegram
+     */
+    private void onButton(CallbackQuery query) {
+        if (query.getMessage() == null) {
+            answer(query.getId(), null);
+            return;
+        }
+
+        long chatId = query.getMessage().getChatId();
+        Integer messageId = query.getMessage().getMessageId();
+        String value = query.getData();
+        ActiveKeyboard active = keyboards.get(chatId);
+
+        boolean onActive = active != null && messageId != null && active.messageId() == messageId;
+        if (!onActive || !active.choices().containsKey(value)) {
+            answer(query.getId(), "Pulsante non più valido");
+            // i pulsanti di un messaggio vecchio vengono rimossi, quelli attivi restano
+            if (!onActive && !Keyboards.DONE.equals(value)) {
+                setButtons(chatId, messageId, null);
+            }
+            return;
+        }
+
+        keyboards.remove(chatId, active);
+        answer(query.getId(), null);
+        setButtons(chatId, messageId, Keyboards.chosen(active.choices().get(value)));
+        forward(chatId, value);
     }
 
     /**
