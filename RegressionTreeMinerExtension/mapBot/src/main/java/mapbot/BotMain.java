@@ -8,10 +8,6 @@ import java.util.Map;
 
 import org.telegram.telegrambots.client.okhttp.OkHttpTelegramClient;
 import org.telegram.telegrambots.longpolling.TelegramBotsLongPollingApplication;
-import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
-import org.telegram.telegrambots.meta.api.objects.commands.BotCommand;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 /**
  * Classe che modella il punto di avvio del bot Telegram. Ricava da riga di
@@ -115,35 +111,16 @@ public final class BotMain {
         }
 
         //TELEGRAM
-        OkHttpTelegramClient telegram = new OkHttpTelegramClient(token); //Invia a telegram
-        setCommands(telegram);
+        TelegramSender sender = new TelegramSender(new OkHttpTelegramClient(token)); //Invia a telegram
+        sender.setCommands();
 
-        MapBot bot = new MapBot(telegram, clientCp, host, port);
+        MapBot bot = new MapBot(sender, clientCp, host, port);
         Runtime.getRuntime().addShutdownHook(new Thread(bot::closeAll));
 
         try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) { //Ricevere da Telegram
             app.registerBot(token, bot);
             System.out.println("Bot started (server " + host + ":" + port + ", client " + clientCp + ")");
             Thread.currentThread().join();
-        }
-    }
-
-    /**
-     * Registra presso Telegram i comandi del bot ({@code /start} e
-     * {@code /stop}), mostrati dal pulsante "Menu" della chat. Un eventuale
-     * errore viene segnalato su standard error senza interrompere l'avvio,
-     * poiché il menu non è necessario al funzionamento del bot.
-     *
-     * @param telegram client usato per inviare le richieste a Telegram
-     */
-    private static void setCommands(TelegramClient telegram) {
-        try {
-            telegram.execute(SetMyCommands.builder()
-                    .command(new BotCommand("start", "Avvia una nuova sessione"))
-                    .command(new BotCommand("stop", "Chiude la sessione attiva"))
-                    .build());
-        } catch (TelegramApiException e) {
-            System.err.println("[!] Cannot set the bot commands menu | " + e);
         }
     }
 

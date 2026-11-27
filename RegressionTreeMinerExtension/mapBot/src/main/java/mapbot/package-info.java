@@ -10,6 +10,8 @@
  * da console, avviata come processo separato.</li>
  * <li>{@link mapbot.Keyboards}: riconoscimento delle scelte proposte dal
  * client e costruzione dei pulsanti Telegram.</li>
+ * <li>{@link mapbot.TelegramSender}: invio delle richieste a Telegram
+ * (messaggi, pulsanti, conferme dei clic, menu dei comandi).</li>
  * </ul>
  * Ogni sessione avvia il client del package {@code mapClient}, che si
  * collega al server; il bot non comunica direttamente con il server.

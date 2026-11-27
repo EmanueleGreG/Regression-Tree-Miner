@@ -1,23 +1,14 @@
 package mapbot;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.telegram.telegrambots.longpolling.util.DefaultLongPollingUpdateConsumer;
-import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
-import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.api.objects.message.Message;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 
 /**
@@ -28,7 +19,8 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
  * nella chat. Quando il client propone una scelta, il bot la presenta come
  * pulsanti cliccabili ({@link Keyboards}). I comandi gestiti sono
  * {@code /start}, che apre una nuova sessione, e {@code /stop}, che chiude
- * quella attiva.
+ * quella attiva. L'invio delle richieste a Telegram è delegato a
+ * {@link TelegramSender}.
  * <p>
  * Gli aggiornamenti ricevuti da Telegram vengono elaborati uno alla volta,
  * nell'ordine di arrivo, dal thread della superclasse
@@ -41,9 +33,6 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     // ************************************************************************
     // PARTE 1 - Struttura e smistamento: stato del bot e ricezione degli aggiornamenti
     // ************************************************************************
-
-    /** Lunghezza massima, in caratteri, di un messaggio Telegram. */
-    private static final int MAX_LEN = 4096;
 
     /**
      * Inizio della riga che il client stampa ({@code System.out.println(socket)})
@@ -60,8 +49,8 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     private record ActiveKeyboard(int messageId, Map<String, String> choices) {
     }
 
-    /** Client usato per inviare richieste a Telegram. */
-    private final TelegramClient telegram;
+    /** Oggetto usato per inviare richieste a Telegram. */
+    private final TelegramSender sender;
 
     /** Classpath con le classi compilate del client. */
     private final String clientCp;
@@ -85,16 +74,16 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     private final Map<Long, ActiveKeyboard> keyboards = new ConcurrentHashMap<>();
 
     /**
-     * Costruttore di classe. Inizializza il client Telegram e i parametri
-     * con cui verranno avviati i client delle sessioni.
+     * Costruttore di classe. Inizializza l'oggetto per l'invio a Telegram e
+     * i parametri con cui verranno avviati i client delle sessioni.
      *
-     * @param telegram client usato per inviare richieste a Telegram
+     * @param sender   oggetto usato per inviare richieste a Telegram
      * @param clientCp classpath con le classi compilate del client
      * @param host     indirizzo del server
      * @param port     porta del server
      */
-    MapBot(TelegramClient telegram, String clientCp, String host, int port) {
-        this.telegram = telegram;
+    MapBot(TelegramSender sender, String clientCp, String host, int port) {
+        this.sender = sender;
         this.clientCp = clientCp;
         this.host = host;
         this.port = port;
@@ -267,8 +256,9 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
         sessions.clear();
     }
 
+
     // ************************************************************************
-    // PARTE 3 - Messaggi e pulsanti: invio su Telegram e gestione dei clic
+    // PARTE 3 - Pulsanti: messaggio attivo della chat e gestione dei clic
     // ************************************************************************
 
     /**
@@ -283,7 +273,7 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
      */
     private void onButton(CallbackQuery query) {
         if (query.getMessage() == null) {
-            answer(query.getId(), null);
+            sender.answer(query.getId(), null);
             return;
         }
 
@@ -294,55 +284,45 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
 
         boolean onActive = active != null && messageId != null && active.messageId() == messageId;
         if (!onActive || !active.choices().containsKey(value)) {
-            answer(query.getId(), "Pulsante non più valido");
+            sender.answer(query.getId(), "Pulsante non più valido");
             // i pulsanti di un messaggio vecchio vengono rimossi, quelli attivi restano
             if (!onActive && !Keyboards.DONE.equals(value)) {
-                setButtons(chatId, messageId, null);
+                sender.setButtons(chatId, messageId, null);
             }
             return;
         }
 
         keyboards.remove(chatId, active);
-        answer(query.getId(), null);
-        setButtons(chatId, messageId, Keyboards.chosen(active.choices().get(value)));
+        sender.answer(query.getId(), null);
+        sender.setButtons(chatId, messageId, Keyboards.chosen(active.choices().get(value)));
         forward(chatId, value);
     }
 
     /**
-     * Invia un testo nella chat, suddividendolo in più messaggi se supera la
-     * lunghezza massima consentita da Telegram ({@link #split(String)}). Le
-     * parti vuote vengono scartate, poiché Telegram rifiuta i messaggi vuoti.
-     * Se il testo propone delle scelte ({@link Keyboards#choices(String)}), i
-     * pulsanti vengono aggiunti all'ultima parte e diventano gli unici attivi
-     * della chat: quelli del messaggio attivo precedente vengono rimossi.
+     * Invia un testo nella chat tramite {@link TelegramSender}. Se il testo
+     * propone delle scelte ({@link Keyboards#choices(String)}), il messaggio
+     * viene inviato con i pulsanti corrispondenti, che diventano gli unici
+     * attivi della chat: quelli del messaggio attivo precedente vengono
+     * rimossi.
      *
      * @param chatId identificativo della chat
      * @param text   testo da inviare
      */
     private void reply(long chatId, String text) {
-        List<String> parts = new ArrayList<>(split(text));
-        parts.removeIf(String::isBlank);
-
         Map<String, String> choices = Keyboards.choices(text);
+        if (choices.isEmpty()) {
+            sender.send(chatId, text);
+            return;
+        }
 
-        for (int i = 0; i < parts.size(); i++) {
-            boolean withButtons = !choices.isEmpty() && i == parts.size() - 1;
-            SendMessage.SendMessageBuilder<?, ?> message = SendMessage.builder().chatId(chatId).text(parts.get(i));
-            if (withButtons) {
-                message.replyMarkup(Keyboards.markup(choices));
-            }
+        Integer messageId = sender.send(chatId, text, Keyboards.markup(choices));
+        if (messageId == null) {
+            return;
+        }
 
-            try {
-                Message sent = telegram.execute(message.build());
-                if (withButtons && sent != null) {
-                    ActiveKeyboard previous = keyboards.put(chatId, new ActiveKeyboard(sent.getMessageId(), choices));
-                    if (previous != null) {
-                        setButtons(chatId, previous.messageId(), null);
-                    }
-                }
-            } catch (TelegramApiException e) {
-                System.err.println("[!] Invio a Telegram fallito | " + e);
-            }
+        ActiveKeyboard previous = keyboards.put(chatId, new ActiveKeyboard(messageId, choices));
+        if (previous != null) {
+            sender.setButtons(chatId, previous.messageId(), null);
         }
     }
 
@@ -354,69 +334,7 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     private void clearKeyboard(long chatId) {
         ActiveKeyboard active = keyboards.remove(chatId);
         if (active != null) {
-            setButtons(chatId, active.messageId(), null);
+            sender.setButtons(chatId, active.messageId(), null);
         }
-    }
-
-    /**
-     * Sostituisce i pulsanti di un messaggio già inviato. Un eventuale errore
-     * di Telegram viene segnalato su standard error.
-     *
-     * @param chatId    identificativo della chat
-     * @param messageId identificativo del messaggio; se {@code null} non viene fatto nulla
-     * @param buttons   nuovi pulsanti, oppure {@code null} per rimuoverli
-     */
-    private void setButtons(long chatId, Integer messageId, InlineKeyboardMarkup buttons) {
-        if (messageId == null) {
-            return;
-        }
-        try {
-            telegram.execute(EditMessageReplyMarkup.builder()
-                    .chatId(chatId).messageId(messageId).replyMarkup(buttons).build());
-        } catch (TelegramApiException e) {
-            System.err.println("[!] Modifica dei pulsanti fallita | " + e);
-        }
-    }
-
-    /**
-     * Conferma a Telegram la ricezione della pressione di un pulsante, così
-     * che il pulsante smetta di apparire in caricamento, mostrando
-     * eventualmente un breve avviso all'utente.
-     *
-     * @param queryId identificativo della pressione del pulsante
-     * @param text    avviso da mostrare all'utente, oppure {@code null}
-     */
-    private void answer(String queryId, String text) {
-        try {
-            telegram.execute(AnswerCallbackQuery.builder().callbackQueryId(queryId).text(text).build());
-        } catch (TelegramApiException e) {
-            System.err.println("[!] Risposta al pulsante fallita | " + e);
-        }
-    }
-
-    /**
-     * Suddivide un testo in parti di al più {@value #MAX_LEN} caratteri,
-     * tagliando dopo l'ultimo a capo che rientra nel limite, così da non
-     * spezzare le righe. Una singola riga più lunga del limite viene tagliata
-     * al limite stesso.
-     *
-     * @param text testo da suddividere
-     * @return parti del testo, nell'ordine originale
-     */
-    private static List<String> split(String text) {
-        List<String> parts = new ArrayList<>();
-        int start = 0;
-
-        while (text.length() - start > MAX_LEN) {
-            int cut = text.lastIndexOf('\n', start + MAX_LEN - 1);
-            if (cut < start) {
-                cut = start + MAX_LEN - 1;
-            }
-            parts.add(text.substring(start, cut + 1));
-            start = cut + 1;
-        }
-        parts.add(text.substring(start));
-
-        return parts;
     }
 }
