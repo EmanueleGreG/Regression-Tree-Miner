@@ -68,13 +68,16 @@ final class Keyboards {
 
         for (String raw : lines) {
             String line = raw.strip();
-            Matcher m;
-            if ((m = QUERY.matcher(line)).matches()) {
-                query.add(new Choice(m.group(1), m.group(2)));
-            } else if ((m = MENU.matcher(line)).matches()) {
-                menu.add(new Choice(m.group(2), m.group(1)));
-            } else if (line.endsWith(REPEAT)) {
-                repeat = true;
+            Matcher queryLine = QUERY.matcher(line);
+            if (queryLine.matches()) {
+                query.add(new Choice(queryLine.group(1), queryLine.group(2)));
+            } else {
+                Matcher menuLine = MENU.matcher(line);
+                if (menuLine.matches()) {
+                    menu.add(new Choice(menuLine.group(2), menuLine.group(1)));
+                } else if (line.endsWith(REPEAT)) {
+                    repeat = true;
+                }
             }
         }
 

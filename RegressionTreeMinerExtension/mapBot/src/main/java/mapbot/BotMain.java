@@ -117,7 +117,8 @@ public final class BotMain {
         MapBot bot = new MapBot(sender, clientCp, host, port);
         Runtime.getRuntime().addShutdownHook(new Thread(bot::closeAll));
 
-        try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) { //Ricevere da Telegram
+        //Ricevere da Telegram
+        try (TelegramBotsLongPollingApplication app = new TelegramBotsLongPollingApplication()) {
             app.registerBot(token, bot);
             System.out.println("Bot started (server " + host + ":" + port + ", client " + clientCp + ")");
             Thread.currentThread().join();
@@ -140,7 +141,8 @@ public final class BotMain {
 
         try {
             for (String raw : Files.readAllLines(file)) {
-                String line = raw.replace("﻿", "").strip();
+                // rimuove il BOM (Byte Order Mark) che alcuni editor aggiungono a inizio file
+                String line = raw.replace("\uFEFF", "").strip();
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
                 }

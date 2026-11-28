@@ -85,11 +85,12 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
             return;
         }
 
-        if (!update.hasMessage() || !update.getMessage().hasText()) { //Se altri tipi di messaggio, non proseguire
+        //Se altri tipi di messaggio, non proseguire
+        if (!update.hasMessage() || !update.getMessage().hasText()) {
             return;
         }
 
-        Long chatId = update.getMessage().getChatId();
+        long chatId = update.getMessage().getChatId();
         String text = update.getMessage().getText().trim();
 
         switch (text) {

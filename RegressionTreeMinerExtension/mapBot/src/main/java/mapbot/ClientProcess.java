@@ -78,11 +78,14 @@ final class ClientProcess {
      */
     void start() throws IOException {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
-        process = new ProcessBuilder(java, "-cp", clientClassPath, "mapClient.MainTest", host, String.valueOf(port)).redirectErrorStream(true).start();
+        process = new ProcessBuilder(java, "-cp", clientClassPath,
+                        "mapClient.MainTest", host, String.valueOf(port))
+                .redirectErrorStream(true)
+                .start();
         stdin = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
 
         Thread reader = new Thread(this::readOutput, "client-reader");
-        reader.setDaemon(true);  //quando il bot si spegne, questithread non si blccano
+        reader.setDaemon(true);  //questi thread non impediscono lo spegnimento del bot
         reader.start();
     }
 
@@ -111,7 +114,7 @@ final class ClientProcess {
                 if (!out.ready()) {    //se non ci sono righe aspetta
                     Thread.sleep(SILENCE_MS);
 
-                    if (!out.ready()) {  //se ancora non ci sono righe da leggere, il blocco é completo
+                    if (!out.ready()) {  //se ancora non ci sono righe da leggere, il blocco è completo
                         listener.onOutput(block.toString());  //salvataggio blocco per riferimento mapBot
                         block.setLength(0); //svuota
                     }
@@ -123,15 +126,15 @@ final class ClientProcess {
             }
         } catch (IOException e) {
             // con close() i flussi vengono chiusi di proposito: non è un errore
-            if (!closing) { //il flusso non é stato chiuso dal bot
-                System.err.println("[!] Lettura dell'output del client fallita | " + e);
+            if (!closing) { //il flusso non è stato chiuso dal bot
+                System.err.println("[!] Cannot read the client output | " + e);
             }
         } catch (InterruptedException e) {
             // ripristina il segnale di interruzione per chi controlla lo stato del thread
             Thread.currentThread().interrupt();
         }
 
-        listener.onExit(); //Questo processo é chiuso
+        listener.onExit(); //Questo processo è chiuso
     }
 
     /**

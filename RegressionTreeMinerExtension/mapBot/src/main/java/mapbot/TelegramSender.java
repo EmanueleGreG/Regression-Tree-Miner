@@ -86,21 +86,22 @@ final class TelegramSender {
         Integer buttonsMessageId = null;
         for (int i = 0; i < parts.size(); i++) {
             boolean isLast = (i == parts.size() - 1);
+            boolean withButtons = isLast && buttons != null;
 
             SendMessage.SendMessageBuilder<?, ?> message = SendMessage.builder()
                     .chatId(chatId)
                     .text(parts.get(i));
-            if (isLast && buttons != null) {
+            if (withButtons) {
                 message.replyMarkup(buttons);
             }
 
             try {
                 Message sent = telegram.execute(message.build());
-                if (isLast && buttons != null && sent != null) {
+                if (withButtons && sent != null) {
                     buttonsMessageId = sent.getMessageId();
                 }
             } catch (TelegramApiException e) {
-                System.err.println("[!] Invio a Telegram fallito | " + e);
+                System.err.println("[!] Cannot send the message to Telegram | " + e);
             }
         }
         return buttonsMessageId;
@@ -124,7 +125,7 @@ final class TelegramSender {
                     .replyMarkup(buttons)
                     .build());
         } catch (TelegramApiException e) {
-            System.err.println("[!] Modifica dei pulsanti fallita | " + e);
+            System.err.println("[!] Cannot edit the message buttons | " + e);
         }
     }
 
@@ -143,7 +144,7 @@ final class TelegramSender {
                     .text(text)
                     .build());
         } catch (TelegramApiException e) {
-            System.err.println("[!] Risposta al pulsante fallita | " + e);
+            System.err.println("[!] Cannot answer the button press | " + e);
         }
     }
 
