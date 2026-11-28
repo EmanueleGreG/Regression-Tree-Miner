@@ -1,7 +1,7 @@
 package mapbot;
 
 import java.io.IOException;
-import java.util.Map;
+import java.util.List;
 
 /**
  * Classe che modella la sessione di una chat Telegram, ossia il collegamento
@@ -30,9 +30,25 @@ final class ChatSession implements ClientListener {
      * Messaggio della chat i cui pulsanti possono ancora essere premuti.
      *
      * @param messageId identificativo Telegram del messaggio con i pulsanti
-     * @param choices   mappa che associa a ogni valore dei pulsanti la relativa etichetta
+     * @param choices   scelte proposte dai pulsanti del messaggio
      */
-    private record ActiveKeyboard(int messageId, Map<String, String> choices) {
+    private record ActiveKeyboard(int messageId, List<Choice> choices) {
+
+        /**
+         * Cerca tra le scelte del messaggio quella con il valore indicato.
+         *
+         * @param value valore del pulsante premuto (callback data)
+         * @return la scelta con quel valore, oppure {@code null} se il
+         *         messaggio non ne propone nessuna
+         */
+        Choice find(String value) {
+            for (Choice choice : choices) {
+                if (choice.value().equals(value)) {
+                    return choice;
+                }
+            }
+            return null;
+        }
     }
 
     /** Identificativo della chat Telegram a cui appartiene la sessione. */
@@ -223,12 +239,12 @@ final class ChatSession implements ClientListener {
     /**
      * Invia nella chat un blocco di output del client. Se il testo propone
      * delle scelte ({@link Keyboards#choices(String)}), viene inviato con i
-     * pulsanti corrispondenti ({@link #showChoices(String, Map)}).
+     * pulsanti corrispondenti ({@link #showChoices(String, List)}).
      *
      * @param text testo da inviare
      */
     private void reply(String text) {
-        Map<String, String> choices = Keyboards.choices(text);
+        List<Choice> choices = Keyboards.choices(text);
         if (choices.isEmpty()) {
             sender.send(chatId, text);
             return;
@@ -242,9 +258,9 @@ final class ChatSession implements ClientListener {
      * attivo precedente vengono rimossi.
      *
      * @param text    testo da inviare
-     * @param choices mappa che associa a ogni valore la relativa etichetta
+     * @param choices scelte da mostrare come pulsanti
      */
-    private synchronized void showChoices(String text, Map<String, String> choices) {
+    private synchronized void showChoices(String text, List<Choice> choices) {
         Integer messageId = sender.send(chatId, text, Keyboards.markup(choices));
         if (messageId == null) {
             return;
@@ -274,7 +290,11 @@ final class ChatSession implements ClientListener {
     private synchronized String acceptChoice(String queryId, Integer messageId, String value) {
         boolean onActive = activeKeyboard != null && messageId != null
                 && activeKeyboard.messageId() == messageId;
-        if (!onActive || !activeKeyboard.choices().containsKey(value)) {
+        Choice choice = null;
+        if (onActive) {
+            choice = activeKeyboard.find(value);
+        }
+        if (choice == null) {
             sender.answer(queryId, "Pulsante non più valido");
             // i pulsanti di un messaggio vecchio vengono rimossi, quelli attivi restano
             if (!onActive && !Keyboards.DONE.equals(value)) {
@@ -283,11 +303,10 @@ final class ChatSession implements ClientListener {
             return null;
         }
 
-        String label = activeKeyboard.choices().get(value);
         activeKeyboard = null;
         sender.answer(queryId, null);
-        sender.setButtons(chatId, messageId, Keyboards.chosen(label));
-        return value;
+        sender.setButtons(chatId, messageId, Keyboards.chosen(choice.label()));
+        return choice.value();
     }
 
     /**

@@ -14,6 +14,8 @@
  * (output e terminazione), implementato da {@link mapbot.ChatSession}.</li>
  * <li>{@link mapbot.Keyboards}: riconoscimento delle scelte proposte dal
  * client e costruzione dei pulsanti Telegram.</li>
+ * <li>{@link mapbot.Choice}: scelta proposta dal client, con il valore da
+ * inviargli e l'etichetta del pulsante.</li>
  * <li>{@link mapbot.TelegramSender}: invio delle richieste a Telegram
  * (messaggi, pulsanti, conferme dei clic, menu dei comandi).</li>
  * </ul>

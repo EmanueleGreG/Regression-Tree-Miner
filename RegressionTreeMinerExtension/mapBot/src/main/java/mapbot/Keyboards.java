@@ -1,7 +1,7 @@
 package mapbot;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -12,8 +12,9 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 /**
  * Classe di utilità che riconosce le scelte proposte dal client nel suo
  * output e costruisce i corrispondenti pulsanti Telegram (inline keyboard).
- * Ogni scelta associa il valore da inviare al client (callback data del
- * pulsante) all'etichetta mostrata sul pulsante. Le scelte riconosciute sono:
+ * Ogni scelta ({@link Choice}) associa il valore da inviare al client
+ * (callback data del pulsante) all'etichetta mostrata sul pulsante. Le scelte
+ * riconosciute sono:
  * <ul>
  * <li>il menu iniziale, con righe come
  * {@code Learn Regression Tree from data [1]};</li>
@@ -55,24 +56,23 @@ final class Keyboards {
      * risposte "Sì" ({@code y}) e "No" ({@code n}).
      *
      * @param output blocco di output del client
-     * @return mappa che associa a ogni valore da inviare al client la
-     *         relativa etichetta, nell'ordine di visualizzazione; vuota se
-     *         l'output non propone alcuna scelta
+     * @return scelte proposte, nell'ordine di visualizzazione; lista vuota
+     *         se l'output non propone alcuna scelta
      */
-    static Map<String, String> choices(String output) {
+    static List<Choice> choices(String output) {
         String[] lines = output.strip().split("\\R");
 
-        Map<String, String> query = new LinkedHashMap<>();
-        Map<String, String> menu = new LinkedHashMap<>();
+        List<Choice> query = new ArrayList<>();
+        List<Choice> menu = new ArrayList<>();
         boolean repeat = false;
 
         for (String raw : lines) {
             String line = raw.strip();
             Matcher m;
             if ((m = QUERY.matcher(line)).matches()) {
-                query.put(m.group(1), m.group(2));
+                query.add(new Choice(m.group(1), m.group(2)));
             } else if ((m = MENU.matcher(line)).matches()) {
-                menu.put(m.group(2), m.group(1));
+                menu.add(new Choice(m.group(2), m.group(1)));
             } else if (line.endsWith(REPEAT)) {
                 repeat = true;
             }
@@ -84,12 +84,10 @@ final class Keyboards {
         if (!menu.isEmpty()) {
             return menu;
         }
-        Map<String, String> yesNo = new LinkedHashMap<>();
         if (repeat) {
-            yesNo.put("y", "Sì");
-            yesNo.put("n", "No");
+            return List.of(new Choice("y", "Sì"), new Choice("n", "No"));
         }
-        return yesNo;
+        return List.of();
     }
 
     /**
@@ -97,12 +95,14 @@ final class Keyboards {
      * pulsante mostra l'etichetta e, se premuto, restituisce il valore come
      * callback data.
      *
-     * @param choices mappa che associa a ogni valore la relativa etichetta
+     * @param choices scelte da mostrare, nell'ordine di visualizzazione
      * @return tastiera inline con un pulsante per ogni scelta
      */
-    static InlineKeyboardMarkup markup(Map<String, String> choices) {
+    static InlineKeyboardMarkup markup(List<Choice> choices) {
         InlineKeyboardMarkup.InlineKeyboardMarkupBuilder<?, ?> builder = InlineKeyboardMarkup.builder();
-        choices.forEach((value, label) -> builder.keyboardRow(new InlineKeyboardRow(button(label, value))));
+        for (Choice choice : choices) {
+            builder.keyboardRow(new InlineKeyboardRow(button(choice.label(), choice.value())));
+        }
         return builder.build();
     }
 
