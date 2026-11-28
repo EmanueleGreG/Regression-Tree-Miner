@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.file.Path;
-import java.util.function.Consumer;
 
 /**
  * Classe che modella il collegamento tra il bot e un'istanza del client da
@@ -14,7 +13,8 @@ import java.util.function.Consumer;
  * separato e fa da ponte con i suoi flussi standard: il testo ricevuto dal
  * bot viene scritto sullo standard input del client, come se fosse digitato
  * da tastiera, mentre lo standard output del client viene raccolto in
- * blocchi e consegnato al bot tramite una callback. In questo modo il client
+ * blocchi e consegnato a un ascoltatore ({@link ClientListener}), insieme
+ * alla notifica di terminazione del processo. In questo modo il client
  * viene usato senza alcuna modifica.
  */
 final class ClientProcess {
@@ -34,11 +34,8 @@ final class ClientProcess {
     /** Porta del server, passata al client come secondo argomento. */
     private final int port;
 
-    /** Callback invocata con ciascun blocco di output del client. */
-    private final Consumer<String> onOutput;
-
-    /** Callback invocata, con questa istanza, quando il processo del client termina. */
-    private final Consumer<ClientProcess> onExit;
+    /** Ascoltatore a cui vengono notificati l'output e la terminazione del client. */
+    private final ClientListener listener;
 
     /** Processo del client; {@code null} finché non viene invocato {@link #start()}. */
     private Process process;
@@ -56,20 +53,18 @@ final class ClientProcess {
 
     /**
      * Costruttore di classe. Inizializza i parametri del client da avviare
-     * e le callback, senza avviare il processo.
+     * e l'ascoltatore, senza avviare il processo.
      *
      * @param clientClassPath classpath con le classi compilate del client
      * @param host            indirizzo del server
      * @param port            porta del server
-     * @param onOutput        callback invocata con ciascun blocco di output del client
-     * @param onExit          callback invocata quando il processo del client termina
+     * @param listener        ascoltatore a cui notificare l'output e la terminazione del client
      */
-    ClientProcess(String clientClassPath, String host, int port, Consumer<String> onOutput, Consumer<ClientProcess> onExit) {
+    ClientProcess(String clientClassPath, String host, int port, ClientListener listener) {
         this.clientClassPath = clientClassPath;
         this.host = host;
         this.port = port;
-        this.onOutput = onOutput;
-        this.onExit = onExit;
+        this.listener = listener;
     }
 
     /**
@@ -96,12 +91,14 @@ final class ClientProcess {
      * Quando non ci sono altre righe disponibili attende
      * {@value #SILENCE_MS} ms: se nel frattempo il client non ha scritto
      * altro, il blocco viene considerato completo (il client è in attesa di
-     * input) e viene consegnato a {@code onOutput}. Alla terminazione del
+     * input) e viene consegnato all'ascoltatore
+     * ({@link ClientListener#onOutput(String)}). Alla terminazione del
      * processo consegna l'eventuale blocco residuo. Un errore di lettura viene
      * segnalato su standard error, tranne quando è causato dalla chiusura
-     * richiesta dal bot ({@link #close()}); un'interruzione del thread ne ripristina
-     * lo stato di interruzione. In ogni caso, al termine viene invocata
-     * {@code onExit}.
+     * richiesta dal bot ({@link #close()}); un'interruzione del thread ne
+     * ripristina lo stato di interruzione. In ogni caso, al termine viene
+     * notificata all'ascoltatore la terminazione del client
+     * ({@link ClientListener#onExit()}).
      */
     private void readOutput() {
         try (BufferedReader out = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
@@ -115,14 +112,14 @@ final class ClientProcess {
                     Thread.sleep(SILENCE_MS);
 
                     if (!out.ready()) {  //se ancora non ci sono righe da leggere, il blocco é completo
-                        onOutput.accept(block.toString());  //salvataggio blocco per riferimento mapBot
+                        listener.onOutput(block.toString());  //salvataggio blocco per riferimento mapBot
                         block.setLength(0); //svuota
                     }
                 }
             }
 
             if (!block.isEmpty()) {
-                onOutput.accept(block.toString());   //Consegna del blocco
+                listener.onOutput(block.toString());   //Consegna del blocco
             }
         } catch (IOException e) {
             // con close() i flussi vengono chiusi di proposito: non è un errore
@@ -134,7 +131,7 @@ final class ClientProcess {
             Thread.currentThread().interrupt();
         }
 
-        onExit.accept(this); //Questo processo é chiuso
+        listener.onExit(); //Questo processo é chiuso
     }
 
     /**

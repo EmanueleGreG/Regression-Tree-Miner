@@ -4,10 +4,14 @@
  * <ul>
  * <li>{@link mapbot.BotMain}: punto di avvio del bot, che legge la
  * configurazione e avvia la ricezione dei messaggi.</li>
- * <li>{@link mapbot.MapBot}: bot che associa a ogni chat una sessione e
- * inoltra i messaggi tra l'utente e il client.</li>
+ * <li>{@link mapbot.MapBot}: bot che riceve gli aggiornamenti da Telegram e
+ * li smista alla sessione della chat.</li>
+ * <li>{@link mapbot.ChatSession}: sessione di una chat, che raccoglie lo
+ * stato della chat e inoltra i messaggi tra l'utente e il client.</li>
  * <li>{@link mapbot.ClientProcess}: collegamento con un'istanza del client
  * da console, avviata come processo separato.</li>
+ * <li>{@link mapbot.ClientListener}: ascoltatore degli eventi del client
+ * (output e terminazione), implementato da {@link mapbot.ChatSession}.</li>
  * <li>{@link mapbot.Keyboards}: riconoscimento delle scelte proposte dal
  * client e costruzione dei pulsanti Telegram.</li>
  * <li>{@link mapbot.TelegramSender}: invio delle richieste a Telegram
