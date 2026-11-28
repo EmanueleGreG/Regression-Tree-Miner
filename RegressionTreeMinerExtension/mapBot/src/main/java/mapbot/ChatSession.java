@@ -6,17 +6,18 @@ import java.util.List;
 /**
  * Classe che modella la sessione di una chat Telegram, ossia il collegamento
  * tra la chat e un'istanza del client da console ({@link ClientProcess}).
- * Raccoglie tutto lo stato della chat: il client, l'esito della sua
- * connessione al server e il messaggio con i pulsanti ancora attivi. Riceve
- * gli eventi dell'utente (testo scritto e pressione dei pulsanti), inoltrati
- * da {@link MapBot}, e gli eventi del client, di cui è l'ascoltatore
+ * Raccoglie lo stato della chat: il client, l'esito della sua connessione
+ * al server e i pulsanti delle scelte ({@link ChoiceKeyboard}). Riceve gli
+ * eventi dell'utente (testo scritto e pressione dei pulsanti), inoltrati da
+ * {@link MapBot}, e gli eventi del client, di cui è l'ascoltatore
  * ({@link ClientListener}).
  * <p>
  * Gli eventi dell'utente arrivano dal thread del bot, quelli del client dal
- * thread di lettura del client. Il messaggio con i pulsanti attivi, condiviso
- * tra i due thread, è gestito da metodi {@code synchronized}; la scrittura
- * verso il client avviene invece fuori dalla sincronizzazione, così che un
- * client bloccato non possa bloccare anche la lettura del suo output.
+ * thread di lettura del client. L'unico stato condiviso tra i due thread, il
+ * messaggio con i pulsanti attivi, è gestito da {@link ChoiceKeyboard}; la
+ * scrittura verso il client avviene invece fuori da ogni sincronizzazione,
+ * così che un client bloccato non possa bloccare anche la lettura del suo
+ * output.
  */
 final class ChatSession implements ClientListener {
 
@@ -25,31 +26,6 @@ final class ChatSession implements ClientListener {
      * quando la connessione con il server è stabilita.
      */
     private static final String CONNECTED_MARK = "Socket[";
-
-    /**
-     * Messaggio della chat i cui pulsanti possono ancora essere premuti.
-     *
-     * @param messageId identificativo Telegram del messaggio con i pulsanti
-     * @param choices   scelte proposte dai pulsanti del messaggio
-     */
-    private record ActiveKeyboard(int messageId, List<Choice> choices) {
-
-        /**
-         * Cerca tra le scelte del messaggio quella con il valore indicato.
-         *
-         * @param value valore del pulsante premuto (callback data)
-         * @return la scelta con quel valore, oppure {@code null} se il
-         *         messaggio non ne propone nessuna
-         */
-        Choice find(String value) {
-            for (Choice choice : choices) {
-                if (choice.value().equals(value)) {
-                    return choice;
-                }
-            }
-            return null;
-        }
-    }
 
     /** Identificativo della chat Telegram a cui appartiene la sessione. */
     private final long chatId;
@@ -69,6 +45,9 @@ final class ChatSession implements ClientListener {
     /** Client della sessione. */
     private final ClientProcess client;
 
+    /** Pulsanti delle scelte proposte dal client nella chat. */
+    private final ChoiceKeyboard keyboard;
+
     /**
      * Output del client precedente alla connessione con il server, ossia
      * l'eventuale errore di connessione. Usato solo dal thread di lettura del
@@ -83,15 +62,9 @@ final class ChatSession implements ClientListener {
     private boolean connected;
 
     /**
-     * Unico messaggio della chat i cui pulsanti possono ancora essere premuti;
-     * {@code null} se non ce n'è nessuno. Accessibile solo tramite metodi
-     * {@code synchronized}.
-     */
-    private ActiveKeyboard activeKeyboard;
-
-    /**
-     * Costruttore di classe. Inizializza la sessione e prepara il relativo
-     * client, di cui la sessione è l'ascoltatore, senza avviarlo.
+     * Costruttore di classe. Inizializza la sessione e i pulsanti della chat
+     * e prepara il relativo client, di cui la sessione è l'ascoltatore, senza
+     * avviarlo.
      *
      * @param chatId   identificativo della chat
      * @param bot      bot a cui appartiene la sessione
@@ -106,6 +79,7 @@ final class ChatSession implements ClientListener {
         this.sender = sender;
         this.host = host;
         this.port = port;
+        this.keyboard = new ChoiceKeyboard(chatId, sender);
         // il client riceve questa sessione come ascoltatore, ma la userà solo dopo start()
         this.client = new ClientProcess(clientCp, host, port, this);
     }
@@ -136,7 +110,7 @@ final class ChatSession implements ClientListener {
      * Chiude la sessione: disattiva i pulsanti in attesa e termina il client.
      */
     void close() {
-        clearKeyboard();
+        keyboard.clear();
         client.close();
     }
 
@@ -152,23 +126,24 @@ final class ChatSession implements ClientListener {
      * @param text testo scritto dall'utente
      */
     void onText(String text) {
-        clearKeyboard();
+        keyboard.clear();
         forwardToClient(text);
     }
 
     /**
      * Gestisce la pressione di un pulsante. Se il pulsante è valido
-     * ({@link #acceptChoice(String, Integer, String)}), il suo valore viene
-     * inoltrato al client, come se l'utente lo avesse scritto.
+     * ({@link ChoiceKeyboard#accept(String, Integer, String)}), il valore
+     * della scelta viene inoltrato al client, come se l'utente lo avesse
+     * scritto.
      *
      * @param queryId   identificativo della pressione del pulsante
      * @param messageId identificativo del messaggio a cui appartiene il pulsante
      * @param value     valore del pulsante premuto (callback data)
      */
     void onButton(String queryId, Integer messageId, String value) {
-        String accepted = acceptChoice(queryId, messageId, value);
+        Choice accepted = keyboard.accept(queryId, messageId, value);
         if (accepted != null) {
-            forwardToClient(accepted);
+            forwardToClient(accepted.value());
         }
     }
 
@@ -210,7 +185,7 @@ final class ChatSession implements ClientListener {
             return;
         }
 
-        clearKeyboard();
+        keyboard.clear();
         if (connected) {
             sender.send(chatId, "Sessione terminata. /start per ricominciarla");
         } else {
@@ -219,7 +194,7 @@ final class ChatSession implements ClientListener {
     }
 
     // ************************************************************************
-    // Messaggi e pulsanti: invio nella chat e messaggio attivo
+    // Messaggi: inoltro al client e invio nella chat
     // ************************************************************************
 
     /**
@@ -239,7 +214,7 @@ final class ChatSession implements ClientListener {
     /**
      * Invia nella chat un blocco di output del client. Se il testo propone
      * delle scelte ({@link Keyboards#choices(String)}), viene inviato con i
-     * pulsanti corrispondenti ({@link #showChoices(String, List)}).
+     * pulsanti corrispondenti ({@link ChoiceKeyboard#show(String, List)}).
      *
      * @param text testo da inviare
      */
@@ -249,75 +224,7 @@ final class ChatSession implements ClientListener {
             sender.send(chatId, text);
             return;
         }
-        showChoices(text, choices);
-    }
-
-    /**
-     * Invia un testo con i pulsanti delle scelte indicate. Il messaggio
-     * inviato diventa l'unico con i pulsanti attivi: quelli del messaggio
-     * attivo precedente vengono rimossi.
-     *
-     * @param text    testo da inviare
-     * @param choices scelte da mostrare come pulsanti
-     */
-    private synchronized void showChoices(String text, List<Choice> choices) {
-        Integer messageId = sender.send(chatId, text, Keyboards.markup(choices));
-        if (messageId == null) {
-            return;
-        }
-
-        ActiveKeyboard previous = activeKeyboard;
-        activeKeyboard = new ActiveKeyboard(messageId, choices);
-        if (previous != null) {
-            sender.setButtons(chatId, previous.messageId(), null);
-        }
-    }
-
-    /**
-     * Verifica la pressione di un pulsante e conferma a Telegram di averla
-     * ricevuta. Sono validi solo i pulsanti del messaggio attivo: in tal caso
-     * la scelta viene segnata sul messaggio ({@link Keyboards#chosen(String)})
-     * e il messaggio smette di essere attivo. La pressione di un pulsante non
-     * valido viene segnalata all'utente e, se il messaggio non è quello
-     * attivo, i suoi pulsanti vengono rimossi.
-     *
-     * @param queryId   identificativo della pressione del pulsante
-     * @param messageId identificativo del messaggio a cui appartiene il pulsante
-     * @param value     valore del pulsante premuto (callback data)
-     * @return valore da inoltrare al client, oppure {@code null} se il
-     *         pulsante non è valido
-     */
-    private synchronized String acceptChoice(String queryId, Integer messageId, String value) {
-        boolean onActive = activeKeyboard != null && messageId != null
-                && activeKeyboard.messageId() == messageId;
-        Choice choice = null;
-        if (onActive) {
-            choice = activeKeyboard.find(value);
-        }
-        if (choice == null) {
-            sender.answer(queryId, "Pulsante non più valido");
-            // i pulsanti di un messaggio vecchio vengono rimossi, quelli attivi restano
-            if (!onActive && !Keyboards.DONE.equals(value)) {
-                sender.setButtons(chatId, messageId, null);
-            }
-            return null;
-        }
-
-        activeKeyboard = null;
-        sender.answer(queryId, null);
-        sender.setButtons(chatId, messageId, Keyboards.chosen(choice.label()));
-        return choice.value();
-    }
-
-    /**
-     * Rimuove i pulsanti del messaggio attivo, se presente.
-     */
-    private synchronized void clearKeyboard() {
-        ActiveKeyboard active = activeKeyboard;
-        activeKeyboard = null;
-        if (active != null) {
-            sender.setButtons(chatId, active.messageId(), null);
-        }
+        keyboard.show(text, choices);
     }
 
     /**

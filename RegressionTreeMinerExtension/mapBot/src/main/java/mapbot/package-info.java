@@ -8,6 +8,8 @@
  * li smista alla sessione della chat.</li>
  * <li>{@link mapbot.ChatSession}: sessione di una chat, che raccoglie lo
  * stato della chat e inoltra i messaggi tra l'utente e il client.</li>
+ * <li>{@link mapbot.ChoiceKeyboard}: pulsanti delle scelte di una chat e
+ * messaggio i cui pulsanti possono ancora essere premuti.</li>
  * <li>{@link mapbot.ClientProcess}: collegamento con un'istanza del client
  * da console, avviata come processo separato.</li>
  * <li>{@link mapbot.ClientListener}: ascoltatore degli eventi del client
