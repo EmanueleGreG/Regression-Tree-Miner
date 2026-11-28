@@ -71,7 +71,7 @@ final class ChoiceKeyboard {
      * Invia nella chat un testo con i pulsanti delle scelte indicate
      * ({@link Keyboards#markup(List)}). Il messaggio inviato diventa l'unico
      * con i pulsanti attivi: quelli del messaggio attivo precedente vengono
-     * rimossi.
+     * rimossi. Se l'invio fallisce, il messaggio attivo resta invariato.
      *
      * @param text    testo da inviare
      * @param choices scelte da mostrare come pulsanti

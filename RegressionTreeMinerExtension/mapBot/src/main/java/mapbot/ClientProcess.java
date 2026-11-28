@@ -115,7 +115,7 @@ final class ClientProcess {
                     Thread.sleep(SILENCE_MS);
 
                     if (!out.ready()) {  //se ancora non ci sono righe da leggere, il blocco è completo
-                        listener.onOutput(block.toString());  //salvataggio blocco per riferimento mapBot
+                        listener.onOutput(block.toString());  //consegna del blocco all'ascoltatore
                         block.setLength(0); //svuota
                     }
                 }

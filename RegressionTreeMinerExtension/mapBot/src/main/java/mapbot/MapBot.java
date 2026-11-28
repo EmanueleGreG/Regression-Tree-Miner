@@ -197,8 +197,9 @@ final class MapBot extends DefaultLongPollingUpdateConsumer {
     }
 
     /**
-     * Chiude tutte le sessioni. Viene invocato allo spegnimento del bot, così
-     * che nessun client resti in esecuzione.
+     * Chiude tutte le sessioni ({@link ChatSession#close()}). Viene invocato
+     * allo spegnimento del bot, così che nessun client resti in esecuzione e
+     * nessun pulsante resti attivo nelle chat.
      */
     void closeAll() {
         sessions.values().forEach(ChatSession::close);
