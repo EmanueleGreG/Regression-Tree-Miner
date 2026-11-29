@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"data"},{"l":"database"},{"l":"mapClient"},{"l":"server"},{"l":"tree"},{"l":"utility"}];updateSearchResults();
